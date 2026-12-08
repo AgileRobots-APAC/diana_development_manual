@@ -1,9 +1,16 @@
 name: Deploy documentation to GitHub Pages
 
 on:
+  # Only a release tag publishes the site; pushes to main never do.
   push:
-    branches: [main]
+    tags: ['v*']
+  # Run it manually (from main, which holds the current workflow) to republish a release tag.
   workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to publish, for example v1.0.0'
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -16,12 +23,14 @@ concurrency:
 
 jobs:
   build:
+    if: github.event_name == 'push' || startsWith(inputs.tag, 'v')
     runs-on: ubuntu-latest
 
     steps:
       - name: Check out documentation
         uses: actions/checkout@v6
         with:
+          ref: ${{ inputs.tag || github.ref }}
           fetch-depth: 0
           submodules: recursive
           token: ${{ secrets.PRIVATE_THEME_TOKEN }}
