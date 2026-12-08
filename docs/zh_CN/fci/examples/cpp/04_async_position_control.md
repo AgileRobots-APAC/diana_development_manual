@@ -4,14 +4,14 @@
 使用任何 FCI 功能前，必须先在示教器上将机械臂切换到**协作模式**。机械臂处于其他模式时，无法通过 FCI 接口连接或控制。
 ```
 
-源文件：`libfranka/examples/<model>/async_position_control.cpp`。
+源文件：`examples/async_position_control.cpp`。
 
 以 50 Hz 向实验性异步位置控制器发送七轴位置目标；十秒后停止。
 
-`<model>` 为已应用补丁的 `diana3`、`diana7` 或 `diana7G2`。
+`<arm-type>` 为 `diana3`、`diana7` 或 `diana7g2`，必须与现场机械臂一致；示例默认要求实时内核，没有时可加 `--ignore-realtime`。
 
 ```bash
-./build/libfranka/examples/<model>/async_position_control <robot-ip>
+./build/examples/async_position_control <arm-type> <robot-ip>
 ```
 
 | 使用的接口 | 本示例中的用途 |
@@ -22,7 +22,7 @@
 | `stopControl()` | 停止异步位置控制。 |
 ## Example 调用流程
 
-创建 Robot(..., RealtimeConfig::kIgnore) → 配置 AsyncPositionControlHandler → 每 20 ms 获取反馈并发送 JointPositionTarget → stopControl()。
+创建 Robot(hostname, arm_type, realtime_config) → 移至 ready 姿态（确认后）→ 设置默认碰撞与阻抗行为 → 配置 AsyncPositionControlHandler → 每 20 ms 获取反馈并发送 JointPositionTarget → stopControl()。
 
 ### 关键源码片段
 

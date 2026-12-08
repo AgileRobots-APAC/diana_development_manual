@@ -26,7 +26,7 @@ The same control concepts can be used through different access methods. Choose t
 |---|---|---|---|
 | C++ / Python SDK | Discrete motion commands, I/O, paths, tool frames, and controller function calls | Calls the interfaces provided by the controller, which generates and executes the motion | Control PC and control cabinet are connected over the network |
 | FCI | Real-time closed loops, model computation, and torque control | The application supplies targets or torques continuously in a real-time callback, every control cycle | Verified real-time link, no blocking I/O in the callback, collaborative mode |
-| ROS 2 | Joining the ROS 2 ecosystem: `ros2_control` controllers, MoveIt planning, and Gazebo simulation | Controllers read and write interfaces of the `diana_hardware` hardware interface in the control cycle; only one command mode runs per cycle | A supported Ubuntu and ROS 2 distribution, `libfranka 0.18.2`, real-time permissions, and collaborative mode on a real robot |
+| ROS 2 | Joining the ROS 2 ecosystem: `ros2_control` controllers, MoveIt planning, and Gazebo simulation | Controllers read and write interfaces of the `diana_hardware` hardware interface in the control cycle; only one command mode runs per cycle | A supported Ubuntu and ROS 2 distribution, libfranka 0.18.2, real-time permissions, and collaborative mode on a real robot |
 
 FCI callbacks and ROS 2 controllers both run inside the real-time control cycle, so the real-time principles in Control Models and Mode Selection apply to them as well.
 

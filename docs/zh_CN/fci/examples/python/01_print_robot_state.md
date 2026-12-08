@@ -4,14 +4,14 @@
 使用任何 FCI 功能前，必须先在示教器上将机械臂切换到**协作模式**。机械臂处于其他模式时，无法通过 FCI 接口连接或控制。
 ```
 
-源文件：`libfranka/pylibfranka/examples/<model>/print_robot_state.py`。
+源文件：`pylibfranka/examples/print_robot_state.py`。
 
 创建 Robot 后设置碰撞阈值，调用 read_once() 获取并打印 RobotState。
 
-`<model>` 为已应用补丁的 `diana3`、`diana7` 或 `diana7G2`。
+`<arm-type>` 为 `diana3`、`diana7` 或 `diana7g2`，必须与现场机械臂一致；示例默认要求实时内核，没有时可加 `--ignore-realtime`。
 
 ```bash
-python3 libfranka/pylibfranka/examples/<model>/print_robot_state.py --ip <robot-ip>
+python3 pylibfranka/examples/print_robot_state.py --arm <arm-type> --ip <robot-ip>
 ```
 
 | 使用的接口 | 本示例中的用途 |
@@ -27,7 +27,7 @@ python3 libfranka/pylibfranka/examples/<model>/print_robot_state.py --ip <robot-
 ### 关键源码片段
 
 ```python
-robot = Robot(args.ip)
+robot = connect(args)  # 等价于 Robot(args.ip, 机型, realtime_config)
 robot.set_collision_behavior(lower_torque, upper_torque,
                              lower_force, upper_force)
 robot_state = robot.read_once()
@@ -37,26 +37,27 @@ print(robot_state)
 (fci-zh-python-01_print_robot_state-api)=
 ## 逐项 API 用法与调用案例
 (fci-zh-python-01_print_robot_state-api-88)=
-### `pylibfranka.Robot`
+### `pylibdiana.Robot`
 
 ````{container} api-example-block
 
 | 函数 | 原型 | 返回值 |
 | --- | --- | --- |
-| `pylibfranka.Robot` | `Robot(robot_ip_address: str, realtime_config: RealtimeConfig = RealtimeConfig.kEnforce)` | 返回 Python 机器人对象；连接失败、版本不兼容或实时配置失败会抛出绑定层异常。 |
+| `pylibdiana.Robot` | `Robot(robot_ip_address: str, arm_type: ArmType, realtime_config: RealtimeConfig = RealtimeConfig.kEnforce)` | 返回 Python 机器人对象；连接失败、版本不兼容或实时配置失败会抛出绑定层异常，机型与控制器不一致时抛出 `ArmTypeMismatchException`。 |
 
 | 参数 | 方向/类型 | 含义 |
 | --- | --- | --- |
 | `robot_ip_address` | 输入，str | 机器人 IP 或主机名。 |
+| `arm_type` | 输入，`ArmType` | 机械臂型号（`ArmType.kDiana3`、`kDiana7`、`kDiana7G2`），没有默认值；连接时与控制器报告的机型比较。 |
 | `realtime_config` | 输入，`RealtimeConfig`，默认 `kEnforce` | 是否强制实时优先级。 |
 
-Python `Robot` 是 `pylibfranka.PyRobot` 的绑定入口，底层持有 `franka::Robot`。它提供状态读取、模型加载、碰撞/阻抗配置以及主动控制启动函数。
+Python `Robot` 是 `pylibdiana.PyRobot` 的绑定入口，底层持有 `franka::Robot`。它提供状态读取、模型加载、碰撞/阻抗配置以及主动控制启动函数。
 
 ```{rubric} 调用案例
 ```
 
 ```python
-robot = pylibfranka.Robot(robot_ip)
+robot = pylibdiana.Robot(robot_ip, pylibdiana.ArmType.kDiana7)
 ```
 
 

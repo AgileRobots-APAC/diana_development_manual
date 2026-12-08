@@ -4,14 +4,14 @@
 Before using any FCI feature, switch the robot to **Collaborative mode** on the teach pendant. FCI cannot be used to connect to or control the robot in another mode.
 ```
 
-Source: `libfranka/examples/<model>/generate_cartesian_velocity_motion.cpp`.
+Source: `examples/generate_cartesian_velocity_motion.cpp`.
 
 Outputs end-effector Cartesian velocities in the real-time callback and completes the motion in joint-impedance mode.
 
-`<model>` is the selected patched robot directory: `diana3`, `diana7`, or `diana7G2`.
+`<arm-type>` is `diana3`, `diana7`, or `diana7g2` and must match the physical robot; the examples require a realtime kernel by default, add `--ignore-realtime` if you have none.
 
 ```bash
-./build/libfranka/examples/<model>/generate_cartesian_velocity_motion <robot-ip>
+./build/examples/generate_cartesian_velocity_motion <arm-type> <robot-ip>
 ```
 
 | Used API | Purpose in this example |
@@ -22,7 +22,7 @@ Outputs end-effector Cartesian velocities in the real-time callback and complete
 
 Move to the initial pose → the callback computes velocities per cycle → return CartesianVelocities.
 
-Compared with upstream libfranka, the Diana patched versions remove the `setJointImpedance()` and `setCollisionBehavior()` calls.
+Before control starts, the example calls `setDefaultBehavior()`: it sets the collision thresholds and the joint and Cartesian impedance of the selected model (`ArmProfile`).
 
 ### Key source excerpt
 

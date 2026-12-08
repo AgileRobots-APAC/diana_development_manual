@@ -4,14 +4,14 @@
 使用任何 FCI 功能前，必须先在示教器上将机械臂切换到**协作模式**。机械臂处于其他模式时，无法通过 FCI 接口连接或控制。
 ```
 
-源文件：`libfranka/examples/<model>/generate_joint_position_motion.cpp`。
+源文件：`examples/generate_joint_position_motion.cpp`。
 
 在实时回调中生成第 4、5、7 轴的平滑位置变化，约 5 秒后结束。
 
-`<model>` 为已应用补丁的 `diana3`、`diana7` 或 `diana7G2`。
+`<arm-type>` 为 `diana3`、`diana7` 或 `diana7g2`，必须与现场机械臂一致；示例默认要求实时内核，没有时可加 `--ignore-realtime`。
 
 ```bash
-./build/libfranka/examples/<model>/generate_joint_position_motion <robot-ip>
+./build/examples/generate_joint_position_motion <arm-type> <robot-ip>
 ```
 
 | 使用的接口 | 本示例中的用途 |
@@ -25,17 +25,20 @@
 
 先移至初始姿态 → robot.control(位置回调) → 按周期累加时间并返回 JointPositions → MotionFinished()。
 
-与上游 libfranka 相比，Diana 补丁版本删除了 `setCollisionBehavior()` 调用，并将第 4 轴偏移改为 `delta_angle / 2`。
+示例在进入控制前调用 `setDefaultBehavior()`：设置碰撞阈值，并按机型（`ArmProfile`）设置关节阻抗和笛卡尔阻抗。第 4、5 轴的偏移量乘以 `ArmProfile` 中按机型取值的系数（`joint_position_q4_scale`、`joint_position_q5_scale`），不再是上游的固定偏移。
+
+第 4、5 轴偏移系数（`joint_position_q4_scale` / `joint_position_q5_scale`）：diana3 为 −1.0 / 1.0，diana7 与 diana7g2 为 −0.5 / 1.0。
 
 ### 关键源码片段
 
 ```cpp
 double delta_angle = M_PI / 8.0 * (1 - std::cos(M_PI / 2.5 * time));
 
-franka::JointPositions output = {{initial_position[0], initial_position[1],
-                                  initial_position[2], initial_position[3] + delta_angle / 2,
-                                  initial_position[4] + delta_angle, initial_position[5],
-                                  initial_position[6] + delta_angle}};
+franka::JointPositions output = {
+    {initial_position[0], initial_position[1], initial_position[2],
+     initial_position[3] + delta_angle * profile->joint_position_q4_scale,
+     initial_position[4] + delta_angle * profile->joint_position_q5_scale,
+     initial_position[5], initial_position[6] + delta_angle}};
 
 if (time >= 5.0) {
   return franka::MotionFinished(output);

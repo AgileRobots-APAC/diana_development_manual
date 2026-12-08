@@ -4,14 +4,14 @@
 Before using any FCI feature, switch the robot to **Collaborative mode** on the teach pendant. FCI cannot be used to connect to or control the robot in another mode.
 ```
 
-Source: `libfranka/pylibfranka/examples/<model>/print_robot_state.py`.
+Source: `pylibfranka/examples/print_robot_state.py`.
 
 Creates a Robot, sets the collision thresholds, then calls read_once() to get and print the RobotState.
 
-`<model>` is `diana3`, `diana7`, or `diana7G2` after applying the selected overlay patch.
+`<arm-type>` is `diana3`, `diana7`, or `diana7g2` and must match the physical robot; the examples require a realtime kernel by default, add `--ignore-realtime` if you have none.
 
 ```bash
-python3 libfranka/pylibfranka/examples/<model>/print_robot_state.py --ip <robot-ip>
+python3 pylibfranka/examples/print_robot_state.py --arm <arm-type> --ip <robot-ip>
 ```
 
 | Used API | Purpose in this example |
@@ -27,7 +27,7 @@ Parse --ip → create Robot → set_collision_behavior() → read_once() → pri
 ### Key source excerpt
 
 ```python
-robot = Robot(args.ip)
+robot = connect(args)  # equivalent to Robot(args.ip, arm type, realtime_config)
 robot.set_collision_behavior(lower_torque, upper_torque,
                              lower_force, upper_force)
 robot_state = robot.read_once()
@@ -38,26 +38,27 @@ print(robot_state)
 ## API usage and call examples
 
 (fci-en-python-01_print_robot_state-api-203)=
-### `pylibfranka.Robot`
+### `pylibdiana.Robot`
 
 ````{container} api-example-block
 
 | Function | Prototype | Return value |
 | --- | --- | --- |
-| `pylibfranka.Robot` | `Robot(robot_ip_address: str, realtime_config: RealtimeConfig = RealtimeConfig.kEnforce)` | Returns the Python robot object; connection failures, version incompatibility or realtime configuration failures raise binding-layer exceptions. |
+| `pylibdiana.Robot` | `Robot(robot_ip_address: str, arm_type: ArmType, realtime_config: RealtimeConfig = RealtimeConfig.kEnforce)` | Returns the Python robot object; connection failures, version incompatibility or realtime configuration failures raise binding-layer exceptions, and `ArmTypeMismatchException` if the model does not match the controller. |
 
 | Parameter | Direction/type | Meaning |
 | --- | --- | --- |
 | `robot_ip_address` | Input, `str` | IP address or hostname of the robot. |
+| `arm_type` | Input, `ArmType` | Robot model (`ArmType.kDiana3`, `kDiana7`, `kDiana7G2`), no default; compared with the model reported by the controller on connect. |
 | `realtime_config` | Input, `RealtimeConfig`, default `kEnforce` | Whether realtime priority is enforced. |
 
-The Python `Robot` is the binding entry point of `pylibfranka.PyRobot` and holds a `franka::Robot` underneath. It provides state reading, model loading, collision/impedance configuration and functions for starting active control.
+The Python `Robot` is the binding entry point of `pylibdiana.PyRobot` and holds a `franka::Robot` underneath. It provides state reading, model loading, collision/impedance configuration and functions for starting active control.
 
 ```{rubric} Call example
 ```
 
 ```python
-robot = pylibfranka.Robot(robot_ip)
+robot = pylibdiana.Robot(robot_ip, pylibdiana.ArmType.kDiana7)
 ```
 
 

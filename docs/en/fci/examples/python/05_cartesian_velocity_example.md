@@ -4,14 +4,14 @@
 Before using any FCI feature, switch the robot to **Collaborative mode** on the teach pendant. FCI cannot be used to connect to or control the robot in another mode.
 ```
 
-Source: `libfranka/pylibfranka/examples/<model>/cartesian_velocity_example.py`.
+Source: `pylibfranka/examples/cartesian_velocity_example.py`.
 
 Sets the joint impedance, starts Cartesian-velocity control and sends CartesianVelocities in an external loop.
 
-`<model>` is `diana3`, `diana7`, or `diana7G2` after applying the selected overlay patch.
+`<arm-type>` is `diana3`, `diana7`, or `diana7g2` and must match the physical robot; the examples require a realtime kernel by default, add `--ignore-realtime` if you have none.
 
 ```bash
-python3 libfranka/pylibfranka/examples/<model>/cartesian_velocity_example.py --ip <robot-ip>
+python3 pylibfranka/examples/cartesian_velocity_example.py --arm <arm-type> --ip <robot-ip>
 ```
 
 | Used API | Purpose in this example |
@@ -21,7 +21,7 @@ python3 libfranka/pylibfranka/examples/<model>/cartesian_velocity_example.py --i
 | `CartesianVelocities` | Wraps the end-effector velocity command. |
 ## Example flow
 
-Parse --ip → set collision behavior and joint impedance → start_cartesian_velocity_control() → readOnce() / writeOnce() → automatic_error_recovery() on exception.
+Parse --arm / --ip → connect and check the arm type → set collision behavior and joint impedance → move to the ready pose (after confirmation) → start_cartesian_velocity_control() → readOnce() / writeOnce() → automatic_error_recovery() on exception.
 
 ### Key source excerpt
 
@@ -105,7 +105,7 @@ Wraps the 6-D end-effector velocity: the first three entries are linear velociti
 ```
 
 ```python
-command = pylibfranka.CartesianVelocities([0.0, 0.0, 0.05, 0.0, 0.0, 0.0])
+command = pylibdiana.CartesianVelocities([0.0, 0.0, 0.05, 0.0, 0.0, 0.0])
 ```
 
 

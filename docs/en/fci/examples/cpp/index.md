@@ -4,7 +4,7 @@
 Before using any FCI feature, switch the robot to **Collaborative mode** on the teach pendant. FCI cannot be used to connect to or control the robot in another mode.
 ```
 
-C++ examples are in `libfranka/examples/<model>/` after applying the robot patch. `<model>` is `diana3`, `diana7`, or `diana7G2`.
+The C++ examples are in `examples/` of the repository, and in `build/examples/` after building. The first command-line argument is the model (`diana3`, `diana7`, or `diana7g2`), for example `./build/examples/echo_robot_state diana7 <robot-ip>`.
 
 <div class="example-list-table">
 
@@ -32,7 +32,7 @@ C++ examples are in `libfranka/examples/<model>/` after applying the robot patch
 | [`20_motion_with_control`](20_motion_with_control.md) | Combined motion generation and torque control | <a href="20_motion_with_control.html#fci-en-cpp-20-motion-with-control-api-198"><code>Robot::control()</code></a>, <a href="20_motion_with_control.html#fci-en-cpp-20-motion-with-control-api-199"><code>Record</code></a> | Torque |
 </div>
 
-`grasp_object` and `vacuum_object` are unsupported gripper-related upstream files and are excluded.
+The upstream `grasp_object` and `vacuum_object` are gripper-related examples; Diana has no Franka gripper, so they were removed.
 
 ```{warning}
 Apart from `echo_robot_state` and `print_joint_poses`, examples may send motion or torque commands; `communication_test` also moves first and then enters a zero-torque control session. Most motion examples first move to a model-specific initial pose; see {ref}`Initial Pose <fci-initial-pose>`.

@@ -4,14 +4,14 @@
 使用任何 FCI 功能前，必须先在示教器上将机械臂切换到**协作模式**。机械臂处于其他模式时，无法通过 FCI 接口连接或控制。
 ```
 
-源文件：`libfranka/examples/<model>/generate_joint_velocity_motion.cpp`。
+源文件：`examples/generate_joint_velocity_motion.cpp`。
 
 在实时回调中输出关节速度命令，并在指定时长后标记运动结束。
 
-`<model>` 为已应用补丁的 `diana3`、`diana7` 或 `diana7G2`。
+`<arm-type>` 为 `diana3`、`diana7` 或 `diana7g2`，必须与现场机械臂一致；示例默认要求实时内核，没有时可加 `--ignore-realtime`。
 
 ```bash
-./build/libfranka/examples/<model>/generate_joint_velocity_motion <robot-ip>
+./build/examples/generate_joint_velocity_motion <arm-type> <robot-ip>
 ```
 
 | 使用的接口 | 本示例中的用途 |
@@ -22,9 +22,9 @@
 
 先移至初始姿态 → 控制回调依据 Duration 计算速度 → 返回 JointVelocities / MotionFinished()。
 
-与上游 libfranka 相比，Diana 补丁版本删除了 `setCollisionBehavior()` 调用。
+示例在进入控制前调用 `setDefaultBehavior()`：设置碰撞阈值，并按机型（`ArmProfile`）设置关节阻抗和笛卡尔阻抗。
 
-第 4 轴速度因机型而异：diana3 为 `-omega`，diana7 与 diana7G2 为 `omega / 2`（下方代码为 diana7 取值）。
+第 4～7 轴的速度方向/比例取自 `ArmProfile` 的 `joint_velocity_direction`：第 4 轴 diana3 为 `-omega`，diana7 与 diana7g2 为 `-omega / 2`，第 5～7 轴均为 `omega`。
 
 ### 关键源码片段
 
@@ -32,7 +32,10 @@
 double cycle = std::floor(std::pow(-1.0, (time - std::fmod(time, time_max)) / time_max));
 double omega = cycle * omega_max / 2.0 * (1.0 - std::cos(2.0 * M_PI / time_max * time));
 
-franka::JointVelocities velocities = {{0.0, 0.0, 0.0, omega / 2, omega, omega, omega}};
+franka::JointVelocities velocities = {{0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0}};
+for (size_t i = 3; i < 7; ++i) {
+  velocities.dq[i] = profile->joint_velocity_direction[i] * omega;
+}
 
 if (time >= 2 * time_max) {
   return franka::MotionFinished(velocities);

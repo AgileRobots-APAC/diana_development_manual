@@ -4,14 +4,14 @@
 Before using any FCI feature, switch the robot to **Collaborative mode** on the teach pendant. FCI cannot be used to connect to or control the robot in another mode.
 ```
 
-Source: `libfranka/examples/<model>/communication_test.cpp`.
+Source: `examples/communication_test.cpp`.
 
 The program collects statistics on `control_command_success_rate`, lost cycles and the success rate. It is not read-only: it first moves to an initial pose and then enters a zero-torque control session.
 
-`<model>` is the selected patched robot directory: `diana3`, `diana7`, or `diana7G2`.
+`<arm-type>` is `diana3`, `diana7`, or `diana7g2` and must match the physical robot; the examples require a realtime kernel by default, add `--ignore-realtime` if you have none.
 
 ```bash
-./build/libfranka/examples/<model>/communication_test <robot-ip>
+./build/examples/communication_test <arm-type> <robot-ip>
 ```
 
 | Used API | Purpose in this example |

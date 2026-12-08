@@ -11,7 +11,7 @@ Each example page summarizes the relevant guidance from the Industrial Diana API
 | Git repository | [diana_examples_cpp](https://github.com/AgileRobots-APAC/diana_examples_cpp.git) |
 | SDK repository | [diana_sdk_cpp](https://github.com/AgileRobots-APAC/diana_sdk_cpp.git) |
 | Example license | MIT License |
-| Examples version | 1.0.0 (compatible with SDK 3.3.0 and 3.4.0; bundles SDK 3.3.0) |
+| Examples version | 1.1.0 (compatible with SDK 3.3.0 and 3.4.0; bundles SDK 3.3.0) |
 | SDK location | `third_party/diana_sdk_cpp/` |
 | Build system | CMake 3.10+, C++11 |
 | Output directory | `build/bin/` |
@@ -65,6 +65,7 @@ diana_examples_cpp/
 10_jog_motion
 11_force_guarded_motion
 12_servoL_realtime
+13_sendTorque_rt
 ```
 
 ## Example list
@@ -85,6 +86,7 @@ diana_examples_cpp/
 | [10 Jog Motion](10_jog_motion.md) | Low-speed, short-duration J1, TCP translation, and TCP rotation jogging | <a href="10_jog_motion.html#movejoint-movetcp-ex-rotationtcp-ex-stop"><code>moveJoint</code></a>, <a href="10_jog_motion.html#movejoint-movetcp-ex-rotationtcp-ex-stop"><code>moveTcp_ex</code></a>, <a href="10_jog_motion.html#movejoint-movetcp-ex-rotationtcp-ex-stop"><code>rotationTCP_ex</code></a>, <a href="10_jog_motion.html#movejoint-movetcp-ex-rotationtcp-ex-stop"><code>stop</code></a> | No; requires `--run` |
 | [11 Force-Guarded Stop](11_force_guarded_motion.md) | Force-threshold stop during up to 10 s of low-speed Cartesian motion | <a href="11_force_guarded_motion.html#speedl"><code>speedL</code></a>, <a href="11_force_guarded_motion.html#gettcpforce-stop"><code>getTcpForce</code></a>, <a href="11_force_guarded_motion.html#gettcpforce-stop"><code>stop</code></a> | No; requires `--run` |
 | [12 ServoL Realtime Streaming](12_servoL_realtime.md) | 10 ms `servoL_ex` sine trajectory at ±5 cm in Z | <a href="12_servoL_realtime.html#gettcppos"><code>getTcpPos</code></a>, <a href="12_servoL_realtime.html#servol-ex"><code>servoL_ex</code></a> | No; requires `--run` |
+| [13 SendTorque Realtime](13_sendTorque_rt.md) | `sendTorque_rt` torque streaming (7 axes, 50 ms period, zero torque) | <a href="13_sendTorque_rt.html#enabletorquereceiver"><code>enableTorqueReceiver</code></a>、<a href="13_sendTorque_rt.html#sendtorque-rt"><code>sendTorque_rt</code></a> | No, requires `--run` |
 
 </div>
 
@@ -94,7 +96,7 @@ diana_examples_cpp/
 2. Explicitly select the robot model and IP address.
 3. Use `--run` for motion examples only after the on-site safety conditions are met.
 
-The current examples cover connection, state, joint/Cartesian motion, kinematics, I/O, TCP and frames, motion limits, paths, jogging, force-threshold stop, and realtime `servoL`.
+The current examples cover connection, state, joint/Cartesian motion, kinematics, I/O, TCP and frames, motion limits, paths, jogging, force-threshold stop, realtime `servoL`, and realtime torque streaming.
 
 ## Models and safe execution
 

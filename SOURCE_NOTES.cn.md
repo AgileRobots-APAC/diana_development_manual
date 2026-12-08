@@ -29,9 +29,9 @@ Python 函数原型以匹配版本的 SDK wrapper 为准。参数含义、单位
 
 ## FCI 主内容源
 
-- 当前 Diana FCI Example 源码
-- `libfranka 0.18.2` 官方 API Reference
-- `libfranka 0.18.2` 类型定义和控制接口说明
+- 当前 libfranka for diana源码与示例
+- libfranka 0.18.2 官方 API Reference
+- libfranka 0.18.2 类型定义和控制接口说明
 
 FCI 接口原型、重载、控制类型、返回值和异常只按 0.18.2 版本核对，不默认套用其他 `libfranka` 版本的资料。
 

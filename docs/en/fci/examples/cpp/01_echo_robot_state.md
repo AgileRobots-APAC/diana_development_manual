@@ -4,14 +4,14 @@
 Before using any FCI feature, switch the robot to **Collaborative mode** on the teach pendant. FCI cannot be used to connect to or control the robot in another mode.
 ```
 
-Source: `libfranka/examples/<model>/echo_robot_state.cpp`.
+Source: `examples/echo_robot_state.cpp`.
 
 The program uses `robot.read()` to continuously read and print `franka::RobotState`, and exits after about 101 callbacks. It does not call `control()` and sends no motion or torque commands.
 
-`<model>` is the selected patched robot directory: `diana3`, `diana7`, or `diana7G2`.
+`<arm-type>` is `diana3`, `diana7`, or `diana7g2` and must match the physical robot; the examples require a realtime kernel by default, add `--ignore-realtime` if you have none.
 
 ```bash
-./build/libfranka/examples/<model>/echo_robot_state <robot-ip>
+./build/examples/echo_robot_state <arm-type> <robot-ip>
 ```
 
 | Used API | Purpose in this example |
@@ -43,11 +43,12 @@ robot.read([&count](const franka::RobotState& robot_state) {
 
 | Function | Prototype | Return value |
 | --- | --- | --- |
-| `franka::Robot` | `explicit Robot(const std::string& franka_address, RealtimeConfig realtime_config = RealtimeConfig::kEnforce, size_t log_size = 50)` | On success, yields the robot connection object; on failure, throws network-, version- or realtime-configuration-related exceptions. |
+| `franka::Robot` | `explicit Robot(const std::string& franka_address, ArmType arm_type, RealtimeConfig realtime_config = RealtimeConfig::kEnforce, size_t log_size = 50)` | On success, yields the robot connection object; on failure, throws network-, version- or realtime-configuration-related exceptions, and `ArmTypeMismatchException` if the model does not match the controller. |
 
 | Parameter | Direction/type | Meaning |
 | --- | --- | --- |
 | `franka_address` | Input, `const std::string&` | IP address or hostname of the robot controller. |
+| `arm_type` | Input, `ArmType` | Robot model (`kDiana3`, `kDiana7`, `kDiana7G2`), no default; selects the limits and is compared with the model reported by the controller on connect. |
 | `realtime_config` | Input, `RealtimeConfig`, default `kEnforce` | Whether the current thread is required to be able to set realtime priority. |
 | `log_size` | Input, `size_t`, default `50` | Number of recent state log entries kept when a `ControlException` occurs. |
 
@@ -57,7 +58,7 @@ robot.read([&count](const franka::RobotState& robot_state) {
 ```
 
 ```cpp
-franka::Robot robot(argv[1]);
+franka::Robot robot(args.hostname, args.arm_type, args.realtime_config);
 ```
 
 

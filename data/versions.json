@@ -3,7 +3,7 @@
   "versions": [
     {
       "id": "development",
-      "label": "1.0.1",
+      "label": "1.1.0",
       "ref": "main",
       "path": "",
       "status": "development",

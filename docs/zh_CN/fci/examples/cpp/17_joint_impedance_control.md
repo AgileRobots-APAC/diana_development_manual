@@ -4,14 +4,14 @@
 使用任何 FCI 功能前，必须先在示教器上将机械臂切换到**协作模式**。机械臂处于其他模式时，无法通过 FCI 接口连接或控制。
 ```
 
-源文件：`libfranka/examples/<model>/joint_impedance_control.cpp`。
+源文件：`examples/joint_impedance_control.cpp`。
 
 用模型科氏力补偿的关节阻抗律跟踪由笛卡尔轨迹反解得到的关节目标。
 
-`<model>` 为已应用补丁的 `diana3`、`diana7` 或 `diana7G2`。
+`<arm-type>` 为 `diana3`、`diana7` 或 `diana7g2`，必须与现场机械臂一致；示例默认要求实时内核，没有时可加 `--ignore-realtime`。
 
 ```bash
-./build/libfranka/examples/<model>/joint_impedance_control <robot-ip>
+./build/examples/joint_impedance_control <arm-type> <robot-ip>
 ```
 
 | 使用的接口 | 本示例中的用途 |
@@ -29,8 +29,9 @@
 auto coriolis = model.coriolis(state);
 tau_d_calculated[i] = k_gains[i] * (state.q_d[i] - state.q[i])
                     - d_gains[i] * state.dq[i] + coriolis[i];
-return franka::limitRate(franka::kMaxTorqueRate,
+return franka::limitRate(max_torque_rate,
                          tau_d_calculated, state.tau_J_d);
+// max_torque_rate = franka::rateLimitsFor(arm_type).max_torque_rate
 ```
 
 (fci-zh-cpp-17_joint_impedance_control-api)=

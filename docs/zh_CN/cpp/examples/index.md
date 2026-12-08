@@ -11,7 +11,7 @@ Example 仓库提供可运行的 C++ 参考工程。它尽量直接调用 Diana 
 | Git 仓库 | [diana_examples_cpp](https://github.com/AgileRobots-APAC/diana_examples_cpp.git) |
 | SDK 仓库 | [diana_sdk_cpp](https://github.com/AgileRobots-APAC/diana_sdk_cpp.git) |
 | Example 许可证 | MIT License |
-| Example 版本 | 1.0.0（兼容 SDK 3.3.0 与 3.4.0；内置 SDK 3.3.0） |
+| Example 版本 | 1.1.0（兼容 SDK 3.3.0 与 3.4.0；内置 SDK 3.3.0） |
 | SDK 位置 | `third_party/diana_sdk_cpp/` |
 | 构建系统 | CMake 3.10 及以上，C++11 |
 | 输出目录 | `build/bin/` |
@@ -65,6 +65,7 @@ diana_examples_cpp/
 10_jog_motion
 11_force_guarded_motion
 12_servoL_realtime
+13_sendTorque_rt
 ```
 
 ## 示例清单
@@ -85,6 +86,7 @@ diana_examples_cpp/
 | [`10_jog_motion`](10_jog_motion.md) | J1、TCP 平移与 TCP 旋转的低速短时长点动 | <a href="10_jog_motion.html#movejoint-movetcp-ex-rotationtcp-ex-stop"><code>moveJoint</code></a>、<a href="10_jog_motion.html#movejoint-movetcp-ex-rotationtcp-ex-stop"><code>moveTcp_ex</code></a>、<a href="10_jog_motion.html#movejoint-movetcp-ex-rotationtcp-ex-stop"><code>rotationTCP_ex</code></a>、<a href="10_jog_motion.html#movejoint-movetcp-ex-rotationtcp-ex-stop"><code>stop</code></a> | 否，需 `--run` |
 | [`11_force_guarded_motion`](11_force_guarded_motion.md) | 最长 10 秒的低速笛卡尔力阈值停止 | <a href="11_force_guarded_motion.html#speedl"><code>speedL</code></a>、<a href="11_force_guarded_motion.html#gettcpforce-stop"><code>getTcpForce</code></a>、<a href="11_force_guarded_motion.html#gettcpforce-stop"><code>stop</code></a> | 否，需 `--run` |
 | [`12_servoL_realtime`](12_servoL_realtime.md) | 10 ms 周期、Z 方向 ±5 cm 的 `servoL_ex` 正弦轨迹 | <a href="12_servoL_realtime.html#gettcppos"><code>getTcpPos</code></a>、<a href="12_servoL_realtime.html#servol-ex"><code>servoL_ex</code></a> | 否，需 `--run` |
+| [`13_sendTorque_rt`](13_sendTorque_rt.md) | `sendTorque_rt` 力矩流式下发（7 轴，50 ms 周期，零力矩） | <a href="13_sendTorque_rt.html#enabletorquereceiver"><code>enableTorqueReceiver</code></a>、<a href="13_sendTorque_rt.html#sendtorque-rt"><code>sendTorque_rt</code></a> | 否，需 `--run` |
 
 </div>
 
@@ -94,7 +96,7 @@ diana_examples_cpp/
 2. 明确选择机器人型号与 IP 地址。
 3. 只有在现场安全条件满足后，才使用 `--run` 执行运动示例。
 
-当前示例按功能覆盖连接、状态、关节/笛卡尔运动、运动学、I/O、TCP 与坐标系、运动限制、路径、点动、力阈值停止和实时 `servoL`。
+当前示例按功能覆盖连接、状态、关节/笛卡尔运动、运动学、I/O、TCP 与坐标系、运动限制、路径、点动、力阈值停止、实时 `servoL` 和实时力矩下发。
 
 ## 型号与安全运行
 

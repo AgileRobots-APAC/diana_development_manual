@@ -29,9 +29,9 @@ Python function prototypes follow the matching SDK wrapper. Parameter meanings, 
 
 ## FCI Primary Sources
 
-- Current Diana FCI example source
-- Official `libfranka 0.18.2` API Reference
-- `libfranka 0.18.2` type definitions and control-interface documentation
+- Current libfranka for diana source and examples
+- Official libfranka 0.18.2 API Reference
+- libfranka 0.18.2 type definitions and control-interface documentation
 
 FCI prototypes, overloads, control types, return values, and exceptions are checked specifically against version 0.18.2. Material for another `libfranka` version is not applied implicitly.
 

@@ -7,8 +7,8 @@ Before using any FCI feature, switch the robot to **Collaborative mode** on the 
 FCI development requires:
 
 - a C++ development environment;
-- the Diana-patched `libfranka 0.18.2`;
-- Pinocchio 3.9.0;
+- [libfranka for diana](https://github.com/AgileRobots-APAC/libfranka_for_diana.git) (the Diana fork of libfranka 0.18.2);
+- Pinocchio 3.4.0;
 - the network environment between the control PC and the robot.
 
 Complete the robot connection test before running motion, torque, or impedance control programs.
@@ -28,84 +28,73 @@ Before running any FCI program, confirm on the teach pendant that:
 | Operating system | Ubuntu 20.04 / Ubuntu 22.04 x86_64 |
 | C++ standard | C++17 |
 | Build tools | CMake, Ninja, GCC |
-| FCI library | Diana-patched `libfranka 0.18.2` |
-| Kinematics library | Pinocchio 3.9.0 |
+| FCI library | libfranka for diana 1.0.0 (based on libfranka 0.18.2) |
+| Kinematics library | Pinocchio 3.4.0 |
 | Dependencies | Eigen3, Boost, Poco, Threads |
 | Network | Control PC and robot on the same subnet; wired connection recommended |
 
 ```{attention}
-Note: Do not mix headers and shared libraries from other `libfranka` versions. All interfaces in this documentation are based on `libfranka 0.18.2`.
+Note: Do not build or run Diana applications against the headers and shared libraries of the original libfranka (including old installs). All interfaces in this documentation are based on libfranka for diana 1.0.0 (itself based on libfranka 0.18.2).
 ```
 
 ## Environment Preparation
 
 ### 1. Obtain the Source Code
 
-Download the project:
+Download the project (there are no submodules and no patches any more):
 
 ```bash
-git clone --recurse-submodules https://github.com/AgileRobots-APAC/diana_libfranka_overlay.git
+git clone https://github.com/AgileRobots-APAC/libfranka_for_diana.git
 
-cd diana_libfranka_overlay
+cd libfranka_for_diana
 ```
 
 Project structure:
 
 ```text
-diana_libfranka_overlay/
+libfranka_for_diana/
 
-├── libfranka/
-│   ├── include/
-│   ├── src/
-│   ├── examples/
-│   └── pylibfranka/
-│
-├── patches/
+├── include/          # headers (franka/…)
+├── src/
+├── common/           # libfranka-common (vendored in the repository)
+├── examples/         # C++ examples
+├── pylibfranka/      # Python bindings and examples (installed as pylibdiana)
+├── test/
 ├── LICENSE
 ├── NOTICE
 ├── README.md
 ├── README.cn.md
-└── VERSION
+└── CHANGELOG.md
 ```
 
-### 2. Apply the Diana Patch
+You do not select a branch or apply a patch for a robot model. The model is given at runtime through `ArmType`; see “Robot Models and ArmType” in the [Overview](overview.md). To reproduce a release baseline, check out the corresponding tag or commit.
 
-Select the corresponding robot version:
+### 2. Handle an Old libfranka and the Overlay
+
+The library, header directory, CMake package, and Python package of libfranka for diana all have new names (`libdiana.so`, `include/libdiana/`, `lib/cmake/Diana`, `pylibdiana`), so their files do not overwrite those of an old libfranka, and both can coexist when installed from source. However, **the API is not compatible, and an old libfranka must not be used for a Diana application**. The deb package declares a conflict with `libfranka` and `ros-*-libfranka`, so remove them before installing with the deb package.
+
+Check what is installed:
 
 ```bash
-git switch <arm-version>
-
-git submodule update --init --recursive
+ldconfig -p | grep -iE "franka|diana"
+dpkg -l | grep -iE "franka|diana"
+ls /usr/local/lib/cmake /usr/lib/cmake   # Franka = old libfranka, Diana = libfranka for diana
+pip list 2>/dev/null | grep -iE "pylibfranka|pylibdiana"
 ```
 
-Check the patch:
+To remove an old libfranka (optional):
 
-```bash
-git -C libfranka apply --check ../patches/<arm-version>.patch
-```
+- Debian package: `sudo apt remove libfranka 'ros-*-libfranka'`
+- Built from source with `make install`: run `sudo xargs rm < install_manifest.txt` from the old build directory, or delete by hand `libfranka.so*` in the library directory, `franka/` and `research_interface/` in the include directory, and `lib/cmake/Franka/` (check both `/usr/local` and `/usr`), then run `sudo ldconfig`.
+- Python: `pip uninstall pylibfranka pylibfranka-diana`
 
-Apply the patch:
+#### Migrating an Application from an Old Overlay or libfranka
 
-```bash
-git -C libfranka apply ../patches/<arm-version>.patch
-```
-
-Each overlay branch contains exactly one patch for its robot model. To reproduce a release baseline, check out a tag instead of a branch, for example `git switch --detach v1.0.0-libfranka0.18.2-diana3`; the upstream `libfranka` version is recorded in the `VERSION` file at the repository root (`0.18.2`).
-
-To change the robot model, discard the changes applied to the submodule, switch to the other overlay branch, update the submodule, and apply that branch's patch:
-
-```bash
-git -C libfranka reset --hard "$(cat VERSION)"
-git -C libfranka clean -fd
-git switch <arm-version>
-git submodule update --init --recursive
-git -C libfranka apply --check ../patches/<arm-version>.patch
-git -C libfranka apply ../patches/<arm-version>.patch
-```
-
-```{warning}
-`reset` and `clean` delete local changes and untracked files in the submodule. Run them only in a disposable or known-clean submodule.
-```
+1. CMake: change `find_package(Franka REQUIRED)` to `find_package(Diana REQUIRED)` and `Franka::Franka` to `Diana::Diana`.
+2. Pass the model when constructing `franka::Robot`: `franka::Robot robot(ip, franka::ArmType::kDiana7);`. In Python use `Robot(ip, ArmType.kDiana7)` and import from `pylibdiana`.
+3. `#include <franka/...>` and the `franka::` namespace stay as they are.
+4. Rebuild the application against libfranka for diana; binaries built against an old libfranka must not be reused.
+5. The per-model overlay branches, `patches/`, and `libfranka/examples/<model>/` are no longer used; the examples are all in `examples/`, with the model as the first command-line argument.
 
 ## 3. Development Environment Configuration
 
@@ -121,8 +110,8 @@ This option is suitable for development hosts with Docker installed.
 The Dev Container automatically:
 
 - installs build dependencies;
-- builds Pinocchio 3.9.0;
-- builds the Diana-patched `libfranka 0.18.2`;
+- builds Pinocchio 3.4.0;
+- builds libfranka for diana;
 - configures the FCI example runtime environment.
 
 #### 3.1.1 Open the Dev Container
@@ -130,13 +119,13 @@ The Dev Container automatically:
 Enter the project:
 
 ```bash
-cd diana_libfranka_overlay
+cd libfranka_for_diana
 ```
 
-Open `libfranka`:
+Open it in VS Code:
 
 ```bash
-code libfranka
+code .
 ```
 
 Run the following command in VS Code:
@@ -146,7 +135,7 @@ Dev Containers: Reopen in Container
 ```
 
 ```{note}
-The first startup needs to build the development image. Because Pinocchio and libfranka are compiled during this process, the first startup may take a while.
+The first startup needs to build the development image. Because Pinocchio and libfranka for diana are compiled during this process, the first startup may take a while.
 ```
 
 #### 3.1.2 Container Environment Notes
@@ -189,28 +178,24 @@ cmake --build build
 After compilation, the Diana FCI example programs are available under:
 
 ```text
-build/examples/diana3/
+build/examples/
 ```
 
 #### 3.1.4 Run a Test
 
-For example:
+For example (Diana7):
 
 ```bash
-./build/examples/diana3/echo_robot_state <robot-ip>
+./build/examples/echo_robot_state diana7 <robot-ip>
 ```
 
-where:
+The first argument is the robot model (`diana3`, `diana7`, or `diana7g2`), and `<robot-ip>` is the robot controller IP address. The model must match the physical robot, otherwise connecting throws `ArmTypeMismatchException`.
 
-```text
-<robot-ip>
-```
-
-is the robot controller IP address.
+The examples require a realtime kernel by default; without one, add `--ignore-realtime` anywhere on the command line.
 
 #### 3.1.5 Rebuild After Modifying Source Code
 
-After modifying libfranka or example code:
+After modifying libfranka for diana or example code:
 
 ```bash
 cd /workspaces
@@ -241,8 +226,8 @@ This option is suitable for:
 This method requires manual installation of:
 
 - build dependencies;
-- Pinocchio 3.9.0;
-- Diana-patched `libfranka 0.18.2`.
+- Pinocchio 3.4.0;
+- libfranka for diana.
 
 #### 3.2.1 Check the System Environment
 
@@ -303,7 +288,7 @@ g++ --version
 ninja --version
 ```
 
-#### 3.2.3 Build and Install Pinocchio 3.9.0
+#### 3.2.3 Build and Install Pinocchio 3.4.0
 
 Enter a temporary directory:
 
@@ -315,7 +300,7 @@ Download the source code:
 
 ```bash
 git clone --recursive \
---branch v3.9.0 \
+--branch v3.4.0 \
 https://github.com/stack-of-tasks/pinocchio.git
 ```
 
@@ -374,22 +359,23 @@ Check:
 ldconfig -p | grep pinocchio
 ```
 
-#### 3.2.4 Build Diana-Patched libfranka 0.18.2
+#### 3.2.4 Build libfranka for diana
 
 Enter the source directory:
 
 ```bash
-cd /path/to/diana_libfranka_overlay/libfranka
+cd /path/to/libfranka_for_diana
 ```
 
 Confirm the directory structure:
 
 ```text
-libfranka/
+libfranka_for_diana/
 
 ├── CMakeLists.txt
 ├── include/
 ├── src/
+├── common/
 ├── examples/
 └── pylibfranka/
 ```
@@ -412,9 +398,9 @@ Parameter description:
 
 | Parameter | Description |
 | --- | --- |
-| `BUILD_TESTS` | Disables internal libfranka tests |
+| `BUILD_TESTS` | Disables internal libfranka for diana tests |
 | `BUILD_EXAMPLES` | Builds Diana FCI example programs |
-| `GENERATE_PYLIBFRANKA` | Generates the Python interface |
+| `GENERATE_PYLIBFRANKA` | Generates the Python interface (`pylibdiana`) |
 | `CMAKE_PREFIX_PATH` | Specifies the Pinocchio installation path |
 
 ##### Build
@@ -432,12 +418,14 @@ sudo cmake --install build
 sudo ldconfig
 ```
 
+After installation the library is `libdiana.so`, the headers are in `/usr/local/include/libdiana/`, the CMake package is `Diana`, and the examples are in `/usr/local/bin/libdiana-examples/` (the prefix is set by `CMAKE_INSTALL_PREFIX`; the deb package installs under `/usr`).
+
 #### 3.2.5 Build Diana FCI Example Programs
 
 Enter:
 
 ```bash
-cd /path/to/diana_libfranka_overlay/libfranka
+cd /path/to/libfranka_for_diana
 ```
 
 Build:
@@ -449,7 +437,7 @@ cmake --build build
 View generated programs:
 
 ```bash
-ls build/examples/diana3
+ls build/examples
 ```
 
 #### 3.2.6 Run the FCI Connection Test
@@ -457,23 +445,17 @@ ls build/examples/diana3
 Run:
 
 ```bash
-./build/examples/diana3/echo_robot_state \
-<robot-ip>
+./build/examples/echo_robot_state \
+diana7 <robot-ip>
 ```
 
 The program continuously prints robot state, then exits normally. It does not send motion or torque commands.
 
-Use the matching example directory for another robot model.
+For another robot model, replace the first argument (`diana3`, `diana7`, `diana7g2`).
 
 #### 3.2.7 Install Python Interface (Optional)
 
-Enter:
-
-```bash
-cd libfranka
-```
-
-Install:
+Install from the root of the `libfranka_for_diana` repository. The Python distribution and import name is `pylibdiana`:
 
 ```bash
 pip3 install .

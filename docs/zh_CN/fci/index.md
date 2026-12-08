@@ -24,22 +24,17 @@ FCI 与普通 C++ SDK 运动接口的使用前提不同。进入 FCI 前，应�
 3. 阅读[状态、反馈与回调](../guide/robot_state.md)，理解状态新鲜度、错误码和异常停止策略。
 4. 再进入后续 FCI 接口、实时周期、示例和故障排查章节。
 
-## 选择机械臂
-
-在安装或运行任何示例前，先选择现场机械臂型号并应用相应 overlay 补丁：[Diana3、Diana7 和 Diana7G2](machines.md)。同一 `libfranka` 工作树一次只能应用一个机型补丁。
-
 ## 外部参考
 
-- [`libfranka 0.18.2` 源码](https://github.com/frankarobotics/libfranka/tree/0.18.2)：查看本章所用版本的头文件、实现和上游示例。
-- [`libfranka 0.18.2` C++ API Reference](https://frankarobotics.github.io/libfranka/0.18.2/index.html)：查询 `franka::Robot`、`franka::RobotState`、`franka::Model` 和控制命令类型。
+- [libfranka 0.18.2 源码](https://github.com/frankarobotics/libfranka/tree/0.18.2)：查看本章所用版本的头文件、实现和上游示例。
+- [libfranka 0.18.2 C++ API Reference](https://frankarobotics.github.io/libfranka/0.18.2/index.html)：查询 `franka::Robot`、`franka::RobotState`、`franka::Model` 和控制命令类型。
 
-Diana FCI 的支持范围、安装方式和运行要求以本章说明为准，接口签名和行为应以随 Diana FCI 发布的 `libfranka 0.18.2` 头文件为准。
+Diana FCI 的支持范围、安装方式和运行要求以本章说明为准，接口签名和行为应以随 Diana FCI 发布的 libfranka for diana（基于 libfranka 0.18.2）头文件为准。
 
 ## 章节目录
 
 ```{toctree}
 overview
-machines
 development
 realtime_network
 control_modes

@@ -1,4 +1,4 @@
-# Diana 开发者文档 · 1.0.1
+# Diana 开发者文档 · 1.1.0
 
 [English](README.md) | [中文](README.cn.md)
 
@@ -8,8 +8,8 @@
 
 - 《工业版 API 手册（C&C++ 版）》V3.4.0
 - Diana Python SDK 与 Python API 手册 V3.4.0
-- 基于 `libfranka 0.18.2` 的 Diana FCI 示例
-- 文档版本：1.0.1（依据 SDK 3.4.0；1.0.0 以 tag `v1.0.0` 保留，依据 SDK 3.3.0）
+- 基于 libfranka for diana 1.0.0（libfranka 0.18.2 的 fork）的 Diana FCI 示例
+- 文档版本：1.1.0（依据 SDK 3.4.0；1.0.0 以 tag `v1.0.0` 保留，依据 SDK 3.3.0）
 - 结构化 API 记录：230
 
 ## 当前覆盖范围
@@ -18,7 +18,7 @@
 - 顶层导航按接口概述、编程指南和参考组织。
 - 编程指南覆盖 C++ SDK、Python SDK 和 FCI。
 - C++ 与 Python 均包含概述、开发准备、快速开始、Example 总览和逐例 API 用法。
-- FCI 包含实时开发准备、控制模式和基于 `libfranka 0.18.2` 的逐例说明。
+- FCI 包含实时开发准备、控制模式和基于 libfranka for diana 1.0.0 的逐例说明。
 - 附件 A 错误码表已转为包含 176 条记录的可搜索网页表格。
 - 附录 B 逆解唯一性和附录 C 实时指令说明已整理为专题指南。
 - GitHub Pages 与 GitLab Pages CI 构建均已配置。
@@ -111,7 +111,7 @@ docs/zh_CN + docs/en -> Sphinx -> build/html/ 和 build/html/en/ -> GitHub Pages
 
 ## 文档版本发布
 
-当前默认分支代表 1.0.1 的开发中版本，依据 SDK 3.4.0。验证完成后，创建不可变发布 tag，并在 `data/versions.json` 中新增条目：
+当前默认分支代表 1.1.0 的开发中版本，依据 SDK 3.4.0。验证完成后，创建不可变发布 tag，并在 `data/versions.json` 中新增条目：
 
 ```json
 {
@@ -124,7 +124,7 @@ docs/zh_CN + docs/en -> Sphinx -> build/html/ 和 build/html/en/ -> GitHub Pages
 }
 ```
 
-Pages CI 会把开发中内容发布到站点根目录，把登记的 tag 构建到 `/v1.0.0/` 等独立目录。`make versions` 可在本地生成同样的完整站点。不要移动已发布 tag；技术内容修订时应创建 `v1.0.1` 等补丁版本。
+推送到默认分支不会发布网站，只有推送 `v*` tag 才会触发 Pages CI：它把该 tag 对应的内容发布到站点根目录，把 `data/versions.json` 中登记的更早 tag 构建到 `/v1.0.0/` 等独立目录。发布新版本时，先在该提交里把 `development` 条目的 `label` 改为新版本号，再打 tag；发布下一个版本前，把这次的 tag 登记为正式条目。也可以在 Actions 页面从 `main` 手动运行该工作流，并在 `tag` 参数里填入某个 tag（如 `v1.0.0`）来重新发布它。`make versions` 可在本地生成同样的完整站点。不要移动已发布 tag；技术内容修订时应创建 `v1.1.0` 等补丁版本。
 
 ## 重要说明
 

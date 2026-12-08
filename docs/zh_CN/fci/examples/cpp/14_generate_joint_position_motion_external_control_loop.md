@@ -4,14 +4,14 @@
 使用任何 FCI 功能前，必须先在示教器上将机械臂切换到**协作模式**。机械臂处于其他模式时，无法通过 FCI 接口连接或控制。
 ```
 
-源文件：`libfranka/examples/<model>/generate_joint_position_motion_external_control_loop.cpp`。
+源文件：`examples/generate_joint_position_motion_external_control_loop.cpp`。
 
 以外部控制循环发送关节位置目标，并在写入前对目标进行速度、加速度和加加速度限幅。
 
-`<model>` 为已应用补丁的 `diana3`、`diana7` 或 `diana7G2`。
+`<arm-type>` 为 `diana3`、`diana7` 或 `diana7g2`，必须与现场机械臂一致；示例默认要求实时内核，没有时可加 `--ignore-realtime`。
 
 ```bash
-./build/libfranka/examples/<model>/generate_joint_position_motion_external_control_loop <robot-ip>
+./build/examples/generate_joint_position_motion_external_control_loop <arm-type> <robot-ip>
 ```
 
 | 使用的接口 | 本示例中的用途 |
@@ -31,7 +31,7 @@ auto upper_velocity_limits = robot.getUpperJointVelocityLimits(reference_joint_p
 auto lower_velocity_limits = robot.getLowerJointVelocityLimits(reference_joint_position);
 auto rate_limited_positions_array =
     franka::limitRate(upper_velocity_limits, lower_velocity_limits,
-                      franka::kMaxJointAcceleration, franka::kMaxJointJerk, target_positions,
+                      limits.max_joint_acceleration, limits.max_joint_jerk, target_positions,
                       reference_joint_position, robot_state.dq_d, robot_state.ddq_d);
 auto active_control = robot.startJointPositionControl(
     research_interface::robot::Move::ControllerMode::kJointImpedance);
@@ -125,7 +125,7 @@ auto upper_velocity_limits = robot.getUpperJointVelocityLimits(reference_joint_p
 | 参数 | 方向/类型 | 含义 |
 | --- | --- | --- |
 | `upper_limits_velocity` / `lower_limits_velocity` | 输入，`std::array<double,7>` | 关节速度上限 / 下限。 |
-| `max_acceleration` / `max_jerk` | 输入，`std::array<double,7>` | 最大关节加速度 / 加加速度，示例使用 `franka::kMaxJointAcceleration` 和 `franka::kMaxJointJerk`。 |
+| `max_acceleration` / `max_jerk` | 输入，`std::array<double,7>` | 最大关节加速度 / 加加速度，示例使用所选机型限速表中的 `limits.max_joint_acceleration` 和 `limits.max_joint_jerk`（`limits` 来自 `franka::rateLimitsFor(arm_type)`）。 |
 | `commanded_positions` | 输入，`std::array<double,7>` | 当前周期期望关节位置。 |
 | `last_commanded_positions` / `last_commanded_velocities` / `last_commanded_accelerations` | 输入，`std::array<double,7>` | 上一周期的命令关节位置、速度和加速度；示例使用参考关节位置、`robot_state.dq_d` 和 `robot_state.ddq_d`。 |
 
@@ -137,7 +137,7 @@ auto upper_velocity_limits = robot.getUpperJointVelocityLimits(reference_joint_p
 ```cpp
 auto rate_limited_positions_array =
     franka::limitRate(upper_velocity_limits, lower_velocity_limits,
-                      franka::kMaxJointAcceleration, franka::kMaxJointJerk, target_positions,
+                      limits.max_joint_acceleration, limits.max_joint_jerk, target_positions,
                       reference_joint_position, robot_state.dq_d, robot_state.ddq_d);
 ```
 

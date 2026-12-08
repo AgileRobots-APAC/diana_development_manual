@@ -114,7 +114,7 @@ The basic checks below do not require a robot connection:
 python3 scripts/check_repository.py
 ```
 
-This script checks Python syntax, SDK names referenced by examples, local Markdown links, bilingual document pairs, and all 12 `--list-models` paths. To run only the basic syntax and CLI checks separately:
+This script checks Python syntax, SDK names referenced by examples, local Markdown links, bilingual document pairs, and all 13 `--list-models` paths. To run only the basic syntax and CLI checks separately:
 
 ```bash
 python3 -m py_compile common/*.py robots/*.py examples/*/main.py

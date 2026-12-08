@@ -4,7 +4,7 @@
 
 ## Release Baseline
 
-Python Examples 1.0.0 bundles Python SDK **3.3.0** as a submodule, laid out as below. To use SDK 3.4.0, set the `DIANA_SDK_DIR` environment variable to that SDK directory (see the README of the Example repository):
+Python Examples 1.1.0 bundles Python SDK **3.3.0** as a submodule, laid out as below. To use SDK 3.4.0, set the `DIANA_SDK_DIR` environment variable to that SDK directory (see the README of the Example repository):
 
 ```text
 diana_examples_python/

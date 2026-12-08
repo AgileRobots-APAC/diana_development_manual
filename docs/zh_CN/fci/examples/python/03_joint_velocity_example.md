@@ -4,14 +4,14 @@
 使用任何 FCI 功能前，必须先在示教器上将机械臂切换到**协作模式**。机械臂处于其他模式时，无法通过 FCI 接口连接或控制。
 ```
 
-源文件：`libfranka/pylibfranka/examples/<model>/joint_velocity_example.py`。
+源文件：`pylibfranka/examples/joint_velocity_example.py`。
 
 启动关节速度外部控制会话，按周期计算并发送 JointVelocities。
 
-`<model>` 为已应用补丁的 `diana3`、`diana7` 或 `diana7G2`。
+`<arm-type>` 为 `diana3`、`diana7` 或 `diana7g2`，必须与现场机械臂一致；示例默认要求实时内核，没有时可加 `--ignore-realtime`。
 
 ```bash
-python3 libfranka/pylibfranka/examples/<model>/joint_velocity_example.py --ip <robot-ip>
+python3 pylibfranka/examples/joint_velocity_example.py --arm <arm-type> --ip <robot-ip>
 ```
 
 | 使用的接口 | 本示例中的用途 |
@@ -20,13 +20,13 @@ python3 libfranka/pylibfranka/examples/<model>/joint_velocity_example.py --ip <r
 | `JointVelocities` | 封装七轴目标关节速度。 |
 ## Example 调用流程
 
-解析 --ip → 设置碰撞行为 → start_joint_velocity_control() → readOnce() / writeOnce() 循环。
+解析 --arm / --ip → 连接并校验机型 → 设置碰撞行为 → 移至 ready 姿态（确认后） → start_joint_velocity_control() → readOnce() / writeOnce() 循环。
 
 ### 关键源码片段
 
 ```python
 active_control = robot.start_joint_velocity_control(
-    ControllerMode.CartesianImpedance)
+    ControllerMode.JointImpedance)
 robot_state, duration = active_control.readOnce()
 active_control.writeOnce(JointVelocities(velocities))
 ```
@@ -52,7 +52,7 @@ active_control.writeOnce(JointVelocities(velocities))
 ```
 
 ```python
-active_control = robot.start_joint_velocity_control(ControllerMode.CartesianImpedance)
+active_control = robot.start_joint_velocity_control(ControllerMode.JointImpedance)
 ```
 
 
@@ -76,7 +76,7 @@ active_control = robot.start_joint_velocity_control(ControllerMode.CartesianImpe
 ```
 
 ```python
-command = pylibfranka.JointVelocities([0.0] * 7)
+command = pylibdiana.JointVelocities([0.0] * 7)
 ```
 
 

@@ -6,52 +6,101 @@ Before using any FCI feature, switch the robot to **Collaborative mode** on the 
 
 This page collects common FCI issues. Entries are grouped by topic and collapsed by default so the page stays easy to scan.
 
-## Repository and Patches
+## Robot Model and Installation
 
-::::{dropdown} Q: Why are the model-specific examples missing after cloning the overlay repository?
+::::{dropdown} Q: An example prints `Unknown arm type` or only prints its usage and exits
 :class-container: api-example-block
 
 **Symptom**
 
-- `libfranka/examples/<model>/` or `libfranka/pylibfranka/examples/<model>/` is missing.
-- CMake or runtime commands cannot find the expected examples.
+- The example prints `Usage: <program> <arm-type> <robot-hostname> ...`.
+- Or it reports `Unknown arm type '...'. Use one of: diana3, diana7, diana7g2`.
 
 **Possible Cause**
 
-- The repository submodules were not initialized.
-- The patch for the target robot model has not been applied.
+- The model argument is missing, or it was placed after the IP.
+- The model name is misspelled. In the C++ examples the first argument is the model; the Python examples use `--arm`.
 
 **Fix**
 
-1. Make sure the overlay repository and submodules are fully checked out.
-2. Apply the patch for the target robot model.
-3. Check that a `diana3`, `diana7`, or `diana7G2` directory now appears under `libfranka/examples/` and `libfranka/pylibfranka/examples/`.
+1. C++: `./build/examples/echo_robot_state diana7 <robot-ip>`.
+2. Python: `python3 pylibfranka/examples/print_robot_state.py --arm diana7 --ip <robot-ip>`.
+3. The model must be one of `diana3`, `diana7`, `diana7g2` (lower case).
 
 **Safety Note**
 
-- Do not run examples patched for a different robot model on a real robot.
+- The model must match the physical robot. Do not pick an arbitrary model just to make the command pass.
 
 ::::
 
-::::{dropdown} Q: The patch is applied, but the example paths in the documentation do not match the local tree
+::::{dropdown} Q: What should I do when connecting throws `ArmTypeMismatchException`?
 :class-container: api-example-block
 
 **Symptom**
 
-- The documentation points to `libfranka/examples/<model>/xxx.cpp`, but the local directory or file names differ.
+- Creating `franka::Robot` (or the Python `Robot`) throws `ArmTypeMismatchException`.
+
+**Possible Cause**
+
+- The `ArmType` you passed differs from the robot type reported by the controller. The library compares it with the `name` of the `<robot>` element of the controller's URDF (for example `diana7g2`), ignoring case and surrounding whitespace.
+- The URDF returned by the controller has no robot name, which also throws this exception.
+
+**Fix**
+
+1. Confirm the model of the physical robot on the teach pendant or the robot nameplate.
+2. Change the model in the application or example to the matching `ArmType`.
+3. If the error persists although the model is correct, check the controller software version and contact support.
+
+**Safety Note**
+
+- This check cannot be skipped and should not be bypassed: limits and joint conventions differ between models, and a wrong model can cause limit violations or unexpected motion.
+
+::::
+
+::::{dropdown} Q: CMake cannot find `Diana`, or the application links against an old libfranka
+:class-container: api-example-block
+
+**Symptom**
+
+- `find_package(Diana REQUIRED)` does not find the package.
+- With `find_package(Franka)` still in use, the `franka::Robot` constructor reports mismatched arguments.
+- At runtime `libfranka.so` is loaded instead of `libdiana.so`.
+
+**Possible Cause**
+
+- libfranka for diana is not installed, or its install prefix is not on the CMake search path.
+- The application still uses the CMake configuration of the old libfranka, or was not rebuilt.
+
+**Fix**
+
+1. Install libfranka for diana (deb package, or `cmake --install` from source), then run `sudo ldconfig`.
+2. Change CMake to `find_package(Diana REQUIRED)` and `Diana::Diana`, and pass an `ArmType` to `Robot`.
+3. Rebuild the application and check with `ldd <program> | grep -iE "franka|diana"` that it links `libdiana.so`.
+4. For other ways to deal with the old libfranka, see [Development Preparation](development.md).
+
+**Safety Note**
+
+- Binaries built against an old libfranka must not be reused; they do not contain the per-model limits.
+
+::::
+
+::::{dropdown} Q: The example paths in the documentation do not match the local tree
+:class-container: api-example-block
+
+**Symptom**
+
+- The documentation points to `examples/xxx.cpp`, but the local file names differ.
 - An entry in the example overview has no matching source file locally.
 
 **Possible Cause**
 
-- The overlay repository version does not match the documentation.
-- The wrong robot-model patch was applied.
-- Gripper-related upstream examples are outside the supported Diana FCI scope.
+- The repository version does not match the documentation.
+- The gripper-related examples (`grasp_object`, `vacuum_object`, `move_gripper.py`) were removed, because Diana has no Franka gripper.
 
 **Fix**
 
-1. Check that the overlay repository version matches this documentation.
-2. Make sure `<model>` is one of the supported patched directories: `diana3`, `diana7`, or `diana7G2`.
-3. Use the patched example directory as the source of truth when updating the example list.
+1. Check which libfranka for diana version this documentation matches and check out the corresponding tag if needed.
+2. Use the actual contents of `examples/` and `pylibfranka/examples/` in the repository as the source of truth.
 
 **Safety Note**
 
@@ -174,12 +223,12 @@ The virtual environment was not created successfully because ensurepip is not av
 
 **Possible Cause**
 
-- Python FCI examples use `pylibfranka` and live under `libfranka/pylibfranka/examples/<model>/`.
+- Python FCI examples use `pylibdiana` (the installed package name) and live under `pylibfranka/examples/`.
 - Ordinary Diana Python SDK examples use the Diana SDK Python wrapper and are a different API family.
 
 **Fix**
 
-1. Check the current chapter title: Python examples in the FCI chapter use `pylibfranka`.
+1. Check the current chapter title: Python examples in the FCI chapter use `pylibdiana`.
 2. Follow the paths and interfaces listed in the Python FCI overview.
 3. Do not apply ordinary Python SDK interface names directly to FCI examples.
 

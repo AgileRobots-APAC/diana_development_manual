@@ -4,14 +4,14 @@
 使用任何 FCI 功能前，必须先在示教器上将机械臂切换到**协作模式**。机械臂处于其他模式时，无法通过 FCI 接口连接或控制。
 ```
 
-源文件：`libfranka/pylibfranka/examples/<model>/joint_position_example.py`。
+源文件：`pylibfranka/examples/joint_position_example.py`。
 
 启动关节位置外部控制会话，在每个控制周期读取状态并写入七轴 JointPositions。
 
-`<model>` 为已应用补丁的 `diana3`、`diana7` 或 `diana7G2`。
+`<arm-type>` 为 `diana3`、`diana7` 或 `diana7g2`，必须与现场机械臂一致；示例默认要求实时内核，没有时可加 `--ignore-realtime`。
 
 ```bash
-python3 libfranka/pylibfranka/examples/<model>/joint_position_example.py --ip <robot-ip>
+python3 pylibfranka/examples/joint_position_example.py --arm <arm-type> --ip <robot-ip>
 ```
 
 | 使用的接口 | 本示例中的用途 |
@@ -22,7 +22,7 @@ python3 libfranka/pylibfranka/examples/<model>/joint_position_example.py --ip <r
 | `JointPositions` | 封装七轴目标关节角。 |
 ## Example 调用流程
 
-解析 --ip → 设置碰撞行为 → start_joint_position_control() → readOnce() / writeOnce() 循环 → 设置 motion_finished。
+解析 --arm / --ip → 连接并校验机型 → 设置碰撞行为 → 移至 ready 姿态（确认后） → start_joint_position_control() → readOnce() / writeOnce() 循环 → 设置 motion_finished。
 
 ### 关键源码片段
 
@@ -100,7 +100,7 @@ state, period = active_control.readOnce()
 ```
 
 ```python
-active_control.writeOnce(pylibfranka.JointPositions(q_desired))
+active_control.writeOnce(pylibdiana.JointPositions(q_desired))
 ```
 
 
@@ -124,7 +124,7 @@ active_control.writeOnce(pylibfranka.JointPositions(q_desired))
 ```
 
 ```python
-command = pylibfranka.JointPositions(q_desired)
+command = pylibdiana.JointPositions(q_desired)
 ```
 
 

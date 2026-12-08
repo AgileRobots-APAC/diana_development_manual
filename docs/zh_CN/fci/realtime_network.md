@@ -334,12 +334,12 @@ ping -c 20 -i 0.2 "$ROBOT_IP"
 ### 建立一次只读 FCI 连接
 
 ```bash
-./build/libfranka/examples/<model>/echo_robot_state "$ROBOT_IP"
+./build/examples/echo_robot_state <arm-type> "$ROBOT_IP"
 ```
 
 **通过条件：** 程序成功创建 `franka::Robot`、连续读取并打印 `RobotState` 后正常退出；该示例不下发运动命令。
 
-**未通过时：** 除网络外，检查控制柜是否已启用 FCI、控制器软件与 `libfranka` 是否兼容，以及防火墙或安全软件是否拦截连接。此处成功只表示会话和一次读取可用，不代表链路已满足实时控制要求。
+**未通过时：** 除网络外，检查控制柜是否已启用 FCI、控制器软件与 libfranka for diana 是否兼容、机型参数是否与现场机械臂一致（不一致会抛出 `ArmTypeMismatchException`），以及防火墙或安全软件是否拦截连接。此处成功只表示会话和一次读取可用，不代表链路已满足实时控制要求。
 
 :::
 :::{container} network-check-step

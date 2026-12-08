@@ -4,14 +4,14 @@
 Before using any FCI feature, switch the robot to **Collaborative mode** on the teach pendant. FCI cannot be used to connect to or control the robot in another mode.
 ```
 
-Source: `libfranka/examples/<model>/joint_impedance_control.cpp`.
+Source: `examples/joint_impedance_control.cpp`.
 
 Uses a joint impedance law with coriolis compensation while following a Cartesian trajectory.
 
-`<model>` is the selected patched robot directory: `diana3`, `diana7`, or `diana7G2`.
+`<arm-type>` is `diana3`, `diana7`, or `diana7g2` and must match the physical robot; the examples require a realtime kernel by default, add `--ignore-realtime` if you have none.
 
 ```bash
-./build/libfranka/examples/<model>/joint_impedance_control <robot-ip>
+./build/examples/joint_impedance_control <arm-type> <robot-ip>
 ```
 
 | Used API | Purpose in this example |
@@ -29,8 +29,9 @@ Load the model → pose callback generates a circular trajectory → torque call
 auto coriolis = model.coriolis(state);
 tau_d_calculated[i] = k_gains[i] * (state.q_d[i] - state.q[i])
                     - d_gains[i] * state.dq[i] + coriolis[i];
-return franka::limitRate(franka::kMaxTorqueRate,
+return franka::limitRate(max_torque_rate,
                          tau_d_calculated, state.tau_J_d);
+// max_torque_rate = franka::rateLimitsFor(arm_type).max_torque_rate
 ```
 
 (fci-en-cpp-17_joint_impedance_control-api)=

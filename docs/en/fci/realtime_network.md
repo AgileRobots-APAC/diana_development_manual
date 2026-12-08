@@ -327,12 +327,12 @@ ping -c 20 -i 0.2 "$ROBOT_IP"
 ### Establish one read-only FCI connection
 
 ```bash
-./build/libfranka/examples/<model>/echo_robot_state "$ROBOT_IP"
+./build/examples/echo_robot_state <arm-type> "$ROBOT_IP"
 ```
 
 **Pass condition:** The program creates `franka::Robot`, continuously reads and prints `RobotState`, then exits normally. This example sends no motion command.
 
-**If it fails:** In addition to networking, verify that FCI is enabled on the controller, the controller software is compatible with `libfranka`, and firewall or security software is not blocking the connection. Success here proves only session establishment and one state read, not realtime readiness.
+**If it fails:** In addition to networking, verify that FCI is enabled on the controller, the controller software is compatible with libfranka for diana, the model argument matches the physical robot (a mismatch throws `ArmTypeMismatchException`), and firewall or security software is not blocking the connection. Success here proves only session establishment and one state read, not realtime readiness.
 
 :::
 :::{container} network-check-step

@@ -4,14 +4,14 @@
 Before using any FCI feature, switch the robot to **Collaborative mode** on the teach pendant. FCI cannot be used to connect to or control the robot in another mode.
 ```
 
-Source: `libfranka/pylibfranka/examples/<model>/joint_position_example.py`.
+Source: `pylibfranka/examples/joint_position_example.py`.
 
 Starts a joint-position external-control session; in each control cycle it reads the state and writes seven-axis JointPositions.
 
-`<model>` is `diana3`, `diana7`, or `diana7G2` after applying the selected overlay patch.
+`<arm-type>` is `diana3`, `diana7`, or `diana7g2` and must match the physical robot; the examples require a realtime kernel by default, add `--ignore-realtime` if you have none.
 
 ```bash
-python3 libfranka/pylibfranka/examples/<model>/joint_position_example.py --ip <robot-ip>
+python3 pylibfranka/examples/joint_position_example.py --arm <arm-type> --ip <robot-ip>
 ```
 
 | Used API | Purpose in this example |
@@ -22,7 +22,7 @@ python3 libfranka/pylibfranka/examples/<model>/joint_position_example.py --ip <r
 | `JointPositions` | Wraps the seven-axis target joint angles. |
 ## Example flow
 
-Parse --ip → set collision behavior → start_joint_position_control() → readOnce() / writeOnce() loop → set motion_finished.
+Parse --arm / --ip → connect and check the arm type → set collision behavior → move to the ready pose (after confirmation) → start_joint_position_control() → readOnce() / writeOnce() loop → set motion_finished.
 
 ### Key source excerpt
 
@@ -103,7 +103,7 @@ Write-cycle interface of active control. The command type written must match the
 ```
 
 ```python
-active_control.writeOnce(pylibfranka.JointPositions(q_desired))
+active_control.writeOnce(pylibdiana.JointPositions(q_desired))
 ```
 
 
@@ -128,7 +128,7 @@ Wraps the seven-axis target joint angles, in rad. The joint-position active-cont
 ```
 
 ```python
-command = pylibfranka.JointPositions(q_desired)
+command = pylibdiana.JointPositions(q_desired)
 ```
 
 

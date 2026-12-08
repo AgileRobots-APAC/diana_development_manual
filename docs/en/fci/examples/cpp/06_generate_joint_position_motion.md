@@ -4,14 +4,14 @@
 Before using any FCI feature, switch the robot to **Collaborative mode** on the teach pendant. FCI cannot be used to connect to or control the robot in another mode.
 ```
 
-Source: `libfranka/examples/<model>/generate_joint_position_motion.cpp`.
+Source: `examples/generate_joint_position_motion.cpp`.
 
 Generates smooth position changes on joints 4, 5 and 7 in the real-time callback and finishes after about 5 seconds.
 
-`<model>` is the selected patched robot directory: `diana3`, `diana7`, or `diana7G2`.
+`<arm-type>` is `diana3`, `diana7`, or `diana7g2` and must match the physical robot; the examples require a realtime kernel by default, add `--ignore-realtime` if you have none.
 
 ```bash
-./build/libfranka/examples/<model>/generate_joint_position_motion <robot-ip>
+./build/examples/generate_joint_position_motion <arm-type> <robot-ip>
 ```
 
 | Used API | Purpose in this example |
@@ -25,17 +25,20 @@ Generates smooth position changes on joints 4, 5 and 7 in the real-time callback
 
 Move to the initial pose → robot.control(position callback) → accumulate time each cycle and return JointPositions → MotionFinished().
 
-Compared with upstream libfranka, the Diana patched versions remove the `setCollisionBehavior()` call and change the joint-4 offset to `delta_angle / 2`.
+Before control starts, the example calls `setDefaultBehavior()`: it sets the collision thresholds and the joint and Cartesian impedance of the selected model (`ArmProfile`). The joint 4 and 5 offsets are multiplied by model-specific factors from `ArmProfile` (`joint_position_q4_scale`, `joint_position_q5_scale`) instead of the fixed offsets of upstream.
+
+Joint 4 / 5 offset factors (`joint_position_q4_scale` / `joint_position_q5_scale`): −1.0 / 1.0 on diana3, −0.5 / 1.0 on diana7 and diana7g2.
 
 ### Key source excerpt
 
 ```cpp
 double delta_angle = M_PI / 8.0 * (1 - std::cos(M_PI / 2.5 * time));
 
-franka::JointPositions output = {{initial_position[0], initial_position[1],
-                                  initial_position[2], initial_position[3] + delta_angle / 2,
-                                  initial_position[4] + delta_angle, initial_position[5],
-                                  initial_position[6] + delta_angle}};
+franka::JointPositions output = {
+    {initial_position[0], initial_position[1], initial_position[2],
+     initial_position[3] + delta_angle * profile->joint_position_q4_scale,
+     initial_position[4] + delta_angle * profile->joint_position_q5_scale,
+     initial_position[5], initial_position[6] + delta_angle}};
 
 if (time >= 5.0) {
   return franka::MotionFinished(output);

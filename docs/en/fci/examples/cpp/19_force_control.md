@@ -4,14 +4,14 @@
 Before using any FCI feature, switch the robot to **Collaborative mode** on the teach pendant. FCI cannot be used to connect to or control the robot in another mode.
 ```
 
-Source: `libfranka/examples/<model>/force_control.cpp`.
+Source: `examples/force_control.cpp`.
 
 Controls the desired end-effector force using the Jacobian and gravity terms.
 
-`<model>` is the selected patched robot directory: `diana3`, `diana7`, or `diana7G2`.
+`<arm-type>` is `diana3`, `diana7`, or `diana7g2` and must match the physical robot; the examples require a realtime kernel by default, add `--ignore-realtime` if you have none.
 
 ```bash
-./build/libfranka/examples/<model>/force_control <robot-ip>
+./build/examples/force_control <arm-type> <robot-ip>
 ```
 
 | Used API | Purpose in this example |

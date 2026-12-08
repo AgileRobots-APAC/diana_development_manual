@@ -4,14 +4,14 @@
 使用任何 FCI 功能前，必须先在示教器上将机械臂切换到**协作模式**。机械臂处于其他模式时，无法通过 FCI 接口连接或控制。
 ```
 
-源文件：`libfranka/examples/<model>/joint_point_to_point_motion.cpp`。
+源文件：`examples/joint_point_to_point_motion.cpp`。
 
 通过示例公共的 MotionGenerator 移动至命令行给出的七轴目标关节角。
 
-`<model>` 为已应用补丁的 `diana3`、`diana7` 或 `diana7G2`。
+`<arm-type>` 为 `diana3`、`diana7` 或 `diana7g2`，必须与现场机械臂一致；示例默认要求实时内核，没有时可加 `--ignore-realtime`。
 
 ```bash
-./build/libfranka/examples/<model>/joint_point_to_point_motion <robot-ip>
+./build/examples/joint_point_to_point_motion <arm-type> <robot-ip>
 ```
 
 | 使用的接口 | 本示例中的用途 |
@@ -23,7 +23,7 @@
 
 读取七个关节目标和速度因子 → 设置碰撞阈值 → 构造 MotionGenerator → robot.control()。
 
-机型差异：diana3 的补丁版本删除了 `setCollisionBehavior()` 调用；diana7 与 diana7G2 保留该调用，但将加速阶段和名义阶段两组笛卡尔力上阈值的第 6 个分量改为 30.0。
+与上游相比：示例先调用 `setDefaultBehavior()`，再用 `ArmProfile` 中按机型取值的 `point_to_point_last_force_threshold` 作为笛卡尔力阈值最后一个分量，重新设置一次碰撞阈值；目标关节角会先校验，拒绝 Franka 风格（关节 4 为负）的目标。
 
 ### 关键源码片段
 

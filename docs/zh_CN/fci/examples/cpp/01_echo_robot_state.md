@@ -4,14 +4,14 @@
 使用任何 FCI 功能前，必须先在示教器上将机械臂切换到**协作模式**。机械臂处于其他模式时，无法通过 FCI 接口连接或控制。
 ```
 
-源文件：`libfranka/examples/<model>/echo_robot_state.cpp`。
+源文件：`examples/echo_robot_state.cpp`。
 
 该程序通过 `robot.read()` 连续读取并打印 `franka::RobotState`，约 101 次回调后退出；不调用 `control()`，不发送运动或力矩命令。
 
-`<model>` 为已应用补丁的 `diana3`、`diana7` 或 `diana7G2`。
+`<arm-type>` 为 `diana3`、`diana7` 或 `diana7g2`，必须与现场机械臂一致；示例默认要求实时内核，没有时可加 `--ignore-realtime`。
 
 ```bash
-./build/libfranka/examples/<model>/echo_robot_state <robot-ip>
+./build/examples/echo_robot_state <arm-type> <robot-ip>
 ```
 
 | 使用的接口 | 本示例中的用途 |
@@ -42,11 +42,12 @@ robot.read([&count](const franka::RobotState& robot_state) {
 
 | 函数 | 原型 | 返回值 |
 | --- | --- | --- |
-| `franka::Robot` | `explicit Robot(const std::string& franka_address, RealtimeConfig realtime_config = RealtimeConfig::kEnforce, size_t log_size = 50)` | 构造成功后得到机器人连接对象；失败时抛出网络、版本或实时配置相关异常。 |
+| `franka::Robot` | `explicit Robot(const std::string& franka_address, ArmType arm_type, RealtimeConfig realtime_config = RealtimeConfig::kEnforce, size_t log_size = 50)` | 构造成功后得到机器人连接对象；失败时抛出网络、版本、实时配置相关异常，机型与控制器不一致时抛出 `ArmTypeMismatchException`。 |
 
 | 参数 | 方向/类型 | 含义 |
 | --- | --- | --- |
 | `franka_address` | 输入，`const std::string&` | 机器人控制器的 IP 地址或主机名。 |
+| `arm_type` | 输入，`ArmType` | 机械臂型号（`kDiana3`、`kDiana7`、`kDiana7G2`），没有默认值；决定限速，并在连接时与控制器报告的机型比较。 |
 | `realtime_config` | 输入，`RealtimeConfig`，默认 `kEnforce` | 是否要求当前线程能设置实时优先级。 |
 | `log_size` | 输入，`size_t`，默认 `50` | 发生 `ControlException` 时保留的最近状态日志数量。 |
 
@@ -56,7 +57,7 @@ robot.read([&count](const franka::RobotState& robot_state) {
 ```
 
 ```cpp
-franka::Robot robot(argv[1]);
+franka::Robot robot(args.hostname, args.arm_type, args.realtime_config);
 ```
 
 

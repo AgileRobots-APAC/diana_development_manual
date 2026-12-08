@@ -4,14 +4,14 @@
 使用任何 FCI 功能前，必须先在示教器上将机械臂切换到**协作模式**。机械臂处于其他模式时，无法通过 FCI 接口连接或控制。
 ```
 
-源文件：`libfranka/examples/<model>/motion_with_control.cpp`。
+源文件：`examples/motion_with_control.cpp`。
 
 在一个 robot.control() 会话中组合关节速度运动回调与力矩控制回调，控制异常时导出日志记录。
 
-`<model>` 为已应用补丁的 `diana3`、`diana7` 或 `diana7G2`。
+`<arm-type>` 为 `diana3`、`diana7` 或 `diana7g2`，必须与现场机械臂一致；示例默认要求实时内核，没有时可加 `--ignore-realtime`。
 
 ```bash
-./build/libfranka/examples/<model>/motion_with_control <robot-ip>
+./build/examples/motion_with_control <arm-type> <robot-ip>
 ```
 
 | 使用的接口 | 本示例中的用途 |

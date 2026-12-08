@@ -4,14 +4,14 @@
 使用任何 FCI 功能前，必须先在示教器上将机械臂切换到**协作模式**。机械臂处于其他模式时，无法通过 FCI 接口连接或控制。
 ```
 
-源文件：`libfranka/examples/<model>/generate_cartesian_velocity_motion_external_control_loop.cpp`。
+源文件：`examples/generate_cartesian_velocity_motion_external_control_loop.cpp`。
 
 使用显式外部控制循环发送笛卡尔速度指令。
 
-`<model>` 为已应用补丁的 `diana3`、`diana7` 或 `diana7G2`。
+`<arm-type>` 为 `diana3`、`diana7` 或 `diana7g2`，必须与现场机械臂一致；示例默认要求实时内核，没有时可加 `--ignore-realtime`。
 
 ```bash
-./build/libfranka/examples/<model>/generate_cartesian_velocity_motion_external_control_loop <robot-ip>
+./build/examples/generate_cartesian_velocity_motion_external_control_loop <arm-type> <robot-ip>
 ```
 
 | 使用的接口 | 本示例中的用途 |
@@ -48,7 +48,7 @@ active_control->writeOnce(callback_control(robot_state, duration));
 
 `setJointImpedance()` 设置内部关节阻抗控制器的各关节刚度。笛卡尔速度和阻抗类示例在控制前设置它，用于调整内部控制器行为；它不会改变用户发送的力矩命令本身。
 
-补丁版示例中，`diana3` 目录将该调用的刚度改为 `{{600, 600, 400, 100, 100, 100, 100}}`；`diana7` 和 `diana7G2` 目录的该示例已移除这次调用。
+在本示例中，这次调用由 `setDefaultBehavior()` 完成，刚度取自 `ArmProfile` 的 `joint_impedance`（按机型不同）。
 
 ```{rubric} 调用案例
 ```

@@ -26,6 +26,7 @@ SDK_EXAMPLES = [
     "10_jog_motion",
     "11_force_guarded_motion",
     "12_servoL_realtime",
+    "13_sendTorque_rt",
 ]
 
 # Sidebar labels for the C++ and Python example lists (shorter than some H1s).
@@ -42,6 +43,7 @@ SDK_EXAMPLE_LABELS = {
     "10_jog_motion": ("10 点动运动", "10 Jog Motion"),
     "11_force_guarded_motion": ("11 力阈值停止", "11 Force-Guarded Stop"),
     "12_servoL_realtime": ("12 ServoL 实时下发", "12 ServoL Realtime Streaming"),
+    "13_sendTorque_rt": ("13 SendTorque 实时下发", "13 SendTorque Realtime"),
 }
 
 
@@ -111,9 +113,7 @@ NAVIGATION: tuple[Section, ...] = (
                 Node("guide/inverse_uniqueness", "逆解选择与构型连续性", "Inverse Solutions and Configuration Continuity"),
             )),
         )),
-        Node("about/versions", "版本与更新", "Versions and Updates", children=(
-            Node("about/building_docs", "构建与发布本手册", "Building and Publishing This Manual"),
-        )),
+        Node("about/versions", "版本与更新", "Versions and Updates"),
     )),
     Section("编程指南", "Programming Guide", (
         Node("programming/network", "网络配置", "Network Setup"),
@@ -121,11 +121,6 @@ NAVIGATION: tuple[Section, ...] = (
         _sdk_guide("python", "Python SDK"),
         Node("fci/index", "FCI", "FCI", module="fci", children=(
             Node("fci/overview", "概述与版本要求", "Overview and Version Requirements"),
-            Node("fci/machines", "选择机械臂型号", "Select a Robot Model", children=(
-                Node("fci/machines/diana3"),
-                Node("fci/machines/diana7"),
-                Node("fci/machines/diana7g2"),
-            )),
             Node("fci/development", "开发准备", "Development Preparation"),
             Node("fci/realtime_network", "实时网络与系统配置", "Realtime Network and System Configuration"),
             Node("fci/control_modes", "控制模式与数据流", "Control Modes and Data Flow"),

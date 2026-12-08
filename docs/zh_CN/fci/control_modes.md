@@ -4,7 +4,7 @@
 使用任何 FCI 功能前，必须先在示教器上将机械臂切换到**协作模式**。机械臂处于其他模式时，无法通过 FCI 接口连接或控制。
 ```
 
-补丁后的 `libfranka/examples/<型号>/` 通过 `franka::Robot::control()` 进入实时控制回调。每个周期接收 `franka::RobotState` 与 `franka::Duration`，并返回目标命令；以 `franka::MotionFinished(...)` 包装命令可受控退出。
+`examples/` 中的示例通过 `franka::Robot::control()` 进入实时控制回调。每个周期接收 `franka::RobotState` 与 `franka::Duration`，并返回目标命令；以 `franka::MotionFinished(...)` 包装命令可受控退出。
 
 ## 示例覆盖的控制输入
 
@@ -16,7 +16,7 @@
 | 笛卡尔速度 | [`generate_cartesian_velocity_motion`](examples/cpp/11_generate_cartesian_velocity_motion.md)、[`generate_cartesian_velocity_motion_external_control_loop`](examples/cpp/13_generate_cartesian_velocity_motion_external_control_loop.md) | `franka::CartesianVelocities` |
 | 关节力矩 | [`joint_impedance_control`](examples/cpp/17_joint_impedance_control.md)、[`cartesian_impedance_control`](examples/cpp/18_cartesian_impedance_control.md)、[`force_control`](examples/cpp/19_force_control.md)、[`motion_with_control`](examples/cpp/20_motion_with_control.md)、[`motion_with_control_external_control_loop`](examples/cpp/16_motion_with_control_external_control_loop.md) | `franka::Torques` |
 
-`*_external_control_loop` 文件是相应控制类型的外部控制循环变体。所有文件都必须从选定机型补丁后的 `libfranka/examples/<型号>/` 读取。
+`*_external_control_loop` 文件是相应控制类型的外部控制循环变体。所有文件位于仓库的 `examples/`，运行时以机型作为第一个命令行参数。
 
 ## 状态与模型数据
 

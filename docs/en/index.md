@@ -54,7 +54,6 @@ Shared reference material for units, safety, error codes, I/O, and troubleshooti
 about/overview
 about/concepts
 about/versions
-about/building_docs
 ```
 
 ```{toctree}

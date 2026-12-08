@@ -4,14 +4,14 @@
 使用任何 FCI 功能前，必须先在示教器上将机械臂切换到**协作模式**。机械臂处于其他模式时，无法通过 FCI 接口连接或控制。
 ```
 
-源文件：`libfranka/examples/<model>/communication_test.cpp`。
+源文件：`examples/communication_test.cpp`。
 
 该程序统计 `control_command_success_rate`、丢失周期和成功率统计值。它不是只读程序：会先移动到初始姿态，然后进入零力矩控制会话。
 
-`<model>` 为已应用补丁的 `diana3`、`diana7` 或 `diana7G2`。
+`<arm-type>` 为 `diana3`、`diana7` 或 `diana7g2`，必须与现场机械臂一致；示例默认要求实时内核，没有时可加 `--ignore-realtime`。
 
 ```bash
-./build/libfranka/examples/<model>/communication_test <robot-ip>
+./build/examples/communication_test <arm-type> <robot-ip>
 ```
 
 | 使用的接口 | 本示例中的用途 |

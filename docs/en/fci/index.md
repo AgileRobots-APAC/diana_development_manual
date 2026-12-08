@@ -24,22 +24,17 @@ FCI has different prerequisites from ordinary C++ SDK motion APIs. Before enteri
 3. Read [State, Feedback, and Callbacks](../guide/robot_state.md) to understand data freshness, error codes, and abnormal-stop strategy.
 4. Continue later with FCI interfaces, realtime cycle configuration, examples, and troubleshooting.
 
-## Select the Robot Model
-
-Before installing or running an example, select the physical robot and apply its overlay patch: [Diana3, Diana7, or Diana7G2](machines.md). Only one model patch may be applied in a `libfranka` work tree at a time.
-
 ## External References
 
-- [`libfranka 0.18.2` source](https://github.com/frankarobotics/libfranka/tree/0.18.2): Headers, implementation, and upstream examples for the version used by this chapter.
-- [`libfranka 0.18.2` C++ API Reference](https://frankarobotics.github.io/libfranka/0.18.2/index.html): API details for `franka::Robot`, `franka::RobotState`, `franka::Model`, and control command types.
+- [libfranka 0.18.2 source](https://github.com/frankarobotics/libfranka/tree/0.18.2): Headers, implementation, and upstream examples for the version used by this chapter.
+- [libfranka 0.18.2 C++ API Reference](https://frankarobotics.github.io/libfranka/0.18.2/index.html): API details for `franka::Robot`, `franka::RobotState`, `franka::Model`, and control command types.
 
-Follow this chapter for Diana FCI support, installation, and operating requirements, and use the `libfranka 0.18.2` headers shipped with Diana FCI as the authority for signatures and behavior.
+Follow this chapter for Diana FCI support, installation, and operating requirements, and use the libfranka 0.18.2 headers shipped with Diana FCI as the authority for signatures and behavior.
 
 ## Contents
 
 ```{toctree}
 overview
-machines
 development
 realtime_network
 control_modes

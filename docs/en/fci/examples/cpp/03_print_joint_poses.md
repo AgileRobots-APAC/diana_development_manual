@@ -4,14 +4,14 @@
 Before using any FCI feature, switch the robot to **Collaborative mode** on the teach pendant. FCI cannot be used to connect to or control the robot in another mode.
 ```
 
-Source: `libfranka/examples/<model>/print_joint_poses.cpp`.
+Source: `examples/print_joint_poses.cpp`.
 
 Reads the state once and uses the model to compute the pose matrices from the base to Joint1 … the end effector.
 
-`<model>` is the selected patched robot directory: `diana3`, `diana7`, or `diana7G2`.
+`<arm-type>` is `diana3`, `diana7`, or `diana7g2` and must match the physical robot; the examples require a realtime kernel by default, add `--ignore-realtime` if you have none.
 
 ```bash
-./build/libfranka/examples/<model>/print_joint_poses <robot-ip>
+./build/examples/print_joint_poses <arm-type> <robot-ip>
 ```
 
 | Used API | Purpose in this example |

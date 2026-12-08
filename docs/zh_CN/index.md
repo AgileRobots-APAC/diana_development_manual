@@ -54,7 +54,6 @@
 about/overview
 about/concepts
 about/versions
-about/building_docs
 ```
 
 ```{toctree}

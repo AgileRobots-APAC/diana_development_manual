@@ -4,14 +4,14 @@
 Before using any FCI feature, switch the robot to **Collaborative mode** on the teach pendant. FCI cannot be used to connect to or control the robot in another mode.
 ```
 
-Source: `libfranka/examples/<model>/generate_joint_velocity_motion.cpp`.
+Source: `examples/generate_joint_velocity_motion.cpp`.
 
 Outputs joint-velocity commands in the real-time callback and marks the motion as finished after the given duration.
 
-`<model>` is the selected patched robot directory: `diana3`, `diana7`, or `diana7G2`.
+`<arm-type>` is `diana3`, `diana7`, or `diana7g2` and must match the physical robot; the examples require a realtime kernel by default, add `--ignore-realtime` if you have none.
 
 ```bash
-./build/libfranka/examples/<model>/generate_joint_velocity_motion <robot-ip>
+./build/examples/generate_joint_velocity_motion <arm-type> <robot-ip>
 ```
 
 | Used API | Purpose in this example |
@@ -22,9 +22,9 @@ Outputs joint-velocity commands in the real-time callback and marks the motion a
 
 Move to the initial pose → the control callback computes velocities from Duration → return JointVelocities / MotionFinished().
 
-Compared with upstream libfranka, the Diana patched versions remove the `setCollisionBehavior()` call.
+Before control starts, the example calls `setDefaultBehavior()`: it sets the collision thresholds and the joint and Cartesian impedance of the selected model (`ArmProfile`).
 
-The joint-4 velocity differs per model: `-omega` on diana3 and `omega / 2` on diana7 and diana7G2 (the code below shows the diana7 value).
+The direction/scale of the joint 4–7 velocities comes from `joint_velocity_direction` in `ArmProfile`: joint 4 is `-omega` on diana3 and `-omega / 2` on diana7 and diana7g2; joints 5–7 are `omega`.
 
 ### Key source excerpt
 
@@ -32,7 +32,10 @@ The joint-4 velocity differs per model: `-omega` on diana3 and `omega / 2` on di
 double cycle = std::floor(std::pow(-1.0, (time - std::fmod(time, time_max)) / time_max));
 double omega = cycle * omega_max / 2.0 * (1.0 - std::cos(2.0 * M_PI / time_max * time));
 
-franka::JointVelocities velocities = {{0.0, 0.0, 0.0, omega / 2, omega, omega, omega}};
+franka::JointVelocities velocities = {{0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0}};
+for (size_t i = 3; i < 7; ++i) {
+  velocities.dq[i] = profile->joint_velocity_direction[i] * omega;
+}
 
 if (time >= 2 * time_max) {
   return franka::MotionFinished(velocities);

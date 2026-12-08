@@ -4,7 +4,7 @@
 
 ## 发布基线
 
-Python Example 1.0.0 内置的 Python SDK 子模块为 **3.3.0**，位置如下；使用 SDK 3.4.0 时，设置环境变量 `DIANA_SDK_DIR` 指向该 SDK 目录即可（见 Example 仓库 README）：
+Python Example 1.1.0 内置的 Python SDK 子模块为 **3.3.0**，位置如下；使用 SDK 3.4.0 时，设置环境变量 `DIANA_SDK_DIR` 指向该 SDK 目录即可（见 Example 仓库 README）：
 
 ```text
 diana_examples_python/

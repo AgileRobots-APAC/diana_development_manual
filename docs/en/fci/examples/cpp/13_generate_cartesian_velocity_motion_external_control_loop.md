@@ -4,14 +4,14 @@
 Before using any FCI feature, switch the robot to **Collaborative mode** on the teach pendant. FCI cannot be used to connect to or control the robot in another mode.
 ```
 
-Source: `libfranka/examples/<model>/generate_cartesian_velocity_motion_external_control_loop.cpp`.
+Source: `examples/generate_cartesian_velocity_motion_external_control_loop.cpp`.
 
 Runs Cartesian-velocity control through an explicit active-control loop.
 
-`<model>` is the selected patched robot directory: `diana3`, `diana7`, or `diana7G2`.
+`<arm-type>` is `diana3`, `diana7`, or `diana7g2` and must match the physical robot; the examples require a realtime kernel by default, add `--ignore-realtime` if you have none.
 
 ```bash
-./build/libfranka/examples/<model>/generate_cartesian_velocity_motion_external_control_loop <robot-ip>
+./build/examples/generate_cartesian_velocity_motion_external_control_loop <arm-type> <robot-ip>
 ```
 
 | Used API | Purpose in this example |
@@ -49,7 +49,7 @@ active_control->writeOnce(callback_control(robot_state, duration));
 
 `setJointImpedance()` sets the per-joint stiffness of the internal joint-impedance controller. Cartesian-velocity and impedance examples set it before control to tune the internal controller behavior; it does not change the torque commands sent by the user.
 
-In the patched examples, the `diana3` directory changes the stiffness in this call to `{{600, 600, 400, 100, 100, 100, 100}}`, while the `diana7` and `diana7G2` directories remove this call from this example.
+In this example the call is made by `setDefaultBehavior()`, with the stiffness taken from the model-specific `joint_impedance` in `ArmProfile`.
 
 ```{rubric} Call example
 ```

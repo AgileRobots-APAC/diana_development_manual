@@ -4,14 +4,14 @@
 Before using any FCI feature, switch the robot to **Collaborative mode** on the teach pendant. FCI cannot be used to connect to or control the robot in another mode.
 ```
 
-Source: `libfranka/pylibfranka/examples/<model>/cartesian_pose_example.py`.
+Source: `pylibfranka/examples/cartesian_pose_example.py`.
 
 Starts a Cartesian-pose external-control session and generates a circular target trajectory around the initial end-effector pose.
 
-`<model>` is `diana3`, `diana7`, or `diana7G2` after applying the selected overlay patch.
+`<arm-type>` is `diana3`, `diana7`, or `diana7g2` and must match the physical robot; the examples require a realtime kernel by default, add `--ignore-realtime` if you have none.
 
 ```bash
-python3 libfranka/pylibfranka/examples/<model>/cartesian_pose_example.py --ip <robot-ip>
+python3 pylibfranka/examples/cartesian_pose_example.py --arm <arm-type> --ip <robot-ip>
 ```
 
 | Used API | Purpose in this example |
@@ -20,7 +20,7 @@ python3 libfranka/pylibfranka/examples/<model>/cartesian_pose_example.py --ip <r
 | `CartesianPose` | Wraps the end-effector target pose. |
 ## Example flow
 
-Parse --ip → set collision behavior → start_cartesian_pose_control() → readOnce() → compute CartesianPose → writeOnce().
+Parse --arm / --ip → connect and check the arm type → set collision behavior → move to the ready pose (after confirmation) → start_cartesian_pose_control() → readOnce() → compute CartesianPose → writeOnce().
 
 ### Key source excerpt
 
@@ -79,7 +79,7 @@ Wraps the 4x4 target pose matrix of the end effector relative to the base frame,
 ```
 
 ```python
-command = pylibfranka.CartesianPose(target_pose)
+command = pylibdiana.CartesianPose(target_pose)
 ```
 
 

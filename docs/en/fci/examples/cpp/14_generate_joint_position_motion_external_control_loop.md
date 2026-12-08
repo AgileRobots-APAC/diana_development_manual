@@ -4,14 +4,14 @@
 Before using any FCI feature, switch the robot to **Collaborative mode** on the teach pendant. FCI cannot be used to connect to or control the robot in another mode.
 ```
 
-Source: `libfranka/examples/<model>/generate_joint_position_motion_external_control_loop.cpp`.
+Source: `examples/generate_joint_position_motion_external_control_loop.cpp`.
 
 Sends rate-limited joint positions from an external control loop.
 
-`<model>` is the selected patched robot directory: `diana3`, `diana7`, or `diana7G2`.
+`<arm-type>` is `diana3`, `diana7`, or `diana7g2` and must match the physical robot; the examples require a realtime kernel by default, add `--ignore-realtime` if you have none.
 
 ```bash
-./build/libfranka/examples/<model>/generate_joint_position_motion_external_control_loop <robot-ip>
+./build/examples/generate_joint_position_motion_external_control_loop <arm-type> <robot-ip>
 ```
 
 | Used API | Purpose in this example |
@@ -31,7 +31,7 @@ auto upper_velocity_limits = robot.getUpperJointVelocityLimits(reference_joint_p
 auto lower_velocity_limits = robot.getLowerJointVelocityLimits(reference_joint_position);
 auto rate_limited_positions_array =
     franka::limitRate(upper_velocity_limits, lower_velocity_limits,
-                      franka::kMaxJointAcceleration, franka::kMaxJointJerk, target_positions,
+                      limits.max_joint_acceleration, limits.max_joint_jerk, target_positions,
                       reference_joint_position, robot_state.dq_d, robot_state.ddq_d);
 auto active_control = robot.startJointPositionControl(
     research_interface::robot::Move::ControllerMode::kJointImpedance);
@@ -129,7 +129,7 @@ auto upper_velocity_limits = robot.getUpperJointVelocityLimits(reference_joint_p
 | Parameter | Direction/type | Meaning |
 | --- | --- | --- |
 | `upper_limits_velocity` / `lower_limits_velocity` | Input, `std::array<double,7>` | Upper / lower joint-velocity limits. |
-| `max_acceleration` / `max_jerk` | Input, `std::array<double,7>` | Maximum joint acceleration / jerk; the example uses `franka::kMaxJointAcceleration` and `franka::kMaxJointJerk`. |
+| `max_acceleration` / `max_jerk` | Input, `std::array<double,7>` | Maximum joint acceleration / jerk; the example uses `limits.max_joint_acceleration` and `limits.max_joint_jerk` from the rate-limit table of the selected model (`limits` comes from `franka::rateLimitsFor(arm_type)`). |
 | `commanded_positions` | Input, `std::array<double,7>` | Desired joint positions for the current cycle. |
 | `last_commanded_positions` / `last_commanded_velocities` / `last_commanded_accelerations` | Input, `std::array<double,7>` | Commanded joint positions, velocities, and accelerations of the previous cycle; the example uses the reference joint position, `robot_state.dq_d`, and `robot_state.ddq_d`. |
 
@@ -141,7 +141,7 @@ auto upper_velocity_limits = robot.getUpperJointVelocityLimits(reference_joint_p
 ```cpp
 auto rate_limited_positions_array =
     franka::limitRate(upper_velocity_limits, lower_velocity_limits,
-                      franka::kMaxJointAcceleration, franka::kMaxJointJerk, target_positions,
+                      limits.max_joint_acceleration, limits.max_joint_jerk, target_positions,
                       reference_joint_position, robot_state.dq_d, robot_state.ddq_d);
 ```
 

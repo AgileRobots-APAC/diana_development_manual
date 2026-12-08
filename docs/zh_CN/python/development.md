@@ -114,7 +114,7 @@ python3 examples/01_connection/main.py --list-models
 python3 scripts/check_repository.py
 ```
 
-该脚本检查 Python 语法、示例引用的 SDK 名称、本地 Markdown 链接、中英文档配对，以及 12 个示例的 `--list-models` 路径。也可以分开执行最基础的语法和 CLI 检查：
+该脚本检查 Python 语法、示例引用的 SDK 名称、本地 Markdown 链接、中英文档配对，以及 13 个示例的 `--list-models` 路径。也可以分开执行最基础的语法和 CLI 检查：
 
 ```bash
 python3 -m py_compile common/*.py robots/*.py examples/*/main.py

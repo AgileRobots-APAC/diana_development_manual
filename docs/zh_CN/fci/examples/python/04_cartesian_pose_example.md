@@ -4,14 +4,14 @@
 使用任何 FCI 功能前，必须先在示教器上将机械臂切换到**协作模式**。机械臂处于其他模式时，无法通过 FCI 接口连接或控制。
 ```
 
-源文件：`libfranka/pylibfranka/examples/<model>/cartesian_pose_example.py`。
+源文件：`pylibfranka/examples/cartesian_pose_example.py`。
 
 启动笛卡尔位姿外部控制会话，在末端初始位姿基础上生成圆形目标轨迹。
 
-`<model>` 为已应用补丁的 `diana3`、`diana7` 或 `diana7G2`。
+`<arm-type>` 为 `diana3`、`diana7` 或 `diana7g2`，必须与现场机械臂一致；示例默认要求实时内核，没有时可加 `--ignore-realtime`。
 
 ```bash
-python3 libfranka/pylibfranka/examples/<model>/cartesian_pose_example.py --ip <robot-ip>
+python3 pylibfranka/examples/cartesian_pose_example.py --arm <arm-type> --ip <robot-ip>
 ```
 
 | 使用的接口 | 本示例中的用途 |
@@ -20,7 +20,7 @@ python3 libfranka/pylibfranka/examples/<model>/cartesian_pose_example.py --ip <r
 | `CartesianPose` | 封装末端目标位姿。 |
 ## Example 调用流程
 
-解析 --ip → 设置碰撞行为 → start_cartesian_pose_control() → readOnce() → 计算 CartesianPose → writeOnce()。
+解析 --arm / --ip → 连接并校验机型 → 设置碰撞行为 → 移至 ready 姿态（确认后） → start_cartesian_pose_control() → readOnce() → 计算 CartesianPose → writeOnce()。
 
 ### 关键源码片段
 
@@ -77,7 +77,7 @@ active_control = robot.start_cartesian_pose_control(ControllerMode.CartesianImpe
 ```
 
 ```python
-command = pylibfranka.CartesianPose(target_pose)
+command = pylibdiana.CartesianPose(target_pose)
 ```
 
 

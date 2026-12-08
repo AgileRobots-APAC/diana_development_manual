@@ -1,4 +1,4 @@
-# Diana Developer Documentation · 1.0.1
+# Diana Developer Documentation · 1.1.0
 
 [English](README.md) | [中文](README.cn.md)
 
@@ -8,8 +8,8 @@ Documentation baseline:
 
 - Industrial API Manual for C/C++ V3.4.0
 - Diana Python SDK and API Manual V3.4.0
-- Diana FCI examples using `libfranka 0.18.2`
-- Documentation version: 1.0.1 (based on SDK 3.4.0; 1.0.0 is kept as tag `v1.0.0`, based on SDK 3.3.0)
+- Diana FCI examples using libfranka for diana 1.0.0 (a fork of libfranka 0.18.2)
+- Documentation version: 1.1.0 (based on SDK 3.4.0; 1.0.0 is kept as tag `v1.0.0`, based on SDK 3.3.0)
 - Structured API records: 230
 
 ## Current Coverage
@@ -18,7 +18,7 @@ Documentation baseline:
 - Navigation is organized into Overview, Programming Guides, and Reference.
 - Programming guides cover the C++ SDK, Python SDK, and FCI.
 - C++ and Python include overview, development preparation, quick start, example overview, and per-example API usage.
-- FCI covers realtime preparation, control modes, and examples against `libfranka 0.18.2`.
+- FCI covers realtime preparation, control modes, and examples against libfranka for diana 1.0.0.
 - Appendix A is a searchable table containing 176 error codes.
 - Appendix B inverse-kinematics uniqueness and Appendix C realtime commands are published as focused guides.
 - GitHub Pages and GitLab Pages CI builds are configured.
@@ -111,7 +111,7 @@ docs/zh_CN + docs/en -> Sphinx -> build/html/ and build/html/en/ -> GitHub Pages
 
 ## Versioned Releases
 
-The default branch represents the development build of version 1.0.1, based on SDK 3.4.0. After validation, create an immutable release tag and add it to `data/versions.json`:
+The default branch represents the development build of version 1.1.0, based on SDK 3.4.0. After validation, create an immutable release tag and add it to `data/versions.json`:
 
 ```json
 {
@@ -124,7 +124,7 @@ The default branch represents the development build of version 1.0.1, based on S
 }
 ```
 
-The Pages pipeline publishes development content at the site root and registered tags under paths such as `/v1.0.0/`. Run `make versions` for the same complete local build. Never move a published tag; create a patch release such as `v1.0.1` for corrections.
+Pushing to the default branch does not publish the site; only pushing a `v*` tag triggers the Pages pipeline. It publishes the content of that tag at the site root and the earlier tags registered in `data/versions.json` under paths such as `/v1.0.0/`. For a new release, set the `label` of the `development` entry to the new version in that commit before tagging; before releasing the next version, register this tag as a stable entry. You can also republish a tag manually: run the workflow from `main` on the Actions page and enter the tag (for example `v1.0.0`) in the `tag` input. Run `make versions` for the same complete local build. Never move a published tag; create a patch release such as `v1.1.0` for corrections.
 
 ## Important Note
 

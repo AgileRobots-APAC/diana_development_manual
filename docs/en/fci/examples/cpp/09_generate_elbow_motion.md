@@ -4,14 +4,14 @@
 Before using any FCI feature, switch the robot to **Collaborative mode** on the teach pendant. FCI cannot be used to connect to or control the robot in another mode.
 ```
 
-Source: `libfranka/examples/<model>/generate_elbow_motion.cpp`.
+Source: `examples/generate_elbow_motion.cpp`.
 
 Sets the elbow redundancy parameter together with the Cartesian pose target, demonstrating redundant-configuration control of a 7-DoF arm.
 
-`<model>` is the selected patched robot directory: `diana3`, `diana7`, or `diana7G2`.
+`<arm-type>` is `diana3`, `diana7`, or `diana7g2` and must match the physical robot; the examples require a realtime kernel by default, add `--ignore-realtime` if you have none.
 
 ```bash
-./build/libfranka/examples/<model>/generate_elbow_motion <robot-ip>
+./build/examples/generate_elbow_motion <arm-type> <robot-ip>
 ```
 
 | Used API | Purpose in this example |
@@ -23,14 +23,14 @@ Sets the elbow redundancy parameter together with the Cartesian pose target, dem
 
 Move to the initial pose → the callback keeps the initial O_T_EE pose and gradually increases elbow[0] → return CartesianPose / MotionFinished().
 
-Compared with upstream libfranka, the Diana patched versions remove the `setCollisionBehavior()` call.
+Before control starts, the example calls `setDefaultBehavior()`: it sets the collision thresholds and the joint and Cartesian impedance of the selected model (`ArmProfile`). The elbow motion amplitude comes from `ArmProfile` (`elbow_amplitude`).
 
-The elbow swing amplitude differs per model: `M_PI / 16.0` on diana3 and diana7, `M_PI / 20.0` on diana7G2 (the code below shows the diana7 value).
+`elbow_amplitude` differs per model: `M_PI / 16.0` on diana3 and diana7, `M_PI / 20.0` on diana7g2.
 
 ### Key source excerpt
 
 ```cpp
-double angle = M_PI / 16.0 * (1.0 - std::cos(M_PI / 5.0 * time));
+double angle = profile->elbow_amplitude * (1.0 - std::cos(M_PI / 5.0 * time));
 
 auto elbow = initial_elbow;
 elbow[0] += angle;

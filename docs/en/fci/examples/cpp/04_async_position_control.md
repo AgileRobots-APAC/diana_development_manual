@@ -4,14 +4,14 @@
 Before using any FCI feature, switch the robot to **Collaborative mode** on the teach pendant. FCI cannot be used to connect to or control the robot in another mode.
 ```
 
-Source: `libfranka/examples/<model>/async_position_control.cpp`.
+Source: `examples/async_position_control.cpp`.
 
 Sends seven-axis position targets to the experimental asynchronous position controller at 50 Hz and stops after ten seconds.
 
-`<model>` is the selected patched robot directory: `diana3`, `diana7`, or `diana7G2`.
+`<arm-type>` is `diana3`, `diana7`, or `diana7g2` and must match the physical robot; the examples require a realtime kernel by default, add `--ignore-realtime` if you have none.
 
 ```bash
-./build/libfranka/examples/<model>/async_position_control <robot-ip>
+./build/examples/async_position_control <arm-type> <robot-ip>
 ```
 
 | Used API | Purpose in this example |
@@ -22,7 +22,7 @@ Sends seven-axis position targets to the experimental asynchronous position cont
 | `stopControl()` | Stops the asynchronous position control. |
 ## Example flow
 
-Create Robot(..., RealtimeConfig::kIgnore) → configure AsyncPositionControlHandler → every 20 ms get feedback and send a JointPositionTarget → stopControl().
+Create Robot(hostname, arm_type, realtime_config) → move to the ready pose (after confirmation) → set the default collision and impedance behavior → configure AsyncPositionControlHandler → every 20 ms get feedback and send a JointPositionTarget → stopControl().
 
 ### Key source excerpt
 

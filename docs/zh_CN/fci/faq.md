@@ -6,52 +6,101 @@
 
 本页用于沉淀 FCI 使用过程中的常见问题。FAQ 按主题分组，每条问题默认折叠，便于快速浏览。
 
-## 仓库与补丁
+## 机型与安装
 
-::::{dropdown} Q：拉取 overlay 仓库后，为什么找不到对应机型的 examples？
+::::{dropdown} Q：运行示例提示 `Unknown arm type`，或只打印用法后退出？
 :class-container: api-example-block
 
 **现象**
 
-- `libfranka/examples/<model>/` 或 `libfranka/pylibfranka/examples/<model>/` 不存在。
-- CMake 或运行命令提示找不到对应示例。
+- 示例输出 `Usage: <程序> <arm-type> <robot-hostname> ...`。
+- 或提示 `Unknown arm type '...'. Use one of: diana3, diana7, diana7g2`。
 
 **可能原因**
 
-- 只拉取了仓库，但还没有初始化子模块。
-- 还没有应用当前机械臂机型对应的补丁。
+- 没有传入机型参数，或把机型写在了 IP 之后。
+- 机型名拼写不对。C++ 示例的第一个参数是机型，Python 示例使用 `--arm`。
 
 **处理步骤**
 
-1. 确认已完整拉取 overlay 仓库和子模块。
-2. 按当前机械臂型号应用对应 patch。
-3. 重新查看 `libfranka/examples/` 与 `libfranka/pylibfranka/examples/` 下是否出现 `diana3`、`diana7` 或 `diana7G2` 目录。
+1. C++：`./build/examples/echo_robot_state diana7 <robot-ip>`。
+2. Python：`python3 pylibfranka/examples/print_robot_state.py --arm diana7 --ip <robot-ip>`。
+3. 机型只能是 `diana3`、`diana7`、`diana7g2`（小写）。
 
 **安全提醒**
 
-- 补丁和机型必须对应。不要用非当前机型的示例目录直接连接真机。
+- 机型必须与现场机械臂一致。不要为了让命令通过而随便选一个机型。
 
 ::::
 
-::::{dropdown} Q：补丁已经应用，但文档中的 example 路径和本地路径对不上怎么办？
+::::{dropdown} Q：连接时抛出 `ArmTypeMismatchException` 怎么办？
 :class-container: api-example-block
 
 **现象**
 
-- 文档写的是 `libfranka/examples/<model>/xxx.cpp`，本地目录名或文件名不一致。
+- 创建 `franka::Robot`（或 Python 的 `Robot`）时抛出 `ArmTypeMismatchException`。
+
+**可能原因**
+
+- 传入的 `ArmType` 与控制器报告的机型不一致。库把它与控制器 URDF 中 `<robot>` 元素的 `name`（例如 `diana7g2`）比较，忽略大小写和首尾空白。
+- 控制器返回的 URDF 没有机型名称，这种情况同样会抛出该异常。
+
+**处理步骤**
+
+1. 在示教器或机器人铭牌上确认现场机械臂的型号。
+2. 把应用或示例中的机型改为对应的 `ArmType`。
+3. 型号确认无误仍然报错时，检查控制器软件版本，并联系支持人员。
+
+**安全提醒**
+
+- 这个检查不能跳过，也不应绕过：不同机型的限速和关节约定不同，错误的机型可能导致越限或意外运动。
+
+::::
+
+::::{dropdown} Q：编译应用时找不到 `Diana`，或链接到了旧的 libfranka？
+:class-container: api-example-block
+
+**现象**
+
+- `find_package(Diana REQUIRED)` 找不到包。
+- 仍然使用 `find_package(Franka)` 时，`franka::Robot` 构造函数提示参数不匹配。
+- 运行时加载了 `libfranka.so` 而不是 `libdiana.so`。
+
+**可能原因**
+
+- 还没有安装 libfranka for diana，或安装前缀不在 CMake 的搜索路径中。
+- 应用仍然使用旧 libfranka 的 CMake 配置，或没有重新编译。
+
+**处理步骤**
+
+1. 安装 libfranka for diana（deb 包，或源码 `cmake --install`），然后执行 `sudo ldconfig`。
+2. 把 CMake 改为 `find_package(Diana REQUIRED)` 和 `Diana::Diana`，并给 `Robot` 传入 `ArmType`。
+3. 重新编译应用，用 `ldd <程序> | grep -iE "franka|diana"` 确认链接的是 `libdiana.so`。
+4. 其他处理旧 libfranka 的方法见[开发准备](development.md)。
+
+**安全提醒**
+
+- 针对旧 libfranka 编译的程序不能直接复用，其中没有各机型的限速。
+
+::::
+
+::::{dropdown} Q：文档中的示例路径和本地路径对不上怎么办？
+:class-container: api-example-block
+
+**现象**
+
+- 文档写的是 `examples/xxx.cpp`，本地文件名不一致。
 - 示例总览里有的条目，本地没有对应源文件。
 
 **可能原因**
 
-- overlay 仓库版本与文档版本不一致。
-- 使用了错误机型补丁。
-- 夹爪相关示例未纳入当前 FCI 支持范围。
+- 仓库版本与文档版本不一致。
+- 夹爪相关示例（`grasp_object`、`vacuum_object`、`move_gripper.py`）已删除，Diana 没有 Franka 夹爪。
 
 **处理步骤**
 
-1. 确认当前文档对应的 overlay 仓库版本。
-2. 确认 `<model>` 只使用当前支持的 `diana3`、`diana7` 或 `diana7G2`。
-3. 以当前补丁后的 example 目录为准，更新文档示例清单。
+1. 确认当前文档对应的 libfranka for diana 版本，必要时检出对应的 tag。
+2. 以仓库中 `examples/` 和 `pylibfranka/examples/` 的实际内容为准。
 
 **安全提醒**
 
@@ -174,12 +223,12 @@ The virtual environment was not created successfully because ensurepip is not av
 
 **可能原因**
 
-- Python FCI 示例使用 `pylibfranka`，路径位于 `libfranka/pylibfranka/examples/<model>/`。
+- Python FCI 示例使用 `pylibdiana`（安装后的包名），路径位于 `pylibfranka/examples/`。
 - 普通 Diana Python SDK 示例使用的是 Diana SDK Python 封装，属于另一套接口。
 
 **处理步骤**
 
-1. 看当前章节标题：FCI 章节中的 Python 示例使用 `pylibfranka`。
+1. 看当前章节标题：FCI 章节中的 Python 示例使用 `pylibdiana`。
 2. 按 FCI Python 示例总览中的路径和接口运行。
 3. 不要把普通 Python SDK 的接口名直接套到 FCI 示例中。
 

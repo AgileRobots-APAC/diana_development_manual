@@ -4,14 +4,14 @@
 Before using any FCI feature, switch the robot to **Collaborative mode** on the teach pendant. FCI cannot be used to connect to or control the robot in another mode.
 ```
 
-Source: `libfranka/pylibfranka/examples/<model>/joint_impedance_example.py`.
+Source: `pylibfranka/examples/joint_impedance_example.py`.
 
 Loads the model and reads the initial state, then starts torque control and writes Torques according to the joint-impedance control law in an external loop.
 
-`<model>` is `diana3`, `diana7`, or `diana7G2` after applying the selected overlay patch.
+`<arm-type>` is `diana3`, `diana7`, or `diana7g2` and must match the physical robot; the examples require a realtime kernel by default, add `--ignore-realtime` if you have none.
 
 ```bash
-python3 libfranka/pylibfranka/examples/<model>/joint_impedance_example.py --ip <robot-ip>
+python3 pylibfranka/examples/joint_impedance_example.py --arm <arm-type> --ip <robot-ip>
 ```
 
 | Used API | Purpose in this example |
@@ -22,7 +22,7 @@ python3 libfranka/pylibfranka/examples/<model>/joint_impedance_example.py --ip <
 | `Torques` | Wraps the joint-torque command. |
 ## Example flow
 
-Parse --ip → set collision behavior → read_once() → start_torque_control() → load_model() → readOnce() / writeOnce(Torques).
+Parse --arm / --ip → connect and check the arm type → set collision behavior → move to the ready pose (after confirmation) → read_once() → start_torque_control() → load_model() → readOnce() / writeOnce(Torques).
 
 ### Key source excerpt
 

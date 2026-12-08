@@ -4,14 +4,14 @@
 Before using any FCI feature, switch the robot to **Collaborative mode** on the teach pendant. FCI cannot be used to connect to or control the robot in another mode.
 ```
 
-Source: `libfranka/pylibfranka/examples/<model>/joint_velocity_example.py`.
+Source: `pylibfranka/examples/joint_velocity_example.py`.
 
 Starts a joint-velocity external-control session and computes and sends JointVelocities every cycle.
 
-`<model>` is `diana3`, `diana7`, or `diana7G2` after applying the selected overlay patch.
+`<arm-type>` is `diana3`, `diana7`, or `diana7g2` and must match the physical robot; the examples require a realtime kernel by default, add `--ignore-realtime` if you have none.
 
 ```bash
-python3 libfranka/pylibfranka/examples/<model>/joint_velocity_example.py --ip <robot-ip>
+python3 pylibfranka/examples/joint_velocity_example.py --arm <arm-type> --ip <robot-ip>
 ```
 
 | Used API | Purpose in this example |
@@ -20,13 +20,13 @@ python3 libfranka/pylibfranka/examples/<model>/joint_velocity_example.py --ip <r
 | `JointVelocities` | Wraps the seven-axis target joint velocities. |
 ## Example flow
 
-Parse --ip → set collision behavior → start_joint_velocity_control() → readOnce() / writeOnce() loop.
+Parse --arm / --ip → connect and check the arm type → set collision behavior → move to the ready pose (after confirmation) → start_joint_velocity_control() → readOnce() / writeOnce() loop.
 
 ### Key source excerpt
 
 ```python
 active_control = robot.start_joint_velocity_control(
-    ControllerMode.CartesianImpedance)
+    ControllerMode.JointImpedance)
 robot_state, duration = active_control.readOnce()
 active_control.writeOnce(JointVelocities(velocities))
 ```
@@ -53,7 +53,7 @@ Starts active-control mode. The returned object reads the state and period via `
 ```
 
 ```python
-active_control = robot.start_joint_velocity_control(ControllerMode.CartesianImpedance)
+active_control = robot.start_joint_velocity_control(ControllerMode.JointImpedance)
 ```
 
 
@@ -78,7 +78,7 @@ Wraps the seven-axis target joint velocities, in rad/s.
 ```
 
 ```python
-command = pylibfranka.JointVelocities([0.0] * 7)
+command = pylibdiana.JointVelocities([0.0] * 7)
 ```
 
 

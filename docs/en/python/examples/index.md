@@ -11,7 +11,7 @@ All examples have been verified on real robots; the "Execution Results" section 
 | Git repository | [diana_examples_python](https://github.com/AgileRobots-APAC/diana_examples_python.git) |
 | SDK repository | [diana_sdk_python](https://github.com/AgileRobots-APAC/diana_sdk_python.git) |
 | Example license | MIT License |
-| Examples version | 1.0.0 (compatible with SDK 3.3.0 and 3.4.0; bundles SDK 3.3.0) |
+| Examples version | 1.1.0 (compatible with SDK 3.3.0 and 3.4.0; bundles SDK 3.3.0) |
 | SDK location | `third_party/diana_sdk_python/` |
 | SDK wrapper | `third_party/diana_sdk_python/lib/DianaApi.py` |
 | Run command | `python3 examples/<name>/main.py` |
@@ -58,6 +58,7 @@ diana_examples_python/
 | [`10_jog_motion`](10_jog_motion.md) | Short, low-speed jogs of J1, TCP translation, and TCP rotation | <a href="10_jog_motion.html#movejoint-movetcp-ex-rotationtcp-stop"><code>moveJoint</code></a>, <a href="10_jog_motion.html#movejoint-movetcp-ex-rotationtcp-stop"><code>moveTcp_ex</code></a>, <a href="10_jog_motion.html#movejoint-movetcp-ex-rotationtcp-stop"><code>rotationTCP</code></a>, <a href="10_jog_motion.html#movejoint-movetcp-ex-rotationtcp-stop"><code>stop</code></a> | No, requires `--run` |
 | [`11_force_guarded_motion`](11_force_guarded_motion.md) | Low-speed Cartesian motion of up to 10 s with force-threshold stop | <a href="11_force_guarded_motion.html#speedl"><code>speedL</code></a>, <a href="11_force_guarded_motion.html#gettcpforce-stop"><code>getTcpForce</code></a>, <a href="11_force_guarded_motion.html#gettcpforce-stop"><code>stop</code></a> | No, requires `--run` |
 | [`12_servoL_realtime`](12_servoL_realtime.md) | 10 ms-cycle `servoL_ex` sine trajectory of ±5 cm along Z | <a href="12_servoL_realtime.html#gettcppos"><code>getTcpPos</code></a>, <a href="12_servoL_realtime.html#servol-ex"><code>servoL_ex</code></a> | No, requires `--run` |
+| [`13_sendTorque_rt`](13_sendTorque_rt.md) | `sendTorque_rt` torque streaming (7 axes, 50 ms period, zero torque) | <a href="13_sendTorque_rt.html#enabletorquereceiver"><code>enableTorqueReceiver</code></a>、<a href="13_sendTorque_rt.html#sendtorque-rt"><code>sendTorque_rt</code></a> | No, requires `--run` |
 
 </div>
 
@@ -67,7 +68,7 @@ diana_examples_python/
 2. Explicitly select the robot model and IP address.
 3. Use `--run` only after site safety conditions are satisfied.
 
-The current examples cover, by function, connection, state, joint/Cartesian motion, kinematics, I/O, TCP and frames, motion limits, paths, jogging, force-threshold stop, and realtime `servoL`.
+The current examples cover, by function, connection, state, joint/Cartesian motion, kinematics, I/O, TCP and frames, motion limits, paths, jogging, force-threshold stop, realtime `servoL`, and realtime torque streaming.
 
 ## Common Command-Line Options
 
@@ -96,6 +97,7 @@ Example-specific options are `--enable` for `01_connection`, `--set-do` / `--set
 10_jog_motion
 11_force_guarded_motion
 12_servoL_realtime
+13_sendTorque_rt
 ```
 
 ## Models and Safety

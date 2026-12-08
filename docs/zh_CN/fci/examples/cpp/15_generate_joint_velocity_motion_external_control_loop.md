@@ -4,14 +4,14 @@
 使用任何 FCI 功能前，必须先在示教器上将机械臂切换到**协作模式**。机械臂处于其他模式时，无法通过 FCI 接口连接或控制。
 ```
 
-源文件：`libfranka/examples/<model>/generate_joint_velocity_motion_external_control_loop.cpp`。
+源文件：`examples/generate_joint_velocity_motion_external_control_loop.cpp`。
 
 以显式读写循环发送关节速度命令，并在回调结束时停止控制。
 
-`<model>` 为已应用补丁的 `diana3`、`diana7` 或 `diana7G2`。
+`<arm-type>` 为 `diana3`、`diana7` 或 `diana7g2`，必须与现场机械臂一致；示例默认要求实时内核，没有时可加 `--ignore-realtime`。
 
 ```bash
-./build/libfranka/examples/<model>/generate_joint_velocity_motion_external_control_loop <robot-ip>
+./build/examples/generate_joint_velocity_motion_external_control_loop <arm-type> <robot-ip>
 ```
 
 | 使用的接口 | 本示例中的用途 |

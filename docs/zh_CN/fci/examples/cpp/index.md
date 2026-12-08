@@ -4,7 +4,7 @@
 使用任何 FCI 功能前，必须先在示教器上将机械臂切换到**协作模式**。机械臂处于其他模式时，无法通过 FCI 接口连接或控制。
 ```
 
-C++ 示例位于应用机型补丁后的 `libfranka/examples/<model>/`。`<model>` 为 `diana3`、`diana7` 或 `diana7G2`。
+C++ 示例位于仓库的 `examples/`，构建后在 `build/examples/`。运行时第一个命令行参数是机型（`diana3`、`diana7` 或 `diana7g2`），例如 `./build/examples/echo_robot_state diana7 <robot-ip>`。
 
 <div class="example-list-table">
 
@@ -32,7 +32,7 @@ C++ 示例位于应用机型补丁后的 `libfranka/examples/<model>/`。`<model
 | [`20_motion_with_control`](20_motion_with_control.md) | 运动生成与力矩控制组合 | <a href="20_motion_with_control.html#fci-zh-cpp-20-motion-with-control-api-82"><code>Robot::control()</code></a>、<a href="20_motion_with_control.html#fci-zh-cpp-20-motion-with-control-api-86"><code>Record</code></a> | 力矩 |
 </div>
 
-`grasp_object` 和 `vacuum_object` 为夹爪相关上游文件，当前 Diana FCI 不支持，已排除。
+上游的 `grasp_object` 和 `vacuum_object` 是夹爪相关示例，Diana 没有 Franka 夹爪，已删除。
 
 ```{warning}
 除 `echo_robot_state` 与 `print_joint_poses` 外，示例可能发送运动或力矩命令；`communication_test` 也会先运动并进入零力矩控制会话。多数运动示例会先移至按机型不同的初始姿态，见 {ref}`初始姿态 <fci-initial-pose>`。

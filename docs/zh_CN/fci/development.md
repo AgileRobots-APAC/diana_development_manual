@@ -7,8 +7,8 @@
 FCI 开发需要准备：
 
 - C++ 开发环境；
-- Diana 修改版 `libfranka 0.18.2`；
-- Pinocchio 3.9.0；
+- [libfranka for diana](https://github.com/AgileRobots-APAC/libfranka_for_diana.git)（libfranka 0.18.2 的 Diana fork）；
+- Pinocchio 3.4.0；
 - 控制 PC 与机器人之间的网络环境。
 
 建议先完成机器人连接测试，再运行运动、力矩或阻抗控制程序。
@@ -28,84 +28,73 @@ FCI 开发需要准备：
 | 操作系统   | Ubuntu 20.04 / Ubuntu 22.04 x86_64 |
 | C++ 标准 | C++17                              |
 | 编译工具   | CMake、Ninja、GCC                    |
-| FCI 库  | Diana 修改版 `libfranka 0.18.2`       |
-| 运动学库   | Pinocchio 3.9.0                    |
+| FCI 库  | libfranka for diana 1.0.0（基于 libfranka 0.18.2） |
+| 运动学库   | Pinocchio 3.4.0                    |
 | 依赖库    | Eigen3、Boost、Poco、Threads          |
 | 网络     | 控制 PC 与机器人同网段，建议使用有线连接             |
 
 ```{attention}
-注意：不要混用其他版本的 `libfranka` 头文件和动态库。本文档所有接口均基于 `libfranka 0.18.2`。
+注意：不要用原版 libfranka（含旧版 libfranka）的头文件和动态库编译、运行 Diana 应用。本文档所有接口均基于 libfranka for diana 1.0.0（基于 libfranka 0.18.2）。
 ```
 
 ## 环境准备
 
 ### 1. 获取源码
 
-下载工程：
+下载工程（不再有子模块和补丁）：
 
 ```bash
-git clone --recurse-submodules https://github.com/AgileRobots-APAC/diana_libfranka_overlay.git
+git clone https://github.com/AgileRobots-APAC/libfranka_for_diana.git
 
-cd diana_libfranka_overlay
+cd libfranka_for_diana
 ```
 
 工程结构：
 
 ```text
-diana_libfranka_overlay/
+libfranka_for_diana/
 
-├── libfranka/
-│   ├── include/
-│   ├── src/
-│   ├── examples/
-│   └── pylibfranka/
-│
-├── patches/
+├── include/          # 头文件（franka/…）
+├── src/
+├── common/           # libfranka-common（已直接放入仓库）
+├── examples/         # C++ 示例
+├── pylibfranka/      # Python 绑定与示例（安装后包名为 pylibdiana）
+├── test/
 ├── LICENSE
 ├── NOTICE
 ├── README.md
 ├── README.cn.md
-└── VERSION
+└── CHANGELOG.md
 ```
 
-### 2. 应用 Diana 修改补丁
+机械臂型号不需要选择分支或应用补丁，而是在应用中通过 `ArmType` 运行时指定，见[概述](overview.md)的“机型与 ArmType”一节。需要复现某个发布基线时，检出对应的 tag 或提交即可。
 
-选择对应机械臂版本：
+### 2. 处理旧版 libfranka 与 overlay
+
+libfranka for diana 的库、头文件目录、CMake 包和 Python 包都换了名字（`libdiana.so`、`include/libdiana/`、`lib/cmake/Diana`、`pylibdiana`），与旧的 libfranka 文件不会互相覆盖，源码安装时可以共存。但 **API 不兼容，旧 libfranka 不能用于 Diana 应用**。deb 包声明了与 `libfranka`、`ros-*-libfranka` 冲突，用 deb 安装前需要先卸载它们。
+
+查看已安装的内容：
 
 ```bash
-git switch <arm-version>
-
-git submodule update --init --recursive
+ldconfig -p | grep -iE "franka|diana"
+dpkg -l | grep -iE "franka|diana"
+ls /usr/local/lib/cmake /usr/lib/cmake   # Franka 是旧 libfranka，Diana 是 libfranka for diana
+pip list 2>/dev/null | grep -iE "pylibfranka|pylibdiana"
 ```
 
-检查补丁：
+需要移除旧 libfranka 时（可选）：
 
-```bash
-git -C libfranka apply --check ../patches/<arm-version>.patch
-```
+- deb 包：`sudo apt remove libfranka 'ros-*-libfranka'`
+- 源码 `make install` 安装的：在旧的构建目录执行 `sudo xargs rm < install_manifest.txt`，或手动删除库目录中的 `libfranka.so*`、头文件目录中的 `franka/` 和 `research_interface/`、以及 `lib/cmake/Franka/`（`/usr/local` 和 `/usr` 都要检查），然后执行 `sudo ldconfig`。
+- Python：`pip uninstall pylibfranka pylibfranka-diana`
 
-应用补丁：
+#### 从旧 overlay 或 libfranka 迁移应用
 
-```bash
-git -C libfranka apply ../patches/<arm-version>.patch
-```
-
-每个 overlay 分支只包含对应机型的一个补丁。需要复现某个发布基线时，请检出 tag 而不是分支，例如 `git switch --detach v1.0.0-libfranka0.18.2-diana3`；上游 `libfranka` 的版本记录在仓库根目录的 `VERSION` 文件中（`0.18.2`）。
-
-切换机型时，先丢弃子模块中已应用的改动，再切换到另一个 overlay 分支，更新子模块并应用该分支的补丁：
-
-```bash
-git -C libfranka reset --hard "$(cat VERSION)"
-git -C libfranka clean -fd
-git switch <arm-version>
-git submodule update --init --recursive
-git -C libfranka apply --check ../patches/<arm-version>.patch
-git -C libfranka apply ../patches/<arm-version>.patch
-```
-
-```{warning}
-`reset` 和 `clean` 会删除子模块中的本地修改和未跟踪文件，只能在可丢弃或确认干净的子模块中执行。
-```
+1. CMake：`find_package(Franka REQUIRED)` 改为 `find_package(Diana REQUIRED)`，`Franka::Franka` 改为 `Diana::Diana`。
+2. 构造 `franka::Robot` 时传入机型：`franka::Robot robot(ip, franka::ArmType::kDiana7);`。Python 中 `Robot(ip, ArmType.kDiana7)`，导入名改为 `pylibdiana`。
+3. `#include <franka/...>` 和 `franka::` 命名空间不变。
+4. 用 libfranka for diana 重新编译应用；针对旧 libfranka 编译的程序不能直接复用。
+5. 原来按机型选择的 overlay 分支、`patches/` 和 `libfranka/examples/<机型>/` 不再使用；示例统一在 `examples/`，机型作为第一个命令行参数。
 
 ## 3. 开发环境配置
 
@@ -121,8 +110,8 @@ FCI 开发环境有两种方式：
 Dev Container 会自动完成：
 
 * 安装编译依赖；
-* 编译 Pinocchio 3.9.0；
-* 编译 Diana 修改版 `libfranka 0.18.2`；
+* 编译 Pinocchio 3.4.0；
+* 编译 libfranka for diana；
 * 配置 FCI 示例运行环境。
 
 #### 3.1.1 打开开发容器
@@ -130,13 +119,13 @@ Dev Container 会自动完成：
 进入工程：
 
 ```bash
-cd diana_libfranka_overlay
+cd libfranka_for_diana
 ```
 
-打开 libfranka：
+用 VS Code 打开：
 
 ```bash
-code libfranka
+code .
 ```
 
 在 VS Code 中执行：
@@ -146,7 +135,7 @@ Dev Containers: Reopen in Container
 ```
 
 ```{note}
-首次启动需要构建开发镜像。由于需要编译 Pinocchio 和 libfranka，首次启动时间可能较长。
+首次启动需要构建开发镜像。由于需要编译 Pinocchio 和 libfranka for diana，首次启动时间可能较长。
 ```
 
 #### 3.1.2 容器环境说明
@@ -188,30 +177,26 @@ cmake --build build
 编译完成：
 
 ```text
-build/examples/diana3/
+build/examples/
 ```
 
 目录中包含 Diana FCI 示例程序。
 
 #### 3.1.4 运行测试
 
-例如：
+例如（Diana7）：
 
 ```bash
-./build/examples/diana3/echo_robot_state <robot-ip>
+./build/examples/echo_robot_state diana7 <robot-ip>
 ```
 
-其中：
+其中第一个参数是机型（`diana3`、`diana7` 或 `diana7g2`），`<robot-ip>` 为机器人控制器 IP 地址。机型必须与现场机械臂一致，否则连接时会抛出 `ArmTypeMismatchException`。
 
-```text
-<robot-ip>
-```
-
-为机器人控制器 IP 地址。
+示例默认要求实时内核；没有实时内核时可在命令行任意位置加 `--ignore-realtime`。
 
 #### 3.1.5 修改源码后重新编译
 
-修改 libfranka 或示例代码后：
+修改 libfranka for diana 或示例代码后：
 
 ```bash
 cd /workspaces
@@ -243,8 +228,8 @@ cmake --build build
 该方式需要手动安装：
 
 - 编译依赖；
-- Pinocchio 3.9.0；
-- Diana 修改版 `libfranka 0.18.2`。
+- Pinocchio 3.4.0；
+- libfranka for diana。
 
 #### 3.2.1 检查系统环境
 
@@ -305,7 +290,7 @@ g++ --version
 ninja --version
 ```
 
-#### 3.2.3 编译并安装 Pinocchio 3.9.0
+#### 3.2.3 编译并安装 Pinocchio 3.4.0
 
 进入临时目录：
 
@@ -317,7 +302,7 @@ cd /tmp
 
 ```bash
 git clone --recursive \
---branch v3.9.0 \
+--branch v3.4.0 \
 https://github.com/stack-of-tasks/pinocchio.git
 ```
 
@@ -376,22 +361,23 @@ sudo ldconfig
 ldconfig -p | grep pinocchio
 ```
 
-#### 3.2.4 编译 Diana 修改版 libfranka 0.18.2
+#### 3.2.4 编译 libfranka for diana
 
 进入源码目录：
 
 ```bash
-cd /path/to/diana_libfranka_overlay/libfranka
+cd /path/to/libfranka_for_diana
 ```
 
 确认目录结构：
 
 ```text
-libfranka/
+libfranka_for_diana/
 
 ├── CMakeLists.txt
 ├── include/
 ├── src/
+├── common/
 ├── examples/
 └── pylibfranka/
 ```
@@ -414,9 +400,9 @@ cmake -S . \
 
 | 参数                     | 说明                |
 | ---------------------- | ----------------- |
-| `BUILD_TESTS`          | 关闭 libfranka 内部测试 |
+| `BUILD_TESTS`          | 关闭 libfranka for diana 内部测试 |
 | `BUILD_EXAMPLES`       | 编译 Diana FCI 示例程序 |
-| `GENERATE_PYLIBFRANKA` | 生成 Python 接口      |
+| `GENERATE_PYLIBFRANKA` | 生成 Python 接口（`pylibdiana`） |
 | `CMAKE_PREFIX_PATH`    | 指定 Pinocchio 安装位置 |
 
 ##### 编译
@@ -434,12 +420,14 @@ sudo cmake --install build
 sudo ldconfig
 ```
 
+安装后库为 `libdiana.so`，头文件在 `/usr/local/include/libdiana/`，CMake 包为 `Diana`，示例在 `/usr/local/bin/libdiana-examples/`（前缀由 `CMAKE_INSTALL_PREFIX` 决定；deb 包安装在 `/usr`）。
+
 #### 3.2.5 编译 Diana FCI 示例程序
 
 进入：
 
 ```bash
-cd /path/to/diana_libfranka_overlay/libfranka
+cd /path/to/libfranka_for_diana
 ```
 
 编译：
@@ -451,30 +439,24 @@ cmake --build build
 查看生成程序：
 
 ```bash
-ls build/examples/diana3
+ls build/examples
 ```
 
 #### 3.2.6 运行 FCI 连接测试
 
 运行：
 ```bash
-./build/examples/diana3/echo_robot_state \
-<robot-ip>
+./build/examples/echo_robot_state \
+diana7 <robot-ip>
 ```
 
 程序会连续输出机器人状态，然后正常退出；不发送运动或力矩命令。
 
-不同机型请替换为对应的示例目录。
+不同机型请替换第一个参数（`diana3`、`diana7`、`diana7g2`）。
 
 #### 3.2.7 Python 接口安装（可选）
 
-进入：
-
-```bash
-cd libfranka
-```
-
-安装：
+在 `libfranka_for_diana` 仓库根目录安装，Python 包名和导入名为 `pylibdiana`：
 
 ```bash
 pip3 install .
