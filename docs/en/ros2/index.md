@@ -1,6 +1,6 @@
 # ROS 2 Development Guide
 
-This chapter covers ROS 2 environment setup, model visualization, simulation, and example verification for Diana robots. ROS 2 is maintained as an independent development approach alongside FCI, the C++ SDK, and the Python SDK.
+This chapter covers ROS 2 environment setup, model visualization, simulation, and example verification for Diana robots. ROS 2 is based on FCI: the hardware interfaces of the packages in this chapter communicate with the robot through [FCI](../fci/overview.md), which handles real-robot control underneath.
 
 The chapter is organized separately for each ROS 2 distribution: the two source trees differ in package structure, dependencies, and default parameters, so do not mix their commands or workspaces.
 

@@ -133,7 +133,7 @@ NAVIGATION: tuple[Section, ...] = (
             )),
             Node("fci/faq", "FAQ：常见问题与解决方案", "FAQ: Common Issues and Solutions"),
         )),
-        Node("ros2/index", "ROS 2", "ROS 2", module="ros2", children=(
+        Node("ros2/index", "ROS 2（基于 FCI）", "ROS 2 (Based on FCI)", module="ros2", children=(
             Node("ros2/overview", "概述与版本选择", "Overview and Distribution Selection"),
             Node("ros2/humble/index", "Humble", "Humble", module="ros2_humble", children=(
                 Node("ros2/humble/development", "开发准备", "Development Setup"),

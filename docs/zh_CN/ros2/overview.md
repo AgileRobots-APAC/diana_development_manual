@@ -4,6 +4,10 @@
 
 模型可视化、MoveIt 规划和假硬件演示都不能等同于实机控制验证。使用示例控制器或 MoveIt 前，应同时核对网络、控制器、安全接口和所选机型的配置。
 
+## 基于 FCI
+
+Diana 的 ROS 2 软件包都构建在 FCI 之上。`ros2_control` 硬件接口（Humble 的 `diana_hardware`、Jazzy 的 `franka_hardware`）通过 FCI 以实时周期读取机器人状态并下发指令，控制器、MoveIt 和示例都经由它控制实机。因此 FCI 的网络、实时和安全前提同样适用于 ROS 2，控制模式与数据流见 [FCI 章节](../fci/control_modes.md)。
+
 ## 发行版对比
 
 | 项目 | Humble | Jazzy |

@@ -4,6 +4,10 @@ When choosing a distribution, check Ubuntu, ROS 2, and the package versions in t
 
 Model visualization, MoveIt planning, and fake-hardware demos are not equivalent to validating control on a real robot. Before using the example controllers or MoveIt, also check the network, the controller, the safety interfaces, and the configuration of the selected robot model.
 
+## Based on FCI
+
+The Diana ROS 2 packages are built on top of FCI. The `ros2_control` hardware interface (`diana_hardware` on Humble, `franka_hardware` on Jazzy) reads the robot state and sends commands through FCI at a realtime cycle, and the controllers, MoveIt, and the examples all control the real robot through it. The network, realtime, and safety prerequisites of FCI therefore apply to ROS 2 as well; see the [FCI chapter](../fci/control_modes.md) for control modes and data flow.
+
 ## Distribution Comparison
 
 | Item | Humble | Jazzy |
