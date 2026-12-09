@@ -13,7 +13,7 @@ ROS 2 Humble 基于 Ubuntu 22.04，强烈建议在 Ubuntu 22.04 上使用 `diana
 | Ubuntu | 22.04 |
 | ROS 2 | Humble |
 | libfranka | 0.18.2（目前唯一支持的版本） |
-| diana_description | 所检出源码根目录 `dependency.repos` 中固定的版本 |
+| [diana_description](https://github.com/AgileRobots-APAC/diana_description.git) | 源码根目录 `dependency.repos` 中固定的版本（tag `0.2.1`） |
 
 不支持其他版本的 libfranka；`dependency.repos` 已将 libfranka 固定为 0.18.2（由 vcs 导入）。
 
@@ -30,12 +30,12 @@ source /opt/ros/humble/setup.bash
 
 ## 获取源码和外部依赖
 
-创建工作空间，并把 Diana ROS 2 源码仓库克隆到 `src`：
+创建工作空间，并把 `diana_ros2` 源码仓库的 `humble` 分支克隆到 `src`：
 
 ```bash
 mkdir -p ~/diana_ros2_ws
 cd ~/diana_ros2_ws
-git clone <diana-ros2-repository-url> src
+git clone -b humble https://github.com/AgileRobots-APAC/diana_ros2.git src
 ```
 
 源码根目录的 `dependency.repos` 记录了不在仓库内的依赖，包括固定到 `0.18.2` 的 libfranka 和 `diana_description`。用 `vcs` 导入：
@@ -61,7 +61,7 @@ source install/setup.bash
 
 ## 安装 Gazebo 仿真依赖（可选）
 
-只有使用 Gazebo 仿真时才需要这一步，例如[快速开始](quick_start.md)中的“模型可视化与 Gazebo 仿真”和 [diana_gazebo_bringup](packages/diana_gazebo_bringup.md)。仅使用真实机械臂或模拟硬件时可以跳过。Gazebo 仿真需要以下 apt 软件包（与源码 `Dockerfile` 中的安装命令一致）：
+只有使用 Gazebo 仿真时才需要这一步，例如[快速开始](quick_start.md)中的“模型可视化与 Gazebo 仿真”和 [diana_gazebo_bringup](packages/diana_gazebo_bringup.md)。仅使用真实机械臂或模拟硬件时可以跳过。Gazebo 仿真需要以下 apt 软件包（均包含在源码 `Dockerfile` 的安装列表中）：
 
 ```bash
 sudo apt update
@@ -104,25 +104,37 @@ sudo tee -a /etc/security/limits.conf < src/limits.conf
 
 内核实时性、网络和线程配置的详细说明参见[实时网络与系统配置](../../fci/realtime_network.md)。
 
-## 使用容器（可选）
+## 使用开发容器（可选）
 
-源码自带 `Dockerfile`、`docker-compose.yml`、`.devcontainer/devcontainer.json` 和 `diana_entrypoint.sh`，基础镜像为 `ros:humble-ros-base`。使用容器时不必在主机安装 ROS 2。
+源码自带 `.devcontainer/devcontainer.json`，推荐直接用 VS Code 的 Dev Containers 打开，不必在主机安装 ROS 2。镜像基于 `ros:humble-ros-base`，构建时已经导入 `dependency.repos` 并用 `rosdep` 安装依赖。使用前需要在主机安装 Docker、VS Code 和 Dev Containers 扩展。
+
+克隆源码并用 VS Code 打开：
 
 ```bash
-cd <source-directory>
-docker compose up -d diana_ros2_humble
-docker exec -it <container-name> bash
+git clone -b humble https://github.com/AgileRobots-APAC/diana_ros2.git
+cd diana_ros2
+code .
+```
+
+在 VS Code 中执行：
+
+```text
+Dev Containers: Reopen in Container
+```
+
+```{note}
+首次启动需要构建开发镜像，时间可能较长。
 ```
 
 容器的行为如下：
 
-- 源码目录挂载到 `/ros2_ws/src`，容器使用 `host` 网络并以 `privileged` 模式运行，`limits.conf` 挂载为容器内的 `/etc/security/limits.conf`。
-- 容器获得 `SYS_NICE` 能力，`rtprio` 限制为 `99`。
-- `diana_entrypoint.sh` 在启动时自动执行 `vcs import` 导入 `dependency.repos`。
-- 容器名由源码目录下 `.env` 中的 `CONTAINER_NAME` 决定，默认值为 `src_humble`。
+- 启动前会自动写入 `.env`（用户 ID、组 ID 和容器名），不需要手动创建；容器名为 `<源码目录名>_humble`。
+- 工作目录为 `/ros2_ws`，源码目录挂载到 `/ros2_ws/src`，`/dev` 一并挂载；容器使用 `host` 网络并以 `privileged` 模式运行，`limits.conf` 挂载为容器内的 `/etc/security/limits.conf`。
+- 容器获得 `SYS_NICE` 能力，`rtprio` 限制为 `99`，`rttime` 不受限制。
+- `diana_entrypoint.sh` 在每次启动时执行 `vcs import`，把 `dependency.repos` 中的依赖导入 `/ros2_ws/src`（已存在的目录会跳过）。
 - 图形界面（RViz、Gazebo）依赖 `DISPLAY` 与 `/tmp/.X11-unix` 挂载。
 
-进入容器后，仍需在 `/ros2_ws` 下执行 `colcon build` 并加载 `install/setup.bash`。使用 VS Code 时，也可以通过 Dev Containers 的 `Reopen in Container` 打开 `.devcontainer/devcontainer.json`。
+进入容器后，在 VS Code 的终端中进入 `/ros2_ws`，执行 `colcon build --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release` 并加载 `install/setup.bash`。
 
 ## 检查安装
 

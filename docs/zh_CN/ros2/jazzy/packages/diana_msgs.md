@@ -1,6 +1,6 @@
 # 消息、服务与动作
 
-软件包名称：`franka_msgs`
+软件包名称：`diana_msgs`
 
 ## 安装
 
@@ -8,21 +8,21 @@
 
 ## 软件包概述
 
-`franka_msgs` 包含 Diana ROS 2 各软件包共用的消息、服务和动作定义，本身不含节点。依赖 `builtin_interfaces`、`std_msgs`、`action_msgs`、`sensor_msgs` 和 `geometry_msgs`。
+`diana_msgs` 包含 Diana ROS 2 各软件包共用的消息、服务和动作定义，本身不含节点。依赖 `builtin_interfaces`、`std_msgs`、`action_msgs`、`sensor_msgs` 和 `geometry_msgs`。
 
 | 类别 | 定义 |
 | --- | --- |
-| 消息 | `FrankaRobotState`、`CollisionIndicators`、`Elbow`、`Errors`、`TargetStatus` |
+| 消息 | `DianaRobotState`、`CollisionIndicators`、`Elbow`、`Errors`、`TargetStatus`；不支持：`GraspEpsilon` |
 | 服务 | `SetCartesianStiffness`、`SetForceTorqueCollisionBehavior`、`SetFullCollisionBehavior`、`SetJointStiffness`、`SetLoad`、`SetStiffnessFrame`、`SetTCPFrame` |
-| 动作 | `ErrorRecovery`、`PTPMotion` |
+| 动作 | `ErrorRecovery`、`PTPMotion`；不支持：`Grasp`、`Homing`、`Move` |
 
-使用者：[franka_hardware](franka_hardware.md)（服务以及 `ErrorRecovery`、`PTPMotion` 动作）、[franka_semantic_components](franka_semantic_components.md) 和 [franka_robot_state_broadcaster](franka_robot_state_broadcaster.md)（`FrankaRobotState`）。
+使用者：[diana_hardware](diana_hardware.md)（服务以及 `ErrorRecovery` 动作）、[diana_semantic_components](diana_semantic_components.md) 和 [diana_robot_state_broadcaster](diana_robot_state_broadcaster.md)（`DianaRobotState`）、[diana_example_controllers](diana_example_controllers.md)（部分示例控制器作为客户端调用 `SetFullCollisionBehavior` 等服务）。`PTPMotion` 只有定义，`diana_ros2` 中没有软件包提供或使用它们。
 
 ## 消息
 
-### FrankaRobotState
+### DianaRobotState
 
-`franka_msgs/msg/FrankaRobotState` 携带完整的机器人状态，由 [franka_robot_state_broadcaster](franka_robot_state_broadcaster.md) 发布。字段名均为小写。力旋量、位姿、速度旋量和惯量字段使用带时间戳的 geometry 消息类型。
+`diana_msgs/msg/DianaRobotState` 携带完整的机器人状态，由 [diana_robot_state_broadcaster](diana_robot_state_broadcaster.md) 发布。字段名均为小写。力旋量、位姿、速度旋量和惯量字段使用带时间戳的 geometry 消息类型。
 
 | 分组 | 字段 | 类型 | 含义 |
 | --- | --- | --- | --- |
@@ -53,10 +53,6 @@
 | 附加信息 | `robot_mode` | `uint8` | 下表 `ROBOT_MODE_*` 常量之一 |
 | 错误 | `current_errors` | `Errors` | 当前处于激活状态的错误 |
 | 错误 | `last_motion_errors` | `Errors` | 导致上一次运动停止的错误 |
-| 加速度计 | `accelerometer_top` | `geometry_msgs/Vector3Stamped[6]` | 关节 1 至 6 上安装的加速度计的平移加速度 |
-| 加速度计 | `accelerometer_bottom` | `geometry_msgs/Vector3Stamped[6]` | 关节 1 至 6 上安装的加速度计的平移加速度 |
-
-关节 1 至 6 分别安装在连杆 0 至 5 上，关节 7 没有加速度计。每个元素的数据在其 `header` 中所标明的 `<prefix>link<i>_accelerometer_<side>` 坐标系下表示。
 
 `robot_mode` 的常量：
 
@@ -78,10 +74,11 @@
 | `Elbow` | `position`、`desired_position`、`commanded_position`、`commanded_velocity`、`commanded_acceleration`（均为 `float64[2]`） | 各量对应的肘部配置，格式为 `[joint_3_position, joint_4_sign]` |
 | `Errors` | 36 个 `bool` 标志，例如 `joint_position_limits_violation`、`cartesian_velocity_violation`、`joint_reflex`、`cartesian_reflex`、`communication_constraints_violation`、`power_limit_violation`、`instability_detected` | 每个控制器或运动生成器错误对应一个标志；完整列表见 `msg/Errors.msg` |
 | `TargetStatus` | `status`（`uint8`）；常量 `IDLE`=0、`EXECUTING`=1、`TARGET_REACHED`=2、`ABORTED`=3 | 运动动作的状态 |
+| `GraspEpsilon`（不支持） | `inner`、`outer`（均为 `float64`，默认 `0.005`，单位 m） | 夹爪抓取宽度的容差，由 `Grasp` 使用；仅为定义 |
 
 ## 服务
 
-所有服务的响应相同：`bool success` 和 `string error`。数组均为固定长度。这些服务由 [franka_hardware](franka_hardware.md) 插件中的 `service_server` 节点提供。
+所有服务的响应相同：`bool success` 和 `string error`。数组均为固定长度。这些服务由 [diana_hardware](diana_hardware.md) 插件中的 `service_server` 节点提供。
 
 ### 服务定义
 
@@ -101,26 +98,26 @@
 
 ### 调用服务
 
-示例按不带命名空间的服务名书写；设置了机械臂前缀（例如 `left_`）时，服务名前加命名空间，如 `/left/service_server/set_load`，详见 [franka_hardware](franka_hardware.md)。
+示例按不带命名空间的服务名书写；设置了机械臂前缀（例如 `left_`）时，服务名前加命名空间，如 `/left/service_server/set_load`，详见 [diana_hardware](diana_hardware.md)。
 
 设置负载（质量 kg，质心 m，惯量 kg m^2）：
 
 ```bash
-ros2 service call /service_server/set_load franka_msgs/srv/SetLoad \
+ros2 service call /service_server/set_load diana_msgs/srv/SetLoad \
   "{mass: 0.5, center_of_mass: [0.0, 0.0, 0.05], load_inertia: [0.001, 0.0, 0.0, 0.0, 0.001, 0.0, 0.0, 0.0, 0.001]}"
 ```
 
 设置关节刚度：
 
 ```bash
-ros2 service call /service_server/set_joint_stiffness franka_msgs/srv/SetJointStiffness \
+ros2 service call /service_server/set_joint_stiffness diana_msgs/srv/SetJointStiffness \
   "{joint_stiffness: [600.0, 600.0, 600.0, 600.0, 250.0, 150.0, 50.0]}"
 ```
 
 把 TCP 坐标系设为与末端执行器坐标系重合（单位变换，列主序）：
 
 ```bash
-ros2 service call /service_server/set_tcp_frame franka_msgs/srv/SetTCPFrame \
+ros2 service call /service_server/set_tcp_frame diana_msgs/srv/SetTCPFrame \
   "{transformation: [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0]}"
 ```
 
@@ -136,7 +133,12 @@ ros2 service call /service_server/set_tcp_frame franka_msgs/srv/SetTCPFrame \
 | --- | --- | --- | --- |
 | `ErrorRecovery` | 空 | 空 | 空 |
 | `PTPMotion` | `float64[] goal_joint_configuration`（rad）、`float64[] maximum_joint_velocities`（rad/s）、`float64 goal_tolerance`（rad） | `TargetStatus target_status`、`string error_message` | `TargetStatus target_status` |
+| `Grasp`（不支持） | `float64 width`（m）、`GraspEpsilon epsilon`、`float64 speed`（m/s）、`float64 force`（N） | `bool success`、`string error` | `float64 current_width`（m） |
+| `Homing`（不支持） | 空 | `bool success`、`string error` | `float64 current_width`（m） |
+| `Move`（不支持） | `float64 width`（m）、`float64 speed`（m/s） | `bool success`、`string error` | `float64 current_width`（m） |
 
 `PTPMotion` 在以下两个条件同时满足时判定为到达目标：各关节当前位置与目标位置之差的绝对值在 `goal_tolerance` 之内，且关节速度低于一个很小的阈值。`error_message` 在失败时给出原因。
 
-这两个动作由 [franka_hardware](franka_hardware.md) 插件中的 `action_server` 节点提供；`ErrorRecovery` 的使用步骤见该页的“错误恢复”一节。
+其中只有 `ErrorRecovery` 由 [diana_hardware](diana_hardware.md) 插件中的 `action_server` 节点提供，使用步骤见该页的“错误恢复”一节；`diana_ros2` 中没有为 `PTPMotion` 提供动作服务。
+
+`Grasp`、`Homing`、`Move` 和 `GraspEpsilon` 是继承自 franka_ros2 的夹爪定义，不支持：仅为定义，没有软件包提供或使用它们，见[夹爪不受支持](../../overview.md)。

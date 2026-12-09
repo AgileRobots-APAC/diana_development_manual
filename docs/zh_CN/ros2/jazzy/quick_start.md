@@ -13,10 +13,27 @@
 ```bash
 source /opt/ros/jazzy/setup.bash
 source ~/diana_ros2_ws/install/setup.bash
-ros2 pkg list | grep -E 'diana|franka'
+ros2 pkg list | grep diana
 ```
 
-输出中应包含 `diana_bringup`、`diana_description`、`diana_gazebo_bringup`、`diana_gazebo_hardware`、`diana_moveit_config`、`diana_selfcollision`、`franka_example_controllers`、`franka_hardware`、`franka_msgs`、`franka_robot_state_broadcaster` 和 `franka_semantic_components`。各软件包的用途见[软件包](packages/index.md)。
+应显示这些软件包：
+
+```text
+diana_bringup
+diana_description
+diana_example_controllers
+diana_gazebo_bringup
+diana_gazebo_hardware
+diana_hardware
+diana_moveit_config
+diana_msgs
+diana_robot_state_broadcaster
+diana_ros2
+diana_selfcollision
+diana_semantic_components
+```
+
+各软件包的用途见[软件包](packages/index.md)。
 
 ## 模型可视化与 Gazebo 仿真
 
@@ -28,7 +45,7 @@ ros2 pkg list | grep -E 'diana|franka'
 ros2 launch diana_description diana.visualize.launch.py robot_type:=diana3
 ```
 
-该命令启动 `robot_state_publisher`、`joint_state_publisher_gui` 和 RViz，可以在 RViz 中拖动关节滑块查看模型。它不加载任何控制器，机械臂不会自行运动。参数和 Diana Duo 的用法见 [diana_description](packages/diana_description.md)。
+该命令启动 `robot_state_publisher`、`joint_state_publisher_gui` 和 RViz，可以在 RViz 中拖动关节滑块查看模型。它不加载任何控制器，机械臂不会自行运动。参数和 Diana Duo 的用法见 [diana_description](../diana_description.md)。
 
 ### 带示例控制器的仿真
 
@@ -76,7 +93,7 @@ ros2 launch diana_bringup diana.example_controllers.launch.py \
 ros2 control list_controllers
 ```
 
-`joint_state_broadcaster` 和 `gravity_compensation_example_controller` 都应为 `active`。配置文件中 `use_rviz` 为 `"true"` 时，会同时打开 RViz 显示机器人模型。各示例控制器的前提和限制见 [franka_example_controllers](packages/franka_example_controllers.md)。
+`joint_state_broadcaster` 和 `gravity_compensation_example_controller` 都应为 `active`。配置文件中 `use_rviz` 为 `"true"` 时，会同时打开 RViz 显示机器人模型。各示例控制器的前提和限制见 [diana_example_controllers](packages/diana_example_controllers.md)。
 
 ### 停止
 
@@ -110,7 +127,7 @@ ros2 control list_controllers
 ros2 topic list
 ```
 
-此时 `joint_state_broadcaster` 和 `franka_robot_state_broadcaster` 应处于 `active`。确认可以读到机器人状态后，按 `Ctrl+C` 结束。
+此时 `joint_state_broadcaster` 和 `diana_robot_state_broadcaster` 应处于 `active`。确认可以读到机器人状态后，按 `Ctrl+C` 结束。
 
 ### 运行重力补偿示例
 
@@ -137,5 +154,5 @@ ros2 control list_controllers
 如果配置文件中给 `namespace` 设置了值，需要用 `-c` 指定对应的 controller manager，例如 `ros2 control list_controllers -c /<namespace>/controller_manager`。
 
 ```{important}
-首次运行请先支撑好机械臂和末端负载，保持手在急停可达范围内。运行其他会产生运动的示例之前，请阅读 [franka_example_controllers](packages/franka_example_controllers.md) 中对应的小节。
+首次运行请先支撑好机械臂和末端负载，保持手在急停可达范围内。运行其他会产生运动的示例之前，请阅读 [diana_example_controllers](packages/diana_example_controllers.md) 中对应的小节。
 ```

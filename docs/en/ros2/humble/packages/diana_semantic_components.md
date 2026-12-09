@@ -2,7 +2,7 @@
 
 ## Installation
 
-See [Development Setup](../development.md).
+See [Development Setup](../development.md). The source repository is [diana_ros2](https://github.com/AgileRobots-APAC/diana_ros2.git) (branch `humble`); this package lives in its `diana_semantic_components/` directory.
 
 ## Package Overview
 
@@ -23,7 +23,7 @@ See [Development Setup](../development.md).
 Where the semantic components sit: the interfaces exported by `diana_hardware` on the left, the classes of this package in the middle, and the packages and example controllers that use them on the right.
 ```
 
-The package depends on `diana_hardware`, `diana_msgs`, `controller_interface`, `hardware_interface`, `urdf` and `eigen`. Headers are installed under `include/diana_semantic_components/`.
+The package (version `2.7.0`) builds the shared library `diana_semantic_components`. The dependencies declared in `package.xml` are `rclcpp`, `diana_msgs`, `sensor_msgs`, `geometry_msgs`, `hardware_interface`, `controller_interface`, `diana_hardware`, `rclcpp_lifecycle`, `urdf` and `eigen`; `CMakeLists.txt` also requires libfranka (`find_package(Franka 0.13.0 REQUIRED)`), and types such as `franka::RobotState` and `franka::Frame` come from the libfranka headers. Headers are installed under `include/diana_semantic_components/`.
 
 ```{tip}
 Use the semantic components in your controllers instead of listing raw interface names such as `diana3_joint1/position` or `0/cartesian_pose_command`. The classes build the correct names (including the arm prefix), return them in the order they expect, and check sizes and elbow usage for you.
@@ -44,7 +44,7 @@ The order in which the controller callbacks run (left) and the semantic componen
 `update()` runs in the real-time loop. Do slow work such as constructing the classes and parsing the URDF in `on_configure`, and only read and write interfaces in `update()`.
 ```
 
-Each class is described below, method by method, with a complete code snippet.
+Each class is described below, method by method, with code excerpts showing its actual use in the `diana_ros2` source (branch `humble`).
 
 ## DianaSemanticComponentInterface
 
@@ -53,9 +53,9 @@ Base class of the two Cartesian command classes (`DianaCartesianPoseInterface`, 
 | Method | Description |
 | --- | --- |
 | `DianaSemanticComponentInterface(const std::string& name, size_t state_interface_size = 0, size_t command_interface_size = 0)` | constructor; `name` is the default prefix of generated interface names |
-| `std::vector<std::string> get_state_interface_names()` | state interface names to return from `state_interface_configuration()` |
-| `std::vector<std::string> get_command_interface_names()` | command interface names to return from `command_interface_configuration()` |
-| `bool assign_loaned_state_interfaces(std::vector<hardware_interface::LoanedStateInterface>&)` | call in `on_activate`; orders the loaned interfaces by name |
+| `std::vector<std::string> get_state_interface_names()` | state interface names to return from `state_interface_configuration()`; if the name list is empty, `<name>/1`, `<name>/2`, ... are generated |
+| `std::vector<std::string> get_command_interface_names()` | command interface names to return from `command_interface_configuration()`; if the name list is empty, `<name>/1`, `<name>/2`, ... are generated |
+| `bool assign_loaned_state_interfaces(std::vector<hardware_interface::LoanedStateInterface>&)` | call in `on_activate`; picks the matching loaned interfaces in the order of `get_state_interface_names()`, returns false if any is missing |
 | `bool assign_loaned_command_interfaces(std::vector<hardware_interface::LoanedCommandInterface>&)` | call in `on_activate` |
 | `void release_interfaces()` | call in `on_deactivate` |
 | `std::vector<double> get_values_state_interfaces() const` | current values of all assigned state interfaces |
@@ -68,29 +68,49 @@ Derives from `semantic_components::SemanticComponentInterface<diana_msgs::msg::D
 
 | Method | Description |
 | --- | --- |
-| `DianaRobotState(const std::string& name, const std::string& robot_description)` | `name` is the full interface name, for example `diana3/robot_state`; the robot name is taken from the part before the first `/`. Parses the URDF and throws `std::runtime_error` if parsing fails |
-| `void initialize_robot_state_msg(diana_msgs::msg::DianaRobotState& message)` | sizes the arrays and sets the `frame_id` fields from the URDF links; call once on every message before filling it |
+| `DianaRobotState(const std::string& name, const std::string& robot_description)` | `name` is the full interface name, for example `diana3/robot_state`; the robot name is taken from the part before the first `/`, or from the robot name in the URDF if `name` is empty. Parses the URDF and throws `std::runtime_error` if parsing fails |
+| `void initialize_robot_state_msg(diana_msgs::msg::DianaRobotState& message)` | sets the joint names and array sizes from the revolute joints of the URDF and the `frame_id` fields from the URDF links; call it once on each message object before filling it for the first time |
 | `bool get_values_as_message(diana_msgs::msg::DianaRobotState& message)` | converts the current robot state into `message`; returns false (and logs an error) if the interface was not assigned |
 
-This class is what [diana_robot_state_broadcaster](diana_robot_state_broadcaster.md) uses.
+The `frame_id` of the base frame is the root link of the URDF; the flange and load frames are the link at index 8 of the URDF link list (traversed through the link tree starting from the root link), and the end-effector and stiffness frames use the same link by default. If the URDF contains a `<robot_name>_hand_tcp` link, the end-effector and stiffness frames use that link instead; this only applies to a robot description with a gripper, which Diana does not support; see [Gripper Is Not Supported](../../overview.md).
+
+This class is what [diana_robot_state_broadcaster](diana_robot_state_broadcaster.md) uses; the excerpt below is taken from its source:
 
 ```cpp
-// in the controller class
-std::unique_ptr<diana_semantic_components::DianaRobotState> robot_state_;
-diana_msgs::msg::DianaRobotState state_msg_;
-
-// on_configure(), robot_description holds the URDF string
-robot_state_ = std::make_unique<diana_semantic_components::DianaRobotState>(
-    arm_prefix + robot_type + "/robot_state", robot_description);
-robot_state_->initialize_robot_state_msg(state_msg_);
+// from diana_robot_state_broadcaster/src/diana_robot_state_broadcaster.cpp
+// on_configure()
+if (!diana_robot_state_) {
+  std::string full_prefix = params.arm_prefix.empty() ? "" : params.arm_prefix + "_";
+  std::string hw_interface_name = full_prefix + params.robot_type + "/" + state_interface_name;
+  diana_robot_state_ = std::make_unique<diana_semantic_components::DianaRobotState>(
+      diana_semantic_components::DianaRobotState(hw_interface_name, robot_description));
+}
+// ...
+for (int i = 0; i < 3; ++i) {
+  auto& msg = state_buffer_.get_free_buffer();
+  diana_robot_state_->initialize_robot_state_msg(msg);
+  state_buffer_.commit_free_buffer();
+  bool consumed = false;
+  state_buffer_.get_active_buffer(consumed);
+}
 
 // state_interface_configuration()
-config.names = robot_state_->get_state_interface_names();
+state_interfaces_config.names = diana_robot_state_->get_state_interface_names();
 
-// on_activate() / update() / on_deactivate()
-robot_state_->assign_loaned_state_interfaces(state_interfaces_);
-robot_state_->get_values_as_message(state_msg_);
-robot_state_->release_interfaces();
+// on_activate()
+diana_robot_state_->assign_loaned_state_interfaces(state_interfaces_);
+
+// update()
+auto& free_state = state_buffer_.get_free_buffer();
+free_state.header.stamp = time;
+
+if (!diana_robot_state_->get_values_as_message(free_state)) {
+  RCLCPP_ERROR(get_node()->get_logger(), "Failed to get diana state via diana state interface.");
+  return controller_interface::return_type::ERROR;
+}
+
+// on_deactivate()
+diana_robot_state_->release_interfaces();
 ```
 
 ## DianaRobotModel
@@ -107,21 +127,36 @@ Derives from `semantic_components::SemanticComponentInterface<diana_hardware::Mo
 | `std::array<double, 42> getBodyJacobian(const franka::Frame& frame)` | 6x7 body Jacobian relative to the given frame, column-major |
 | `std::array<double, 42> getZeroJacobian(const franka::Frame& frame)` | 6x7 Jacobian relative to the base frame, column-major |
 
-The pointers behind the two interfaces are resolved on the first call. If the interfaces were not assigned, the methods throw `std::runtime_error`.
+The pointers behind the two interfaces are resolved on the first call. If the interfaces were not assigned, the methods throw `std::runtime_error`. The excerpt below is taken from `model_example_controller`:
 
 ```cpp
-// constructor of the model (names include the arm prefix)
-model_ = std::make_unique<diana_semantic_components::DianaRobotModel>(
-    arm_prefix + robot_type + "/robot_model", arm_prefix + robot_type + "/robot_state");
+// from diana_example_controllers/src/model_example_controller.cpp
+// on_configure()
+diana_robot_model_ = std::make_unique<diana_semantic_components::DianaRobotModel>(
+    diana_semantic_components::DianaRobotModel(
+        arm_prefix_ + robot_type_ + "/" + k_robot_model_interface_name,
+        arm_prefix_ + robot_type_ + "/" + k_robot_state_interface_name));
 
-// state_interface_configuration(): returns both interface names
-config.names = model_->get_state_interface_names();
+// state_interface_configuration()
+for (const auto& diana_robot_model_name : diana_robot_model_->get_state_interface_names()) {
+  state_interfaces_config.names.push_back(diana_robot_model_name);
+}
 
-// on_activate() / update() / on_deactivate()
-model_->assign_loaned_state_interfaces(state_interfaces_);
-std::array<double, 49> mass = model_->getMassMatrix();
-std::array<double, 16> pose = model_->getPoseMatrix(franka::Frame::kEndEffector);
-model_->release_interfaces();
+// on_activate()
+diana_robot_model_->assign_loaned_state_interfaces(state_interfaces_);
+
+// update()
+std::array<double, 49> mass = diana_robot_model_->getMassMatrix();
+std::array<double, 7> coriolis = diana_robot_model_->getCoriolisForceVector();
+std::array<double, 7> gravity = diana_robot_model_->getGravityForceVector();
+std::array<double, 16> pose = diana_robot_model_->getPoseMatrix(franka::Frame::kJoint4);
+std::array<double, 42> joint4_body_jacobian_wrt_joint4 =
+    diana_robot_model_->getBodyJacobian(franka::Frame::kJoint4);
+std::array<double, 42> endeffector_jacobian_wrt_base =
+    diana_robot_model_->getZeroJacobian(franka::Frame::kEndEffector);
+
+// on_deactivate()
+diana_robot_model_->release_interfaces();
 ```
 
 ## DianaCartesianPoseInterface
@@ -130,7 +165,7 @@ Commands and reads the Cartesian end-effector pose. It claims 16 `cartesian_pose
 
 | Method | Description |
 | --- | --- |
-| `DianaCartesianPoseInterface(bool command_elbow_active)` and `DianaCartesianPoseInterface(const std::string& arm_prefix, bool command_elbow_active)` | constructors; `arm_prefix` is the prefix of the interface names |
+| `DianaCartesianPoseInterface(bool command_elbow_active)` and `DianaCartesianPoseInterface(const std::string& arm_prefix, bool command_elbow_active)` | constructors; `arm_prefix` is prepended to the interface names as is (the example controllers pass it with a trailing underscore, for example `left_`); the one-argument version is the same as an empty `arm_prefix` |
 | `bool setCommand(const std::array<double, 16>& pose_command)` | column-major 4x4 pose; returns false if the elbow is active |
 | `bool setCommand(const std::array<double, 16>& pose_command, const std::array<double, 2>& elbow)` | pose and elbow `[joint_3_position, joint_4_sign]`; returns false if the elbow is not active |
 | `bool setCommand(const Eigen::Quaterniond& quaternion, const Eigen::Vector3d& translation)` | orientation and position; elbow must not be active |
@@ -142,25 +177,51 @@ Commands and reads the Cartesian end-effector pose. It claims 16 `cartesian_pose
 | `std::array<double, 2> getCommandedElbowConfiguration()` / `getCurrentElbowConfiguration()` | elbow values; throw `std::runtime_error` if the elbow is not active |
 | `static std::vector<double> createColumnMajorTransformationMatrix(const Eigen::Quaterniond&, const Eigen::Vector3d&)` | helper that builds a column-major matrix |
 
-```cpp
-// on_init / on_configure: command the elbow too
-cartesian_pose_ = std::make_unique<diana_semantic_components::DianaCartesianPoseInterface>(
-    arm_prefix, /*command_elbow_active=*/true);
+The excerpt below is taken from `cartesian_elbow_example_controller` (elbow active):
 
-// command_interface_configuration() / state_interface_configuration()
-config.names = cartesian_pose_->get_command_interface_names();   // and get_state_interface_names()
+```cpp
+// from diana_example_controllers/src/cartesian_elbow_example_controller.cpp
+// in the header: const bool k_elbow_activated_{true};
+// on_configure()
+diana_cartesian_pose_ = std::make_unique<diana_semantic_components::DianaCartesianPoseInterface>(
+    diana_semantic_components::DianaCartesianPoseInterface(arm_prefix_, k_elbow_activated_));
+
+// command_interface_configuration()
+config.names = diana_cartesian_pose_->get_command_interface_names();
+
+// state_interface_configuration()
+config.names = diana_cartesian_pose_->get_state_interface_names();
+// add the robot time interface
+config.names.push_back(arm_prefix_ + robot_type_ + "/robot_time");
 
 // on_activate()
-cartesian_pose_->assign_loaned_command_interfaces(command_interfaces_);
-cartesian_pose_->assign_loaned_state_interfaces(state_interfaces_);
+diana_cartesian_pose_->assign_loaned_command_interfaces(command_interfaces_);
+diana_cartesian_pose_->assign_loaned_state_interfaces(state_interfaces_);
 
-// update(): keep the initial pose, move joint 3 of the elbow
-std::array<double, 16> pose = cartesian_pose_->getCurrentPoseMatrix();
-std::array<double, 2> elbow = cartesian_pose_->getCurrentElbowConfiguration();
-elbow[0] += delta;
-if (!cartesian_pose_->setCommand(pose, elbow)) {
+// update()
+if (initialization_flag_) {
+  // Get initial elbow configuration values
+  initial_elbow_configuration_ = diana_cartesian_pose_->getCurrentElbowConfiguration();
+  // Get the initial pose
+  initial_pose_configuration_ = diana_cartesian_pose_->getCurrentPoseMatrix();
+  // ...
+}
+// ...
+double angle = M_PI / 15.0 * (1.0 - std::cos(M_PI / 5.0 * elapsed_time_));
+std::array<double, 16> pose_command = initial_pose_configuration_;
+std::array<double, 2> elbow_command = {
+    {initial_elbow_configuration_[0] + angle, initial_elbow_configuration_[1]}};
+
+if (diana_cartesian_pose_->setCommand(pose_command, elbow_command)) {
+  return controller_interface::return_type::OK;
+} else {
+  RCLCPP_FATAL(get_node()->get_logger(),
+               "Set command failed. Did you activate the elbow command interface?");
   return controller_interface::return_type::ERROR;
 }
+
+// on_deactivate()
+diana_cartesian_pose_->release_interfaces();
 ```
 
 ```{warning}
@@ -179,16 +240,41 @@ Commands the Cartesian end-effector velocity. It claims the six `cartesian_veloc
 | `std::array<double, 2> getCommandedElbowConfiguration()` | commanded elbow; throws `std::runtime_error` if the elbow is not active |
 | `std::array<double, 2> getCurrentElbowConfiguration()` | current elbow; throws `std::runtime_error` if the elbow is not active |
 
+The excerpt below is taken from `cartesian_velocity_example_controller` (elbow not active):
+
 ```cpp
-velocity_ = std::make_unique<diana_semantic_components::DianaCartesianVelocityInterface>(
-    arm_prefix, /*command_elbow_active=*/false);
+// from diana_example_controllers/src/cartesian_velocity_example_controller.cpp
+// in the header: const bool k_elbow_activated_{false};
+// on_configure()
+diana_cartesian_velocity_ =
+    std::make_unique<diana_semantic_components::DianaCartesianVelocityInterface>(
+        diana_semantic_components::DianaCartesianVelocityInterface(arm_prefix_,
+                                                                   k_elbow_activated_));
 
-config.names = velocity_->get_command_interface_names();   // command_interface_configuration()
-velocity_->assign_loaned_command_interfaces(command_interfaces_);   // on_activate()
+// command_interface_configuration()
+config.names = diana_cartesian_velocity_->get_command_interface_names();
 
-Eigen::Vector3d linear(0.0, 0.0, 0.01);
-Eigen::Vector3d angular(0.0, 0.0, 0.0);
-velocity_->setCommand(linear, angular);   // update()
+// on_activate()
+diana_cartesian_velocity_->assign_loaned_command_interfaces(command_interfaces_);
+
+// update()
+double v_x = std::cos(k_angle_) * v;
+double v_z = -std::sin(k_angle_) * v;
+
+Eigen::Vector3d cartesian_linear_velocity(v_x, 0.0, v_z);
+Eigen::Vector3d cartesian_angular_velocity(0.0, 0.0, 0.0);
+
+if (diana_cartesian_velocity_->setCommand(cartesian_linear_velocity,
+                                          cartesian_angular_velocity)) {
+  return controller_interface::return_type::OK;
+} else {
+  RCLCPP_FATAL(get_node()->get_logger(),
+               "Set command failed. Did you activate the elbow command interface?");
+  return controller_interface::return_type::ERROR;
+}
+
+// on_deactivate()
+diana_cartesian_velocity_->release_interfaces();
 ```
 
 ## Translation Utilities
@@ -196,5 +282,5 @@ velocity_->setCommand(linear, angular);   // update()
 `translation_utils.hpp` (namespace `diana_semantic_components::translation`) holds the conversion helpers used by `DianaRobotState`: `errorsToMessage`, `toWrench`, `toTwist`, `toAccel`, `toPose`, `toInertia`, `toCollisionIndicators`, `toElbow` and `updateTimeStamps`. It is located in the `src/` directory and is an internal implementation detail, not part of the installed headers.
 
 ```{note}
-The code excerpts on this page are adapted from `diana_ros2`, whose source follows the structure of franka_ros2 and carries the Franka Robotics GmbH copyright notice (Copyright (c) 2023 Franka Robotics GmbH, Apache License 2.0); the adapted parts are Copyright (c) 2026 Agile Robots SE. See "License and Third-Party Notices" in the [Manual Overview](/about/overview.md).
+The code excerpts on this page are taken from `diana_ros2`, whose source follows the structure of franka_ros2 and carries the Franka Robotics GmbH copyright notice (Copyright (c) 2023 Franka Robotics GmbH, Apache License 2.0); the adapted parts are Copyright (c) 2026 Agile Robots SE. See "License and Third-Party Notices" in the [Manual Overview](/about/overview.md).
 ```

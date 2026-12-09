@@ -14,11 +14,11 @@ See [Development Setup](../development.md).
 - The executable `self_collision_node`: subscribes to the joint states, runs the check above, and publishes whether a self-collision occurs.
 - The parameter file `config/self_collision_node.yaml`.
 
-The collision geometry used by the check is taken from the `<collision>` elements of the robot URDF; link pairs declared with `disable_collisions` in the SRDF are excluded. The URDF and SRDF of the Diana Duo are generated from `robots/diana_duo/` in [Robot Description](diana_description.md); `diana_selfcollision` depends on `diana_description` at runtime.
+The collision geometry used by the check is taken from the `<collision>` elements of the robot URDF; link pairs declared with `disable_collisions` in the SRDF are excluded. The URDF and SRDF of the Diana Duo are generated from `robots/<model>_duo/` in [Robot Description](../../diana_description.md); `diana_selfcollision` depends on `diana_description` at runtime.
 
 ## Node
 
-The executable `self_collision_node` is installed in `lib/diana_selfcollision/` and is run with `ros2 run`. The node name is `self_collision_monitor`.
+The executable `self_collision_node` is installed in `lib/diana_selfcollision/` and is run with `ros2 run`. The default node name is `self_collision_monitor`; `diana_duo.launch.py` of `diana_bringup` sets the node name to `self_collision_node` when it starts the node.
 
 On startup the node works as follows:
 
@@ -59,14 +59,14 @@ The values of `security_margin` and `print_collisions` come from `config/self_co
 
 ## Usage
 
-The package does not provide a launch file. You need a `robot_state_publisher` node that publishes `robot_description` and a node that publishes `joint_states` in the same namespace, and you pass `robot_description_semantic` as a parameter. The following launch snippet is for the Diana Duo; the SRDF is generated from `robots/diana_duo/diana_duo.srdf.xacro` of `diana_description`:
+The package does not provide a launch file. You need a `robot_state_publisher` node that publishes `robot_description` and a node that publishes `joint_states` in the same namespace, and you pass `robot_description_semantic` as a parameter. The following launch snippet is for the Diana Duo; the SRDF is generated from `robots/diana7_duo/diana7_duo.srdf.xacro` of `diana_description`:
 
 ```python
 import xacro
 from ament_index_python.packages import get_package_share_directory
 from launch_ros.actions import Node
 
-srdf_path = get_package_share_directory("diana_description") + "/robots/diana_duo/diana_duo.srdf.xacro"
+srdf_path = get_package_share_directory("diana_description") + "/robots/diana7_duo/diana7_duo.srdf.xacro"
 robot_description_semantic = xacro.process_file(srdf_path).toprettyxml(indent="  ")
 
 self_collision_node = Node(
@@ -82,6 +82,8 @@ If the robot model is generated with non-default arguments such as `robot_types`
 The link geometry in the URDF determines the result. When using the Diana Duo URDF, use the same `robot_types` and `arm_prefixes` for the SRDF.
 ```
 
+`diana_duo.launch.py` of [`diana_bringup`](diana_bringup.md) already starts this node in this way: it runs in the same namespace as `robot_state_publisher`, and `robot_description_semantic` is generated from `robots/<model>_duo/<model>_duo.srdf.xacro` with the same `robot_types`, `arm_prefixes`, and `hand` as the URDF. The Diana Duo joint impedance example controller in [`diana_example_controllers`](diana_example_controllers.md) subscribes to `collision_detected`: if it receives `true`, or receives no message for more than 0.5 s, the controller reports an error and stops. The Diana Duo example in Gazebo does not run this node; instead, its launch file publishes a constant `false` on `/collision_detected` at 10 Hz, for simulation only.
+
 To view the result:
 
 ```bash
@@ -90,7 +92,7 @@ ros2 topic echo /collision_detected --qos-reliability best_effort
 
 ## Relation to Diana Duo
 
-The package description and tests target the Diana Duo: the `test/` directory holds the URDF and SRDF of the Diana Duo, and the unit tests use them to build a checking model with 14 joints. The joints and links of the model come from the URDF that is passed in, so the node itself does not hard-code a robot model; the model is determined by `robot_description`.
+The package description and tests target the Diana Duo: the `test/` directory holds a Diana Duo URDF and SRDF generated from the `diana7_duo` entry, and the unit tests use them to build a checking model with 14 joints. The joints and links of the model come from the URDF that is passed in, so the node itself does not hard-code a robot model; the model is determined by `robot_description`.
 
 ## License
 

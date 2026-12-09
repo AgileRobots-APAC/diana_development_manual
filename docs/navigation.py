@@ -135,12 +135,12 @@ NAVIGATION: tuple[Section, ...] = (
         )),
         Node("ros2/index", "ROS 2（基于 FCI）", "ROS 2 (Based on FCI)", module="ros2", children=(
             Node("ros2/overview", "概述与版本选择", "Overview and Distribution Selection"),
+            Node("ros2/diana_description", "机器人描述", "diana_description"),
             Node("ros2/humble/index", "Humble", "Humble", module="ros2_humble", children=(
                 Node("ros2/humble/development", "开发准备", "Development Setup"),
                 Node("ros2/humble/quick_start", "快速开始", "Quick Start"),
                 Node("ros2/humble/packages/index", "软件包", "Packages", children=(
                     Node("ros2/humble/packages/diana_bringup", "启动与运行配置", "diana_bringup"),
-                    Node("ros2/humble/packages/diana_description", "机器人描述", "diana_description"),
                     Node("ros2/humble/packages/diana_example_controllers", "示例控制器", "diana_example_controllers"),
                     Node("ros2/humble/packages/diana_moveit_config", "MoveIt 配置", "diana_moveit_config"),
                     Node("ros2/humble/packages/diana_gazebo_bringup", "Gazebo 仿真", "diana_gazebo_bringup"),
@@ -155,14 +155,13 @@ NAVIGATION: tuple[Section, ...] = (
                 Node("ros2/jazzy/quick_start", "快速开始", "Quick Start"),
                 Node("ros2/jazzy/packages/index", "软件包", "Packages", children=(
                     Node("ros2/jazzy/packages/diana_bringup", "启动与运行配置", "diana_bringup"),
-                    Node("ros2/jazzy/packages/diana_description", "机器人描述", "diana_description"),
-                    Node("ros2/jazzy/packages/franka_example_controllers", "示例控制器", "franka_example_controllers"),
+                    Node("ros2/jazzy/packages/diana_example_controllers", "示例控制器", "diana_example_controllers"),
                     Node("ros2/jazzy/packages/diana_moveit_config", "MoveIt 配置", "diana_moveit_config"),
                     Node("ros2/jazzy/packages/diana_gazebo_bringup", "Gazebo 仿真", "diana_gazebo_bringup"),
-                    Node("ros2/jazzy/packages/franka_hardware", "硬件接口", "franka_hardware"),
-                    Node("ros2/jazzy/packages/franka_msgs", "消息、服务与动作", "franka_msgs"),
-                    Node("ros2/jazzy/packages/franka_robot_state_broadcaster", "机器人状态广播器", "franka_robot_state_broadcaster"),
-                    Node("ros2/jazzy/packages/franka_semantic_components", "语义组件", "franka_semantic_components"),
+                    Node("ros2/jazzy/packages/diana_hardware", "硬件接口", "diana_hardware"),
+                    Node("ros2/jazzy/packages/diana_msgs", "消息、服务与动作", "diana_msgs"),
+                    Node("ros2/jazzy/packages/diana_robot_state_broadcaster", "机器人状态广播器", "diana_robot_state_broadcaster"),
+                    Node("ros2/jazzy/packages/diana_semantic_components", "语义组件", "diana_semantic_components"),
                     Node("ros2/jazzy/packages/diana_selfcollision", "自碰撞检测", "diana_selfcollision"),
                 )),
             )),

@@ -8,15 +8,15 @@
 
 ## 软件包概述
 
-`diana_msgs` 包含 Diana ROS 2 各软件包共用的消息、服务和动作定义，本身不含节点。依赖 `std_msgs`、`geometry_msgs` 和 `sensor_msgs`。
+`diana_msgs`（版本 `2.5.0`）包含 Diana ROS 2 各软件包共用的消息、服务和动作定义，本身不含节点。依赖 `builtin_interfaces`、`std_msgs`、`action_msgs`、`sensor_msgs` 和 `geometry_msgs`。
 
 | 类别 | 定义 |
 | --- | --- |
-| 消息 | `DianaRobotState`、`CollisionIndicators`、`Elbow`、`Errors`、`TargetStatus` |
+| 消息 | `DianaRobotState`、`CollisionIndicators`、`Elbow`、`Errors`、`TargetStatus`；不支持：`GraspEpsilon` |
 | 服务 | `SetCartesianStiffness`、`SetForceTorqueCollisionBehavior`、`SetFullCollisionBehavior`、`SetJointStiffness`、`SetLoad`、`SetStiffnessFrame`、`SetTCPFrame` |
-| 动作 | `ErrorRecovery`、`PTPMotion` |
+| 动作 | `ErrorRecovery`、`PTPMotion`；不支持：`Grasp`、`Homing`、`Move` |
 
-使用者：[diana_hardware](diana_hardware.md)（服务与 `ErrorRecovery` 动作）、[diana_semantic_components](diana_semantic_components.md) 和 [diana_robot_state_broadcaster](diana_robot_state_broadcaster.md)（`DianaRobotState`）。
+使用者：[diana_hardware](diana_hardware.md)（服务与 `ErrorRecovery` 动作）、[diana_semantic_components](diana_semantic_components.md) 和 [diana_robot_state_broadcaster](diana_robot_state_broadcaster.md)（`DianaRobotState`），以及 [diana_example_controllers](diana_example_controllers.md)（多个示例控制器作为客户端调用 `SetFullCollisionBehavior`）。`PTPMotion` 和 `TargetStatus` 仅为定义，`diana_ros2` 的 Humble 分支中没有软件包提供或使用它们。
 
 ## 消息
 
@@ -73,11 +73,12 @@
 | `CollisionIndicators` | `is_cartesian_linear_collision`、`is_cartesian_angular_collision`、`is_cartesian_linear_contact`、`is_cartesian_angular_contact`（均为 `geometry_msgs/Vector3`）；`is_joint_collision`、`is_joint_contact`（均为 `float64[7]`） | 哪些笛卡尔方向和关节存在碰撞或接触标志 |
 | `Elbow` | `position`、`desired_position`、`commanded_position`、`commanded_velocity`、`commanded_acceleration`（均为 `float64[2]`） | 各量对应的肘部配置，格式为 `[joint_3_position, joint_4_sign]` |
 | `Errors` | 36 个 `bool` 标志，例如 `joint_position_limits_violation`、`cartesian_velocity_violation`、`joint_reflex`、`cartesian_reflex`、`communication_constraints_violation`、`power_limit_violation`、`instability_detected` | 每个控制器或运动生成器错误对应一个标志；完整列表见 `msg/Errors.msg` |
-| `TargetStatus` | `status`（`uint8`）；常量 `IDLE`=0、`EXECUTING`=1、`TARGET_REACHED`=2、`ABORTED`=3 | 运动动作的状态 |
+| `TargetStatus` | `status`（`uint8`）；常量 `IDLE`=0、`EXECUTING`=1、`TARGET_REACHED`=2、`ABORTED`=3 | 运动动作的状态，由 `PTPMotion` 使用 |
+| `GraspEpsilon`（不支持） | `inner`、`outer`（均为 `float64`，默认 `0.005`，单位 m） | 夹爪抓取宽度的容差，由 `Grasp` 使用；仅为定义 |
 
 ## 服务
 
-所有服务的响应相同：`bool success` 和 `string error`。数组均为固定长度。这些服务由 [diana_hardware](diana_hardware.md) 插件中的 `service_server` 节点提供。
+所有服务的响应相同：`bool success` 和 `string error`（失败时为 libfranka 异常信息）。数组均为固定长度。这些服务由 [diana_hardware](diana_hardware.md) 插件中的 `service_server` 节点提供，该节点另外还提供 `set_default_behavior`（`std_srvs/srv/Trigger`）。
 
 ### 服务定义
 
@@ -85,10 +86,10 @@
 | --- | --- | --- |
 | `SetJointStiffness` | `float64[7] joint_stiffness` | 内部控制器中各关节的阻抗 |
 | `SetCartesianStiffness` | `float64[6] cartesian_stiffness` | 刚度坐标系下的笛卡尔刚度（x、y、z、roll、pitch、yaw） |
-| `SetTCPFrame` | `float64[16] transformation` | NE 到 EE 的 4x4 列主序变换 NE_T_EE |
-| `SetStiffnessFrame` | `float64[16] transformation` | EE 到刚度坐标系 K 的 4x4 列主序变换 EE_T_K |
-| `SetLoad` | `float64 mass`、`float64[3] center_of_mass`、`float64[9] load_inertia` | 负载质量、质心以及 3x3 列主序惯量 |
-| `SetForceTorqueCollisionBehavior` | `float64[7] lower_torque_thresholds_nominal`、`float64[7] upper_torque_thresholds_nominal`、`float64[6] lower_force_thresholds_nominal`、`float64[6] upper_force_thresholds_nominal` | 碰撞与接触阈值 |
+| `SetTCPFrame` | `float64[16] transformation` | TCP（末端）坐标系相对名义末端坐标系的 4x4 列主序变换 NE_T_EE；传给 libfranka 的 `setEE` |
+| `SetStiffnessFrame` | `float64[16] transformation` | 刚度坐标系 K 相对 TCP 坐标系的 4x4 列主序变换 EE_T_K；传给 libfranka 的 `setK` |
+| `SetLoad` | `float64 mass`、`float64[3] center_of_mass`、`float64[9] load_inertia` | 负载质量、质心以及 3x3 列主序惯量；传给 libfranka 的 `setLoad` |
+| `SetForceTorqueCollisionBehavior` | `float64[7] lower_torque_thresholds_nominal`、`float64[7] upper_torque_thresholds_nominal`、`float64[6] lower_force_thresholds_nominal`、`float64[6] upper_force_thresholds_nominal` | 碰撞与接触阈值（名义值） |
 | `SetFullCollisionBehavior` | 上述四个字段，外加 `lower_torque_thresholds_acceleration`、`upper_torque_thresholds_acceleration`（`float64[7]`）、`lower_force_thresholds_acceleration`、`upper_force_thresholds_acceleration`（`float64[6]`） | 包含加速度相关阈值在内的碰撞与接触阈值 |
 
 ```{warning}
@@ -132,3 +133,12 @@ ros2 service call /NS_1/service_server/set_tcp_frame diana_msgs/srv/SetTCPFrame 
 | --- | --- | --- | --- |
 | `ErrorRecovery` | 空 | 空 | 空 |
 | `PTPMotion` | `float64[] goal_joint_configuration`（rad）、`float64[] maximum_joint_velocities`（rad/s）、`float64 goal_tolerance`（rad） | `TargetStatus target_status`、`string error_message` | `TargetStatus target_status` |
+| `Grasp`（不支持） | `float64 width`（m）、`GraspEpsilon epsilon`、`float64 speed`（m/s）、`float64 force`（N） | `bool success`、`string error` | `float64 current_width`（m） |
+| `Homing`（不支持） | 空 | `bool success`、`string error` | `float64 current_width`（m） |
+| `Move`（不支持） | `float64 width`（m）、`float64 speed`（m/s） | `bool success`、`string error` | `float64 current_width`（m） |
+
+`PTPMotion` 在同时满足以下两个条件时认为到达目标：当前关节位置与目标关节位置之差的绝对值在 `goal_tolerance` 以内，且关节速度低于一个较小阈值。失败时 `error_message` 给出原因。
+
+其中只有 `ErrorRecovery` 有实现，由 [diana_hardware](diana_hardware.md) 插件内的 `action_server` 节点提供，使用步骤见该页“错误恢复”一节。Humble 分支没有为 `PTPMotion` 提供动作服务端。
+
+`Grasp`、`Homing`、`Move` 和 `GraspEpsilon` 是继承自 franka_ros2 的夹爪定义，不支持：仅为定义，没有软件包提供或使用它们，见[夹爪不受支持](../../overview.md)。

@@ -13,7 +13,7 @@ ROS 2 Jazzy is based on Ubuntu 24.04. Using `diana_ros2` Jazzy on Ubuntu 24.04 i
 | Ubuntu | 24.04 |
 | ROS 2 | Jazzy |
 | libfranka | 0.18.2 (Agile Robots adapted build; the only supported version) |
-| diana_description | Provided with the source; no separate download |
+| [diana_description](https://github.com/AgileRobots-APAC/diana_description.git) | The version pinned in `dependency.repos` of the checked-out source |
 
 Other libfranka versions are not supported.
 
@@ -30,7 +30,7 @@ For a command-line-only environment, use `ros-jazzy-ros-base` instead of `ros-ja
 
 ## Install libfranka
 
-Building `franka_hardware` and the other packages requires the Agile Robots adapted libfranka 0.18.2. Obtain it from the Agile Robots support team and install it on the development PC according to the accompanying instructions.
+Building `diana_hardware` and the other packages requires the Agile Robots adapted libfranka 0.18.2. Obtain it from the Agile Robots support team and install it on the development PC according to the accompanying instructions.
 
 ## Get the Source and External Dependencies
 
@@ -39,7 +39,7 @@ Create a workspace and clone the Diana ROS 2 source repository into `src`:
 ```bash
 mkdir -p ~/diana_ros2_ws
 cd ~/diana_ros2_ws
-git clone <diana-ros2-repository-url> src
+git clone -b jazzy https://github.com/AgileRobots-APAC/diana_ros2.git src
 ```
 
 `dependency.repos` in the source root lists the external dependencies that are not part of the repository. Import them with `vcs`:
@@ -49,7 +49,7 @@ vcs import src < src/dependency.repos --recursive --skip-existing
 ```
 
 ```{important}
-Do not build only the main source: the external packages needed for the build would be missing. `diana_description` is part of the main source together with the `diana_*` and `franka_*` packages and does not need to be imported separately.
+Do not build only the main source: the external packages needed for the build would be missing. `diana_description` is not part of the main source; it is imported through `dependency.repos`.
 ```
 
 ## Install Dependencies and Build
@@ -100,7 +100,7 @@ For details on kernel real-time behavior, networking, and thread configuration, 
 After sourcing the workspace, confirm that the packages are visible:
 
 ```bash
-ros2 pkg list | grep -E 'diana|franka'
+ros2 pkg list | grep diana
 ```
 
 Then verify model visualization, simulation, or controllers with the commands in the [Quick Start](quick_start.md) and the package pages. Commands that involve a real robot carry safety notes on each page.

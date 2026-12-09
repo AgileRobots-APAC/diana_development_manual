@@ -5,7 +5,7 @@
 Lock the following items together for every release so that documentation, SDK, FCI examples, and ROS 2 packages describe the same behavior:
 
 ```{figure} ../../_static/images/release-baseline-en.png
-:alt: Release baseline: the diana-docs tag and controller software version; for the C++ / Python SDK the Example version, SDK version, and version file; for FCI the libfranka for diana version (based on libfranka 0.18.2); for ROS 2 Humble the diana_ros2 source version and dependency.repos
+:alt: Release baseline: the diana-docs tag and controller software version; for the C++ / Python SDK the Example version, SDK version, and version file; for FCI the libfranka for diana version (based on libfranka 0.18.2); for ROS 2 Humble and Jazzy the diana_ros2 source version and dependency.repos
 :width: 100%
 :align: center
 ```
@@ -16,7 +16,7 @@ The manual, the examples, and the SDK each use an independent version number. Th
 
 | Manual | C++ Examples | Python Examples | SDK | FCI / ROS 2 baseline |
 |---|---|---|---|---|
-| 1.1.0 | 1.1.0 | 1.1.0 | 3.4.0 | libfranka for diana 1.0.0 (a fork of libfranka 0.18.2); `diana_ros2` Humble |
+| 1.1.0 | 1.1.0 | 1.1.0 | 3.4.0 | FCI: libfranka for diana 1.0.0 (a fork of libfranka 0.18.2); ROS 2: `diana_ros2` Humble 0.1.1, Jazzy 0.2.0 |
 | 1.0.0 | 1.0.0 | 1.0.0 | 3.3.0 | `diana_libfranka_overlay` 1.0.0 (libfranka 0.18.2); `diana_ros2` Humble |
 
 Each release of the software version (SDK 3.3.0, 3.4.0, and so on) includes, besides the SDK, the matching libfranka patches. `diana_libfranka_overlay` 1.0.0 is the libfranka 0.18.2 patch set for software version 3.3.0, provided per robot-model branch with the tags `v1.0.0-libfranka0.18.2-diana3`, `v1.0.0-libfranka0.18.2-diana7`, and `v1.0.0-libfranka0.18.2-diana7g2`. Starting with manual 1.1.0, FCI uses [libfranka_for_diana](https://github.com/AgileRobots-APAC/libfranka_for_diana) (libfranka for diana 1.0.0, a fork of libfranka 0.18.2): the robot model is selected at runtime through `ArmType`, and no per-model branch patches are applied any more.
@@ -32,6 +32,7 @@ When a new SDK version is released and the examples need no change, only add tha
 - Updated to the API manual of SDK 3.4.0; the changes from 3.3.0 are listed in the interface revision summary of each SDK overview.
 - Added the description of the four tool-coordinate-system functions. Examples 1.1.0 has been checked to work with SDK 3.4.0.
 - The C++ and Python Examples gain a 13th example, `13_sendTorque_rt` (`enableTorqueReceiver` and `sendTorque_rt` torque streaming), with a matching example page.
+- The ROS 2 chapter was rechecked against the published `diana_ros2` source: Humble 0.1.1 and Jazzy 0.2.0. The Jazzy packages now use the `diana_*` names, `diana_description` is imported as a separate repository (tag 0.2.1), and the chapter states that ROS 2 is based on FCI.
 - The FCI chapter is now based on libfranka for diana 1.0.0: the robot model is selected at runtime through `ArmType`; installation, example usage, and migration notes were updated.
 
 ### 1.0.0

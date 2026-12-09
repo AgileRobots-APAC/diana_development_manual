@@ -2,17 +2,21 @@
 
 ## Installation
 
-See [Development Setup](../development.md).
+See [Development Setup](../development.md). The source repository is [diana_ros2](https://github.com/AgileRobots-APAC/diana_ros2.git) (branch `humble`); this package lives in its `diana_robot_state_broadcaster/` directory.
 
 ## Package Overview
 
-`diana_robot_state_broadcaster` is a `ros2_control` controller plugin (`diana_robot_state_broadcaster/DianaRobotStateBroadcaster`) that publishes the full robot state of a Diana robot. It claims the `robot_state` state interface (its name is built from the `robot_type` and `arm_prefix` parameters), exported by [diana_hardware](diana_hardware.md), converts it with [DianaRobotState](diana_semantic_components.md) into a `diana_msgs/msg/DianaRobotState` message and publishes it. It claims no command interfaces.
+`diana_robot_state_broadcaster` (version `2.7.0`) is a `ros2_control` controller plugin (`diana_robot_state_broadcaster/DianaRobotStateBroadcaster`, registered in `diana_robot_state_broadcaster.xml`) that publishes the full robot state of a Diana robot. It claims the `robot_state` state interface exported by [diana_hardware](diana_hardware.md) (named `<arm_prefix>_<robot_type>/robot_state`, or `<robot_type>/robot_state` when `arm_prefix` is empty), converts it with [DianaRobotState](diana_semantic_components.md) into a `diana_msgs/msg/DianaRobotState` message and publishes it. It claims no command interfaces.
+
+During configuration the controller reads the `robot_description` parameter (the URDF) from its own node; configuration fails if it cannot be read. `DianaRobotState` uses this URDF to fill in the joint names (the revolute joints of the URDF) and the `frame_id` of each frame in the message: the base frame is the root link of the URDF. If the URDF contains a `<robot_name>_hand_tcp` link, the end-effector and stiffness frames use that link instead; this only applies to a robot description with a gripper, which Diana does not support; see [Gripper Is Not Supported](../../overview.md).
 
 Implementation notes taken from the source:
 
 - `update()` runs in the real-time loop and only copies the state into a lock-free triple buffer; publishing happens in a separate thread so that the control loop is never blocked.
 - The publish thread requests `SCHED_FIFO` priority 50. If this is not permitted, a warning is logged and the thread runs at normal priority; messages may then be coalesced. Granting `CAP_SYS_NICE` (or running with sufficient rights) enables real-time scheduling.
 - The controller assumes a controller manager `update_rate` of 1000 Hz (constant `kUpdateRate`).
+- The lock-free buffer `AsyncBuffer` (`include/diana_robot_state_broadcaster/async_buffer.hpp`) is adapted from `async_buffer.h` by Intrinsic Innovation LLC (Apache 2.0). When there is no new data, the publish thread sleeps for 200 µs at a time (constant `kPublishThreadSleepUs`).
+- The publish thread is started on activation; on deactivation it is stopped and the interfaces are released.
 
 ```{figure} ../../../../_static/images/ros2-humble-broadcaster-flow-en.png
 :alt: Data flow of the robot state broadcaster
@@ -60,14 +64,14 @@ Defined in `src/diana_robot_state_broadcaster_parameters.yaml` (generated with `
 
 | Parameter | Type | Default | Description |
 | --- | --- | --- | --- |
-| `robot_type` | string | required | set it to your robot model (`diana3`, `diana7` or `diana7g2`); used to build the claimed interface name |
+| `robot_type` | string | `diana3` | robot model (`diana3`, `diana7` or `diana7g2`); used to build the claimed interface name |
 | `arm_prefix` | string | `""` | arm prefix, used to build the interface name |
 | `convenience_publish_rate` | int | `1000` | publish rate in Hz of the convenience topics; must be at least 1 |
 
-The `controllers.yaml` of [diana_bringup](diana_bringup.md) sets `convenience_publish_rate: 1000` for the controller.
+The `controllers.yaml` of [diana_bringup](diana_bringup.md) sets `convenience_publish_rate: 1000` for the controller. `robot_type` and `arm_prefix` are not set in `controllers.yaml`: `diana.launch.py` passes them, together with `robot_description`, as parameters to `ros2_control_node`, and the broadcaster reads them from there.
 
 ```{important}
-`robot_type` and `arm_prefix` must match the hardware interface names: set `robot_type` to your robot model (`diana3`, `diana7` or `diana7g2`), and if you use an `arm_prefix`, set the same `arm_prefix` for this broadcaster. Set these parameters in your controller parameter file; otherwise the claimed interface name will not match the hardware.
+`robot_type` and `arm_prefix` must match the hardware interface names. The default of `robot_type` is `diana3`; when you load the broadcaster with your own launch or parameter file instead of `diana.launch.py`, set `robot_type` to your robot model (it must not be omitted for `diana7` or `diana7g2`), and if you use an `arm_prefix`, set the same `arm_prefix`. Otherwise the claimed interface name will not match the hardware and the controller cannot be activated.
 ```
 
 ## Usage

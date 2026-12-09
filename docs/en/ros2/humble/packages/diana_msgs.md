@@ -6,15 +6,15 @@ See [Development Setup](../development.md).
 
 ## Package Overview
 
-`diana_msgs` contains the message, service and action definitions shared by the Diana ROS 2 packages. It has no nodes of its own. It depends on `std_msgs`, `geometry_msgs` and `sensor_msgs`.
+`diana_msgs` (version `2.5.0`) contains the message, service and action definitions shared by the Diana ROS 2 packages. It has no nodes of its own. It depends on `builtin_interfaces`, `std_msgs`, `action_msgs`, `sensor_msgs` and `geometry_msgs`.
 
 | Kind | Definitions |
 | --- | --- |
-| Messages | `DianaRobotState`, `CollisionIndicators`, `Elbow`, `Errors`, `TargetStatus` |
+| Messages | `DianaRobotState`, `CollisionIndicators`, `Elbow`, `Errors`, `TargetStatus`; not supported: `GraspEpsilon` |
 | Services | `SetCartesianStiffness`, `SetForceTorqueCollisionBehavior`, `SetFullCollisionBehavior`, `SetJointStiffness`, `SetLoad`, `SetStiffnessFrame`, `SetTCPFrame` |
-| Actions | `ErrorRecovery`, `PTPMotion` |
+| Actions | `ErrorRecovery`, `PTPMotion`; not supported: `Grasp`, `Homing`, `Move` |
 
-Used by: [diana_hardware](diana_hardware.md) (services and the `ErrorRecovery` action), [diana_semantic_components](diana_semantic_components.md) and [diana_robot_state_broadcaster](diana_robot_state_broadcaster.md) (`DianaRobotState`).
+Used by: [diana_hardware](diana_hardware.md) (the services and the `ErrorRecovery` action), [diana_semantic_components](diana_semantic_components.md) and [diana_robot_state_broadcaster](diana_robot_state_broadcaster.md) (`DianaRobotState`), and [diana_example_controllers](diana_example_controllers.md) (several example controllers call `SetFullCollisionBehavior` as a client). `PTPMotion` and `TargetStatus` are definitions only; no package in the Humble branch of `diana_ros2` provides or uses them.
 
 ## Messages
 
@@ -71,11 +71,12 @@ Constants for `robot_mode`:
 | `CollisionIndicators` | `is_cartesian_linear_collision`, `is_cartesian_angular_collision`, `is_cartesian_linear_contact`, `is_cartesian_angular_contact` (each `geometry_msgs/Vector3`); `is_joint_collision`, `is_joint_contact` (each `float64[7]`) | which Cartesian directions and joints have an active collision or contact flag |
 | `Elbow` | `position`, `desired_position`, `commanded_position`, `commanded_velocity`, `commanded_acceleration` (each `float64[2]`) | elbow configuration as `[joint_3_position, joint_4_sign]` for each quantity |
 | `Errors` | 36 `bool` flags, for example `joint_position_limits_violation`, `cartesian_velocity_violation`, `joint_reflex`, `cartesian_reflex`, `communication_constraints_violation`, `power_limit_violation`, `instability_detected` | one flag per controller or motion-generator error; see `msg/Errors.msg` for the complete list |
-| `TargetStatus` | `status` (`uint8`); constants `IDLE`=0, `EXECUTING`=1, `TARGET_REACHED`=2, `ABORTED`=3 | status of a motion action |
+| `TargetStatus` | `status` (`uint8`); constants `IDLE`=0, `EXECUTING`=1, `TARGET_REACHED`=2, `ABORTED`=3 | status of a motion action, used by `PTPMotion` |
+| `GraspEpsilon` (not supported) | `inner`, `outer` (each `float64`, default `0.005`, in m) | gripper grasp-width tolerance, used by `Grasp`; definition only |
 
 ## Services
 
-All services share the same response: `bool success` and `string error`. Arrays are fixed size. The services are served by the plugin node `service_server` of [diana_hardware](diana_hardware.md).
+All services share the same response: `bool success` and `string error` (the message of the libfranka exception on failure). Arrays are fixed size. The services are served by the plugin node `service_server` of [diana_hardware](diana_hardware.md), which additionally provides `set_default_behavior` (`std_srvs/srv/Trigger`).
 
 ### Service Definitions
 
@@ -83,10 +84,10 @@ All services share the same response: `bool success` and `string error`. Arrays 
 | --- | --- | --- |
 | `SetJointStiffness` | `float64[7] joint_stiffness` | impedance of each joint in the internal controller |
 | `SetCartesianStiffness` | `float64[6] cartesian_stiffness` | Cartesian stiffness (x, y, z, roll, pitch, yaw) in the stiffness frame |
-| `SetTCPFrame` | `float64[16] transformation` | 4x4 column-major transform NE_T_EE from NE to EE |
-| `SetStiffnessFrame` | `float64[16] transformation` | 4x4 column-major transform EE_T_K from EE to the stiffness frame K |
-| `SetLoad` | `float64 mass`, `float64[3] center_of_mass`, `float64[9] load_inertia` | load mass, center of mass, and 3x3 column-major inertia |
-| `SetForceTorqueCollisionBehavior` | `float64[7] lower_torque_thresholds_nominal`, `float64[7] upper_torque_thresholds_nominal`, `float64[6] lower_force_thresholds_nominal`, `float64[6] upper_force_thresholds_nominal` | collision and contact thresholds |
+| `SetTCPFrame` | `float64[16] transformation` | 4x4 column-major transform of the TCP (end-effector) frame relative to the nominal end-effector frame, NE_T_EE; passed to libfranka `setEE` |
+| `SetStiffnessFrame` | `float64[16] transformation` | 4x4 column-major transform of the stiffness frame K relative to the TCP frame, EE_T_K; passed to libfranka `setK` |
+| `SetLoad` | `float64 mass`, `float64[3] center_of_mass`, `float64[9] load_inertia` | load mass, center of mass, and 3x3 column-major inertia; passed to libfranka `setLoad` |
+| `SetForceTorqueCollisionBehavior` | `float64[7] lower_torque_thresholds_nominal`, `float64[7] upper_torque_thresholds_nominal`, `float64[6] lower_force_thresholds_nominal`, `float64[6] upper_force_thresholds_nominal` | collision and contact thresholds (nominal values) |
 | `SetFullCollisionBehavior` | the four fields above plus `lower_torque_thresholds_acceleration`, `upper_torque_thresholds_acceleration` (`float64[7]`), `lower_force_thresholds_acceleration`, `upper_force_thresholds_acceleration` (`float64[6]`) | collision and contact thresholds including the acceleration-dependent ones |
 
 ```{warning}
@@ -130,3 +131,12 @@ The numeric values above only illustrate the argument format. The valid ranges d
 | --- | --- | --- | --- |
 | `ErrorRecovery` | empty | empty | empty |
 | `PTPMotion` | `float64[] goal_joint_configuration` (rad), `float64[] maximum_joint_velocities` (rad/s), `float64 goal_tolerance` (rad) | `TargetStatus target_status`, `string error_message` | `TargetStatus target_status` |
+| `Grasp` (not supported) | `float64 width` (m), `GraspEpsilon epsilon`, `float64 speed` (m/s), `float64 force` (N) | `bool success`, `string error` | `float64 current_width` (m) |
+| `Homing` (not supported) | empty | `bool success`, `string error` | `float64 current_width` (m) |
+| `Move` (not supported) | `float64 width` (m), `float64 speed` (m/s) | `bool success`, `string error` | `float64 current_width` (m) |
+
+`PTPMotion` counts the target as reached when both conditions hold: the absolute difference between the current and goal joint positions is within `goal_tolerance`, and the joint velocities are below a small threshold. `error_message` gives the reason on failure.
+
+Only `ErrorRecovery` is provided, by the `action_server` node inside the [diana_hardware](diana_hardware.md) plugin; the steps for using it are in the "Error Recovery" section of that page. The Humble branch provides no action server for `PTPMotion`.
+
+`Grasp`, `Homing`, `Move`, and `GraspEpsilon` are gripper definitions inherited from franka_ros2 and are not supported: they are definitions only, and no package provides or uses them; see [Gripper Is Not Supported](../../overview.md).

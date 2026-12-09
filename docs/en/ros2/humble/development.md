@@ -13,7 +13,7 @@ ROS 2 Humble is based on Ubuntu 22.04, and we strongly recommend using `diana_ro
 | Ubuntu | 22.04 |
 | ROS 2 | Humble |
 | libfranka | 0.18.2 (the only version currently supported) |
-| diana_description | The version pinned by `dependency.repos` in the root of the source you check out |
+| [diana_description](https://github.com/AgileRobots-APAC/diana_description.git) | The version pinned by `dependency.repos` in the source root (tag `0.2.1`) |
 
 Other libfranka versions are not supported; `dependency.repos` fixes libfranka to 0.18.2 (vcs imports it).
 
@@ -30,12 +30,12 @@ For a command-line-only environment, `ros-humble-ros-base` can replace `ros-humb
 
 ## Get the Source and External Dependencies
 
-Create a workspace and clone the Diana ROS 2 source repository into `src`:
+Create a workspace and clone the `humble` branch of the `diana_ros2` source repository into `src`:
 
 ```bash
 mkdir -p ~/diana_ros2_ws
 cd ~/diana_ros2_ws
-git clone <diana-ros2-repository-url> src
+git clone -b humble https://github.com/AgileRobots-APAC/diana_ros2.git src
 ```
 
 The `dependency.repos` file in the source root lists dependencies that are not part of the repository, including libfranka pinned to `0.18.2` and `diana_description`. Import them with `vcs`:
@@ -61,7 +61,7 @@ In every new terminal, source `/opt/ros/humble/setup.bash` and the workspace's `
 
 ## Install Gazebo Simulation Dependencies (Optional)
 
-This step is only needed for Gazebo simulation, for example the "Model Visualization and Gazebo Simulation" part of the [Quick Start](quick_start.md) and [diana_gazebo_bringup](packages/diana_gazebo_bringup.md). You can skip it if you only use a real robot or fake hardware. Gazebo simulation needs the following apt packages (matching the install command in the source `Dockerfile`):
+This step is only needed for Gazebo simulation, for example the "Model Visualization and Gazebo Simulation" part of the [Quick Start](quick_start.md) and [diana_gazebo_bringup](packages/diana_gazebo_bringup.md). You can skip it if you only use a real robot or fake hardware. Gazebo simulation needs the following apt packages (all of them are in the install list of the source `Dockerfile`):
 
 ```bash
 sudo apt update
@@ -104,25 +104,37 @@ sudo tee -a /etc/security/limits.conf < src/limits.conf
 
 For kernel, network, and thread configuration in detail, see [Realtime Network and System Configuration](../../fci/realtime_network.md).
 
-## Use a Container (Optional)
+## Use the Dev Container (Optional)
 
-The source includes a `Dockerfile`, `docker-compose.yml`, `.devcontainer/devcontainer.json`, and `diana_entrypoint.sh`, based on the `ros:humble-ros-base` image. With a container, ROS 2 does not need to be installed on the host.
+The source includes `.devcontainer/devcontainer.json`. The recommended way is to open it directly with the VS Code Dev Containers extension, so ROS 2 does not need to be installed on the host. The image is based on `ros:humble-ros-base`, and building it already imports `dependency.repos` and installs the dependencies with `rosdep`. Install Docker, VS Code, and the Dev Containers extension on the host first.
+
+Clone the source and open it with VS Code:
 
 ```bash
-cd <source-directory>
-docker compose up -d diana_ros2_humble
-docker exec -it <container-name> bash
+git clone -b humble https://github.com/AgileRobots-APAC/diana_ros2.git
+cd diana_ros2
+code .
+```
+
+In VS Code, run:
+
+```text
+Dev Containers: Reopen in Container
+```
+
+```{note}
+The first start has to build the development image, which may take a while.
 ```
 
 The container behaves as follows:
 
-- The source directory is mounted at `/ros2_ws/src`. The container uses the `host` network and runs in `privileged` mode, and `limits.conf` is mounted as `/etc/security/limits.conf` inside the container.
-- The container has the `SYS_NICE` capability, and `rtprio` is limited to `99`.
-- `diana_entrypoint.sh` runs `vcs import` on `dependency.repos` at startup.
-- The container name comes from `CONTAINER_NAME` in the `.env` file in the source directory; the default is `src_humble`.
+- Before it starts, a `.env` file (user ID, group ID, and container name) is written automatically, so you do not need to create it; the container is named `<source directory name>_humble`.
+- The working directory is `/ros2_ws`, the source directory is mounted at `/ros2_ws/src`, and `/dev` is mounted as well. The container uses the `host` network and runs in `privileged` mode, and `limits.conf` is mounted as `/etc/security/limits.conf` inside the container.
+- The container has the `SYS_NICE` capability, `rtprio` is limited to `99`, and `rttime` is unlimited.
+- `diana_entrypoint.sh` runs `vcs import` at every start to import the dependencies in `dependency.repos` into `/ros2_ws/src` (existing directories are skipped).
 - GUI applications (RViz, Gazebo) rely on `DISPLAY` and the `/tmp/.X11-unix` mount.
 
-Inside the container, you still need to run `colcon build` under `/ros2_ws` and source `install/setup.bash`. With VS Code, you can also open `.devcontainer/devcontainer.json` through Dev Containers using `Reopen in Container`.
+Inside the container, open a terminal in VS Code, go to `/ros2_ws`, run `colcon build --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release`, and source `install/setup.bash`.
 
 ## Check the Installation
 

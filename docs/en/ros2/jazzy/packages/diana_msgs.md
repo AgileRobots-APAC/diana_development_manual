@@ -1,6 +1,6 @@
 # Messages, Services and Actions
 
-Package name: `franka_msgs`
+Package name: `diana_msgs`
 
 ## Installation
 
@@ -8,21 +8,21 @@ See [Development Setup](../development.md).
 
 ## Package Overview
 
-`franka_msgs` contains the message, service and action definitions shared by the Diana ROS 2 packages. It has no nodes of its own. It depends on `builtin_interfaces`, `std_msgs`, `action_msgs`, `sensor_msgs` and `geometry_msgs`.
+`diana_msgs` contains the message, service and action definitions shared by the Diana ROS 2 packages. It has no nodes of its own. It depends on `builtin_interfaces`, `std_msgs`, `action_msgs`, `sensor_msgs` and `geometry_msgs`.
 
 | Kind | Definitions |
 | --- | --- |
-| Messages | `FrankaRobotState`, `CollisionIndicators`, `Elbow`, `Errors`, `TargetStatus` |
+| Messages | `DianaRobotState`, `CollisionIndicators`, `Elbow`, `Errors`, `TargetStatus`; not supported: `GraspEpsilon` |
 | Services | `SetCartesianStiffness`, `SetForceTorqueCollisionBehavior`, `SetFullCollisionBehavior`, `SetJointStiffness`, `SetLoad`, `SetStiffnessFrame`, `SetTCPFrame` |
-| Actions | `ErrorRecovery`, `PTPMotion` |
+| Actions | `ErrorRecovery`, `PTPMotion`; not supported: `Grasp`, `Homing`, `Move` |
 
-Used by: [franka_hardware](franka_hardware.md) (the services and the `ErrorRecovery` and `PTPMotion` actions), [franka_semantic_components](franka_semantic_components.md) and [franka_robot_state_broadcaster](franka_robot_state_broadcaster.md) (`FrankaRobotState`).
+Used by: [diana_hardware](diana_hardware.md) (the services and the `ErrorRecovery` action), [diana_semantic_components](diana_semantic_components.md) and [diana_robot_state_broadcaster](diana_robot_state_broadcaster.md) (`DianaRobotState`), and [diana_example_controllers](diana_example_controllers.md) (some example controllers call services such as `SetFullCollisionBehavior` as clients). `PTPMotion` is a definition only; no package in `diana_ros2` provides or uses it.
 
 ## Messages
 
-### FrankaRobotState
+### DianaRobotState
 
-`franka_msgs/msg/FrankaRobotState` carries the full robot state. It is published by [franka_robot_state_broadcaster](franka_robot_state_broadcaster.md). Field names are lower case. Wrench, pose, twist and inertia fields use the stamped geometry message types.
+`diana_msgs/msg/DianaRobotState` carries the full robot state. It is published by [diana_robot_state_broadcaster](diana_robot_state_broadcaster.md). Field names are lower case. Wrench, pose, twist and inertia fields use the stamped geometry message types.
 
 | Group | Field | Type | Meaning |
 | --- | --- | --- | --- |
@@ -53,10 +53,6 @@ Used by: [franka_hardware](franka_hardware.md) (the services and the `ErrorRecov
 | Additional | `robot_mode` | `uint8` | one of the `ROBOT_MODE_*` constants below |
 | Errors | `current_errors` | `Errors` | currently active errors |
 | Errors | `last_motion_errors` | `Errors` | errors that stopped the last motion |
-| Accelerometers | `accelerometer_top` | `geometry_msgs/Vector3Stamped[6]` | translational acceleration from the accelerometers mounted on joints 1 to 6 |
-| Accelerometers | `accelerometer_bottom` | `geometry_msgs/Vector3Stamped[6]` | translational acceleration from the accelerometers mounted on joints 1 to 6 |
-
-The accelerometers on joints 1 to 6 are mounted on links 0 to 5; joint 7 has none. The data of each element is expressed in the `<prefix>link<i>_accelerometer_<side>` frame named in its `header`.
 
 Constants for `robot_mode`:
 
@@ -78,10 +74,11 @@ Constants for `robot_mode`:
 | `Elbow` | `position`, `desired_position`, `commanded_position`, `commanded_velocity`, `commanded_acceleration` (all `float64[2]`) | elbow configuration for each quantity, in the format `[joint_3_position, joint_4_sign]` |
 | `Errors` | 36 `bool` flags, for example `joint_position_limits_violation`, `cartesian_velocity_violation`, `joint_reflex`, `cartesian_reflex`, `communication_constraints_violation`, `power_limit_violation`, `instability_detected` | one flag per controller or motion generator error; see `msg/Errors.msg` for the full list |
 | `TargetStatus` | `status` (`uint8`); constants `IDLE`=0, `EXECUTING`=1, `TARGET_REACHED`=2, `ABORTED`=3 | status of a motion action |
+| `GraspEpsilon` (not supported) | `inner`, `outer` (each `float64`, default `0.005`, in m) | gripper grasp-width tolerance, used by `Grasp`; definition only |
 
 ## Services
 
-All services share the same response: `bool success` and `string error`. Arrays have fixed lengths. The services are provided by the `service_server` node inside the [franka_hardware](franka_hardware.md) plugin.
+All services share the same response: `bool success` and `string error`. Arrays have fixed lengths. The services are provided by the `service_server` node inside the [diana_hardware](diana_hardware.md) plugin.
 
 ### Service Definitions
 
@@ -101,26 +98,26 @@ These services change the impedance, tool frames, load and collision thresholds 
 
 ### Calling Services
 
-The examples use service names without a namespace; when an arm prefix (for example `left_`) is set, put the namespace in front of the service name, as in `/left/service_server/set_load`; see [franka_hardware](franka_hardware.md) for details.
+The examples use service names without a namespace; when an arm prefix (for example `left_`) is set, put the namespace in front of the service name, as in `/left/service_server/set_load`; see [diana_hardware](diana_hardware.md) for details.
 
 Set the load (mass in kg, center of mass in m, inertia in kg m^2):
 
 ```bash
-ros2 service call /service_server/set_load franka_msgs/srv/SetLoad \
+ros2 service call /service_server/set_load diana_msgs/srv/SetLoad \
   "{mass: 0.5, center_of_mass: [0.0, 0.0, 0.05], load_inertia: [0.001, 0.0, 0.0, 0.0, 0.001, 0.0, 0.0, 0.0, 0.001]}"
 ```
 
 Set the joint stiffness:
 
 ```bash
-ros2 service call /service_server/set_joint_stiffness franka_msgs/srv/SetJointStiffness \
+ros2 service call /service_server/set_joint_stiffness diana_msgs/srv/SetJointStiffness \
   "{joint_stiffness: [600.0, 600.0, 600.0, 600.0, 250.0, 150.0, 50.0]}"
 ```
 
 Make the TCP frame coincide with the end-effector frame (identity transform, column-major):
 
 ```bash
-ros2 service call /service_server/set_tcp_frame franka_msgs/srv/SetTCPFrame \
+ros2 service call /service_server/set_tcp_frame diana_msgs/srv/SetTCPFrame \
   "{transformation: [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0]}"
 ```
 
@@ -136,7 +133,12 @@ The numeric values above only illustrate the argument format. The valid ranges d
 | --- | --- | --- | --- |
 | `ErrorRecovery` | empty | empty | empty |
 | `PTPMotion` | `float64[] goal_joint_configuration` (rad), `float64[] maximum_joint_velocities` (rad/s), `float64 goal_tolerance` (rad) | `TargetStatus target_status`, `string error_message` | `TargetStatus target_status` |
+| `Grasp` (not supported) | `float64 width` (m), `GraspEpsilon epsilon`, `float64 speed` (m/s), `float64 force` (N) | `bool success`, `string error` | `float64 current_width` (m) |
+| `Homing` (not supported) | empty | `bool success`, `string error` | `float64 current_width` (m) |
+| `Move` (not supported) | `float64 width` (m), `float64 speed` (m/s) | `bool success`, `string error` | `float64 current_width` (m) |
 
 `PTPMotion` counts the target as reached when both conditions hold: the absolute difference between the current and goal joint positions is within `goal_tolerance`, and the joint velocities are below a small threshold. `error_message` gives the reason on failure.
 
-Both actions are provided by the `action_server` node inside the [franka_hardware](franka_hardware.md) plugin; the steps for using `ErrorRecovery` are in the "Error Recovery" section of that page.
+Only `ErrorRecovery` is provided, by the `action_server` node inside the [diana_hardware](diana_hardware.md) plugin; the steps for using it are in the "Error Recovery" section of that page. `diana_ros2` provides no action server for `PTPMotion`.
+
+`Grasp`, `Homing`, `Move`, and `GraspEpsilon` are gripper definitions inherited from franka_ros2 and are not supported: they are definitions only, and no package provides or uses them; see [Gripper Is Not Supported](../../overview.md).

@@ -9,7 +9,7 @@ This documentation is for developers integrating, debugging, or maintaining Dian
 | C++ SDK | Industrial API Manual for C/C++ V3.4.0, original function entries 1-234 |
 | Python SDK | Diana Industrial API Manual for Python V3.4.0 (2026-05-28) and the Python SDK 3.4.0 wrapper |
 | FCI | libfranka for diana 1.0.0 (a fork of libfranka 0.18.2) source and the libfranka 0.18.2 API Reference |
-| ROS 2 | `diana_ros2` Humble source (metapackage 2.5.0), Jazzy source (metapackage 3.5.3), and libfranka 0.18.2 |
+| ROS 2 | `diana_ros2` Humble source (metapackage 0.1.1), Jazzy source (metapackage 3.5.3), and libfranka 0.18.2 |
 | Examples | C++ Examples 1.1.0 and Python Examples 1.1.0, compatible with SDK 3.3.0 and 3.4.0 |
 | Manual version | 1.1.0 (in development) |
 | Formal release | Immutable Git tag |

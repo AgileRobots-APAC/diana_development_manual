@@ -13,7 +13,7 @@ ROS 2 Jazzy 基于 Ubuntu 24.04，强烈建议在 Ubuntu 24.04 上使用 `diana_
 | Ubuntu | 24.04 |
 | ROS 2 | Jazzy |
 | libfranka | 0.18.2（Agile Robots 适配版本，目前唯一支持的版本） |
-| diana_description | 随源码一起提供，不需要单独获取 |
+| [diana_description](https://github.com/AgileRobots-APAC/diana_description.git) | 所检出源码根目录 `dependency.repos` 中固定的版本 |
 
 不支持其他版本的 libfranka。
 
@@ -30,7 +30,7 @@ source /opt/ros/jazzy/setup.bash
 
 ## 安装 libfranka
 
-构建 `franka_hardware` 等软件包需要 Agile Robots 适配的 libfranka 0.18.2，请向 Agile Robots 支持团队获取，并按随附说明安装到开发 PC。
+构建 `diana_hardware` 等软件包需要 Agile Robots 适配的 libfranka 0.18.2，请向 Agile Robots 支持团队获取，并按随附说明安装到开发 PC。
 
 ## 获取源码和外部依赖
 
@@ -39,7 +39,7 @@ source /opt/ros/jazzy/setup.bash
 ```bash
 mkdir -p ~/diana_ros2_ws
 cd ~/diana_ros2_ws
-git clone <diana-ros2-repository-url> src
+git clone -b jazzy https://github.com/AgileRobots-APAC/diana_ros2.git src
 ```
 
 源码根目录的 `dependency.repos` 记录了不在仓库内的外部依赖，用 `vcs` 导入：
@@ -49,7 +49,7 @@ vcs import src < src/dependency.repos --recursive --skip-existing
 ```
 
 ```{important}
-不要只获取主源码就直接构建，否则会缺少构建所需的外部软件包。`diana_description` 与 `diana_*`、`franka_*` 软件包一起在主源码中，不需要单独导入。
+不要只获取主源码就直接构建，否则会缺少构建所需的外部软件包。`diana_description` 不在主源码中，由 `dependency.repos` 导入。
 ```
 
 ## 安装依赖并构建
@@ -100,7 +100,7 @@ EOF
 加载工作空间后，确认软件包可见：
 
 ```bash
-ros2 pkg list | grep -E 'diana|franka'
+ros2 pkg list | grep diana
 ```
 
 随后可以按[快速开始](quick_start.md)和各软件包页面中的命令验证模型可视化、仿真或控制器；实机相关的命令在各页面中都带有安全提示。

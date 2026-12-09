@@ -13,10 +13,27 @@ In a new terminal, source ROS 2 and the workspace, then check the Diana packages
 ```bash
 source /opt/ros/jazzy/setup.bash
 source ~/diana_ros2_ws/install/setup.bash
-ros2 pkg list | grep -E 'diana|franka'
+ros2 pkg list | grep diana
 ```
 
-The output should include `diana_bringup`, `diana_description`, `diana_gazebo_bringup`, `diana_gazebo_hardware`, `diana_moveit_config`, `diana_selfcollision`, `franka_example_controllers`, `franka_hardware`, `franka_msgs`, `franka_robot_state_broadcaster`, and `franka_semantic_components`. See [Packages](packages/index.md) for what each package does.
+The output should list these packages:
+
+```text
+diana_bringup
+diana_description
+diana_example_controllers
+diana_gazebo_bringup
+diana_gazebo_hardware
+diana_hardware
+diana_moveit_config
+diana_msgs
+diana_robot_state_broadcaster
+diana_ros2
+diana_selfcollision
+diana_semantic_components
+```
+
+See [Packages](packages/index.md) for what each package does.
 
 ## Model Visualization and Gazebo Simulation
 
@@ -28,7 +45,7 @@ All commands in this section run in simulation and do not connect to a real arm.
 ros2 launch diana_description diana.visualize.launch.py robot_type:=diana3
 ```
 
-This starts `robot_state_publisher`, `joint_state_publisher_gui`, and RViz, so you can drag the joint sliders in RViz to inspect the model. It loads no controller, and the arm does not move by itself. See [diana_description](packages/diana_description.md) for the arguments and the Diana Duo usage.
+This starts `robot_state_publisher`, `joint_state_publisher_gui`, and RViz, so you can drag the joint sliders in RViz to inspect the model. It loads no controller, and the arm does not move by itself. See [diana_description](../diana_description.md) for the arguments and the Diana Duo usage.
 
 ### Simulation with an Example Controller
 
@@ -76,7 +93,7 @@ In another terminal, check the controller state:
 ros2 control list_controllers
 ```
 
-`joint_state_broadcaster` and `gravity_compensation_example_controller` should both be `active`. When `use_rviz` is `"true"` in the configuration file, RViz opens as well and shows the robot model. See [franka_example_controllers](packages/franka_example_controllers.md) for the prerequisites and limits of each example controller.
+`joint_state_broadcaster` and `gravity_compensation_example_controller` should both be `active`. When `use_rviz` is `"true"` in the configuration file, RViz opens as well and shows the robot model. See [diana_example_controllers](packages/diana_example_controllers.md) for the prerequisites and limits of each example controller.
 
 ### Stop
 
@@ -110,7 +127,7 @@ ros2 control list_controllers
 ros2 topic list
 ```
 
-Now `joint_state_broadcaster` and `franka_robot_state_broadcaster` should be `active`. After you have confirmed that the robot state can be read, press `Ctrl+C` to stop.
+Now `joint_state_broadcaster` and `diana_robot_state_broadcaster` should be `active`. After you have confirmed that the robot state can be read, press `Ctrl+C` to stop.
 
 ### Run the Gravity Compensation Example
 
@@ -137,5 +154,5 @@ ros2 control list_controllers
 If you set a value for `namespace` in the configuration file, specify the matching controller manager with `-c`, for example `ros2 control list_controllers -c /<namespace>/controller_manager`.
 
 ```{important}
-For the first run, support the arm and the end payload, and keep a hand within reach of the emergency stop. Before running any other example that produces motion, read the matching section of [franka_example_controllers](packages/franka_example_controllers.md).
+For the first run, support the arm and the end payload, and keep a hand within reach of the emergency stop. Before running any other example that produces motion, read the matching section of [diana_example_controllers](packages/diana_example_controllers.md).
 ```

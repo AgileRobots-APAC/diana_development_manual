@@ -1,9 +1,9 @@
 # diana_ros2: Humble
 
-This section describes `diana_ros2`, the ROS 2 Humble package set for Diana robots: the `ros2_control` hardware interface, example controllers, the robot state broadcaster, the MoveIt 2 configuration, and Gazebo simulation. The packages follow the structure of franka_ros2 and adapt the robot description, MoveIt configuration, and Gazebo launch files to Diana.
+This section describes `diana_ros2`, the ROS 2 Humble package set for Diana robots: the `ros2_control` hardware interface, example controllers, the robot state broadcaster, the MoveIt 2 configuration, and Gazebo simulation, for the Diana3, Diana7, and Diana7G2 single arms. This chapter covers the `humble` branch (tag `0.1.1`) of the source [diana_ros2](https://github.com/AgileRobots-APAC/diana_ros2.git); the robot description `diana_description` is an external package imported through `dependency.repos` in the source. The packages follow the structure of franka_ros2 and adapt the robot description, MoveIt configuration, and Gazebo launch files to Diana.
 
 ```{important}
-`diana_ros2` Humble targets **Ubuntu 22.04 and ROS 2 Humble**. Humble and Jazzy use different sources, dependencies, and package sets; do not mix their commands or workspaces. See [Overview and Distribution Selection](../overview.md).
+`diana_ros2` Humble targets **Ubuntu 22.04 and ROS 2 Humble**. Humble and Jazzy use different sources and dependencies, and differ in some packages; do not mix their commands or workspaces. See [Overview and Distribution Selection](../overview.md).
 ```
 
 ```{warning}

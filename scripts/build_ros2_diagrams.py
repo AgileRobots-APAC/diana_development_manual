@@ -255,7 +255,7 @@ def deps_dot(t: dict) -> str:
   }}
   moveit -> bring; moveit -> desc; moveit -> hw;
   gzb -> gzh; gzb -> desc; gzb -> hw;
-  gzh -> hw; gzh -> desc;
+  gzh -> hw; gzh -> desc; gzh -> ff;
   bring -> exa; bring -> bc; bring -> hw; bring -> desc;
   exa -> sem; exa -> msgs;
   bc -> sem; bc -> msgs;
@@ -342,19 +342,19 @@ JAZZY_TEXT = {
     "zh": {
         "ext": "外部依赖", "note": "",
         "cfg": "机器人配置文件\\n(如 diana.config.yaml)", "read": "读取", "include": "为每个机器人包含一次",
-        "cm": "ros2_control_node\\ncontroller_manager、franka_hardware\\n参数：controllers.yaml",
+        "cm": "ros2_control_node\\ncontroller_manager、diana_hardware\\n参数：controllers.yaml",
         "jsp": "joint_state_publisher", "rsp": "robot_state_publisher",
         "jsb": "spawner\\njoint_state_broadcaster\\n(加载并激活后退出)",
-        "rsb": "spawner\\nfranka_robot_state_broadcaster\\n(加载并激活后退出)", "rsb_note": "仅真实硬件时加载",
+        "rsb": "spawner\\ndiana_robot_state_broadcaster\\n(加载并激活后退出)", "rsb_note": "仅真实硬件时加载",
         "ctrl": "spawner\\ncontroller_names 指定的控制器", "rviz": "rviz2", "rviz_note": "use_rviz 为 \\\"true\\\" 时启动",
     },
     "en": {
         "ext": "External dependencies", "note": "",
         "cfg": "Robot configuration file\\n(e.g. diana.config.yaml)", "read": "reads", "include": "included once per robot",
-        "cm": "ros2_control_node\\ncontroller_manager, franka_hardware\\nparameters: controllers.yaml",
+        "cm": "ros2_control_node\\ncontroller_manager, diana_hardware\\nparameters: controllers.yaml",
         "jsp": "joint_state_publisher", "rsp": "robot_state_publisher",
         "jsb": "spawner\\njoint_state_broadcaster\\n(exits after activating it)",
-        "rsb": "spawner\\nfranka_robot_state_broadcaster\\n(exits after activating it)", "rsb_note": "real hardware only",
+        "rsb": "spawner\\ndiana_robot_state_broadcaster\\n(exits after activating it)", "rsb_note": "real hardware only",
         "ctrl": "spawner\\ncontroller named by controller_names", "rviz": "rviz2", "rviz_note": "started when use_rviz is \\\"true\\\"",
     },
 }
@@ -368,11 +368,11 @@ def jazzy_deps_dot(t: dict) -> str:
   gzb    [label="diana_gazebo_bringup" {GREEN}];
   bring  [label="diana_bringup" {GREEN}];
   gzh    [label="diana_gazebo_hardware" {BLUE}];
-  exa    [label="franka_example_controllers" {BLUE}];
-  bc     [label="franka_robot_state_broadcaster" {BLUE}];
-  sem    [label="franka_semantic_components" {BLUE}];
-  hw     [label="franka_hardware" {BLUE}];
-  msgs   [label="franka_msgs" {AMBER}];
+  exa    [label="diana_example_controllers" {BLUE}];
+  bc     [label="diana_robot_state_broadcaster" {BLUE}];
+  sem    [label="diana_semantic_components" {BLUE}];
+  hw     [label="diana_hardware" {BLUE}];
+  msgs   [label="diana_msgs" {AMBER}];
   desc   [label="diana_description" {AMBER}];
   sc     [label="diana_selfcollision" {BLUE}];
   subgraph cluster_ext {{
@@ -380,15 +380,15 @@ def jazzy_deps_dot(t: dict) -> str:
     style="rounded,dashed"; color="#6B7280"; margin=12;
     ff [label="libfranka 0.18.2" {GRAY}];
   }}
-  moveit -> bring; moveit -> desc; moveit -> hw;
+  moveit -> bring; moveit -> desc; moveit -> hw; moveit -> gzb;
   gzb -> gzh; gzb -> desc; gzb -> hw; gzb -> exa;
-  gzh -> hw; gzh -> desc;
-  bring -> exa; bring -> bc; bring -> hw; bring -> desc;
+  gzh -> hw; gzh -> desc; gzh -> ff;
+  bring -> exa; bring -> bc; bring -> hw; bring -> desc; bring -> sc;
   exa -> sem; exa -> msgs;
   bc -> sem; bc -> msgs;
-  sem -> hw; sem -> msgs;
+  sem -> hw; sem -> msgs; sem -> ff;
   hw -> msgs; hw -> ff;
-  sc -> desc; sc -> msgs;
+  sc -> desc;
 }}
 """
 

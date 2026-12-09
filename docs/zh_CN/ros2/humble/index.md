@@ -1,9 +1,9 @@
 # diana_ros2: Humble
 
-本节介绍 Diana 机械臂的 ROS 2 Humble 软件包集合 `diana_ros2`：基于 `ros2_control` 的硬件接口、示例控制器、机器人状态广播器、MoveIt 2 配置以及 Gazebo 仿真。软件包的组织方式沿用 franka_ros2 的结构，并针对 Diana 的机器人描述、MoveIt 配置和 Gazebo 启动文件做了适配。
+本节介绍 Diana 机械臂的 ROS 2 Humble 软件包集合 `diana_ros2`：基于 `ros2_control` 的硬件接口、示例控制器、机器人状态广播器、MoveIt 2 配置以及 Gazebo 仿真，支持 Diana3、Diana7 和 Diana7G2 单臂。本章对应源码 [diana_ros2](https://github.com/AgileRobots-APAC/diana_ros2.git) 的 `humble` 分支（tag `0.1.1`）；机器人描述 `diana_description` 是外部软件包，通过源码中的 `dependency.repos` 导入。软件包的组织方式沿用 franka_ros2 的结构，并针对 Diana 的机器人描述、MoveIt 配置和 Gazebo 启动文件做了适配。
 
 ```{important}
-`diana_ros2` Humble 面向 **Ubuntu 22.04 与 ROS 2 Humble**。Humble 与 Jazzy 的源码、依赖和软件包构成不同，命令与工作空间不要混用，参见[概述与版本选择](../overview.md)。
+`diana_ros2` Humble 面向 **Ubuntu 22.04 与 ROS 2 Humble**。Humble 与 Jazzy 的源码、依赖和部分软件包不同，命令与工作空间不要混用，参见[概述与版本选择](../overview.md)。
 ```
 
 ```{warning}
