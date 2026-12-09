@@ -60,6 +60,26 @@ jobs:
           DIANA_BUILD_ROS2_JAZZY: "0"
         run: python scripts/build_versioned_site.py
 
+      - name: Fix the version switch of released versions
+        # A release tag keeps the theme it was built with. The theme of 1.0.0 sends English pages back
+        # to the same version when another version is chosen; patch the built script of every release.
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+
+          OLD = "const siteRoot = currentPath ? new URL('../', currentRoot) : currentRoot;"
+          NEW = (
+              "// English pages live in an en/ subdirectory of their version: step out of it first.\n"
+              "      const versionRoot = selector.dataset.page.startsWith('en/') ? new URL('../', currentRoot) : currentRoot;\n"
+              "      const siteRoot = currentPath ? new URL('../', versionRoot) : versionRoot;"
+          )
+          for script in sorted(Path("public").glob("v*/**/theme.js")):
+              text = script.read_text(encoding="utf-8")
+              if OLD in text:
+                  script.write_text(text.replace(OLD, NEW), encoding="utf-8")
+                  print(f"patched {script}")
+          PY
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v6
 
