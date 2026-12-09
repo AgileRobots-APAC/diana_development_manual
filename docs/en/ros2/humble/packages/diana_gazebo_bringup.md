@@ -62,12 +62,13 @@ ros2 launch diana_gazebo_bringup gazebo_diana_arm_example_controller.launch.py r
 | `load_gripper` | `false` | A leftover inherited from franka_ros2 that can only be `false` (`true` is not supported); passed to xacro as `hand`; see [Gripper Is Not Supported](../../overview.md) |
 | `diana_hand` | `diana_hand` | Passed to xacro as `ee_id` |
 
-```{figure} ../../../../_static/images/ros2-humble-gazebo-diana7-joint-impedance.png
-:alt: diana7 running the joint impedance example controller in Gazebo and RViz
-:width: 100%
-
-`diana7` running `joint_impedance_example_controller`: Gazebo (left) and RViz (right). The Gazebo entity tree shows `ground_plane`, `sun`, and `diana7`.
+```{raw} html
+<video controls autoplay loop muted playsinline style="width:100%;max-width:100%;">
+  <source src="../../../_static/videos/ros2-humble-gazebo-bringup.webm" type="video/webm">
+</video>
 ```
+
+The recording above shows this launch file running in Gazebo.
 
 What this launch file does:
 

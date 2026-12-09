@@ -64,12 +64,13 @@ ros2 launch diana_gazebo_bringup gazebo_diana_arm_example_controller.launch.py r
 | `load_gripper` | `false` | 继承自 franka_ros2 的遗留参数，只能为 `false`（不支持 `true`）；作为 xacro 参数 `hand` 传入，见[夹爪不受支持](../../overview.md) |
 | `diana_hand` | `diana_hand` | 作为 xacro 参数 `ee_id` 传入 |
 
-```{figure} ../../../../_static/images/ros2-humble-gazebo-diana7-joint-impedance.png
-:alt: diana7 在 Gazebo 和 RViz 中运行关节阻抗示例控制器
-:width: 100%
-
-`diana7` 运行 `joint_impedance_example_controller` 的画面：Gazebo（左）和 RViz（右）。Gazebo 的实体树中可以看到 `ground_plane`、`sun` 和 `diana7`。
+```{raw} html
+<video controls autoplay loop muted playsinline style="width:100%;max-width:100%;">
+  <source src="../../../_static/videos/ros2-humble-gazebo-bringup.webm" type="video/webm">
+</video>
 ```
+
+上面的录屏是在 Gazebo 中运行该启动文件的画面。
 
 该启动文件的流程：
 
