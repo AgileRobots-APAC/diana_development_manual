@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -53,10 +54,49 @@ def _filter_distribution_links(source: str, enabled_modules: dict[str, bool]) ->
     ) + "\n"
 
 
+_ONLY_BLOCK = re.compile(r"^(`{4,})\{only\} (not )?(ros2_humble|ros2_jazzy)\n(.*?)\n\1\n", re.S | re.M)
+
+
+def _filter_only_blocks(source: str, enabled_modules: dict[str, bool]) -> str:
+    """Resolve ``only`` blocks of a distribution while the source is read.
+
+    Sphinx resolves the links inside an ``only`` block before it drops the block, so a link to a
+    disabled distribution would still warn; the block is kept or dropped here instead.
+    """
+
+    def resolve(match: re.Match) -> str:
+        negated = match.group(2) is not None
+        keep = enabled_modules[match.group(3)] != negated
+        return match.group(4) + "\n" if keep else ""
+
+    return _ONLY_BLOCK.sub(resolve, source)
+
+
+_LINE_MARKER = re.compile(r"\s*<!-- (no-)?jazzy -->$")
+
+
+def _filter_line_markers(source: str, enabled_modules: dict[str, bool]) -> str:
+    """Keep a line marked ``<!-- jazzy -->`` only when Jazzy is built, and one marked
+    ``<!-- no-jazzy -->`` only when it is not. The marker itself is removed."""
+    if "<!-- " not in source:
+        return source
+    kept = []
+    for line in source.split("\n"):
+        match = _LINE_MARKER.search(line)
+        if match is None:
+            kept.append(line)
+        elif enabled_modules["ros2_jazzy"] != bool(match.group(1)):
+            kept.append(line[: match.start()])
+    return "\n".join(kept)
+
+
 def filter_distribution_pages(app, docname, source):
-    """Drop the ROS 2 selector links that point into a disabled distribution."""
+    """Drop the ROS 2 selector links, blocks and marked lines that belong to a disabled distribution."""
+    enabled_modules = app.config.html_context["enabled_modules"]
     if docname in ("ros2/index", "ros2/overview"):
-        source[0] = _filter_distribution_links(source[0], app.config.html_context["enabled_modules"])
+        source[0] = _filter_distribution_links(source[0], enabled_modules)
+    source[0] = _filter_only_blocks(source[0], enabled_modules)
+    source[0] = _filter_line_markers(source[0], enabled_modules)
 
 
 def setup(app):

@@ -4,15 +4,33 @@ Package name: `diana_description`
 
 ## Installation
 
+````{only} ros2_jazzy
 See the [Humble Development Setup](humble/development.md) or the [Jazzy Development Setup](jazzy/development.md). `diana_description` is not part of the `diana_ros2` main source; it is fetched together with the other dependencies when `dependency.repos` is imported with `vcs import` as described in Development Setup.
+````
+
+````{only} not ros2_jazzy
+See the [Humble Development Setup](humble/development.md). `diana_description` is not part of the `diana_ros2` main source; it is fetched together with the other dependencies when `dependency.repos` is imported with `vcs import` as described in Development Setup.
+````
 
 ## Package Overview
 
 `diana_description` provides the 3D models and robot parameters of Diana robots, for visualization, simulation, and generating the URDF and SRDF of a robot. It contains only description content: xacro, meshes, yaml parameters, launch files, and RViz configurations.
 
+````{only} ros2_jazzy
 `diana_description` is a separate, external package ([diana_description](https://github.com/AgileRobots-APAC/diana_description.git)). It does not ship with the `diana_ros2` source ([diana_ros2](https://github.com/AgileRobots-APAC/diana_ros2.git)). The `humble` and `jazzy` branches both import the same version (tag `0.2.1`) through `dependency.repos` in the source root, and this page describes that version. The package is licensed under the Apache License 2.0. Both distributions share this one description; the few differences are marked where they occur.
+````
 
+````{only} not ros2_jazzy
+`diana_description` is a separate, external package ([diana_description](https://github.com/AgileRobots-APAC/diana_description.git)). It does not ship with the `diana_ros2` source ([diana_ros2](https://github.com/AgileRobots-APAC/diana_ros2.git)). The `humble` branch imports it through `dependency.repos` in the source root (tag `0.2.1`), and this page describes that version. The package is licensed under the Apache License 2.0.
+````
+
+````{only} ros2_jazzy
 `diana_bringup`, `diana_moveit_config`, `diana_gazebo_bringup` (and `diana_selfcollision` in Jazzy) all obtain the robot model from this package; see the section "Use by Other Packages" on this page.
+````
+
+````{only} not ros2_jazzy
+`diana_bringup`, `diana_moveit_config`, and `diana_gazebo_bringup` all obtain the robot model from this package; see the section "Use by Other Packages" on this page.
+````
 
 ## Supported Robot Models
 
@@ -23,7 +41,13 @@ See the [Humble Development Setup](humble/development.md) or the [Jazzy Developm
 | `diana7g2` | Diana7G2 | `robots/diana7g2/` |
 | `diana3_duo`, `diana7_duo`, `diana7g2_duo` | Diana Duo: two arms on one dual-arm mount, one directory per arm model | `robots/<model>_duo/` |
 
+````{only} ros2_jazzy
 All three single-arm models have 7 revolute joints (`joint1` to `joint7`). `robot_type` must match the robot on site and must be passed explicitly in every command. The Diana Duo entries can be expanded directly with xacro; the Jazzy branch of `diana_ros2` has matching launch files and control configuration, the Humble branch does not.
+````
+
+````{only} not ros2_jazzy
+All three single-arm models have 7 revolute joints (`joint1` to `joint7`). `robot_type` must match the robot on site and must be passed explicitly in every command. The Diana Duo entries can be expanded directly with xacro, but `diana_ros2` Humble has no matching launch files or control configuration.
+````
 
 ## Package Contents
 
@@ -83,7 +107,13 @@ In the Diana Duo, the links of the dual-arm mount are `diana_duo_mount_mounting_
 
 ## Visualization in RViz
 
+````{only} ros2_jazzy
 Visualization only loads the model. It does not connect to the robot and never moves it. First build and source a workspace that contains `diana_description` as described in the Development Setup ([Humble](humble/development.md), [Jazzy](jazzy/development.md)); `diana_description` depends on `xacro`, `rviz2`, and `joint_state_publisher_gui`.
+````
+
+````{only} not ros2_jazzy
+Visualization only loads the model. It does not connect to the robot and never moves it. First build and source a workspace that contains `diana_description` as described in the [Development Setup](humble/development.md); `diana_description` depends on `xacro`, `rviz2`, and `joint_state_publisher_gui`.
+````
 
 ```bash
 ros2 launch diana_description visualize_diana.launch.py robot_type:=diana3
@@ -211,15 +241,27 @@ The matching SRDF entry is `robots/<model>/<model>.srdf.xacro`, with the argumen
 
 The matching SRDF entry is `robots/<model>_duo/<model>_duo.srdf.xacro`, with the arguments `robot_types`, `arm_prefixes`, `hand`, and `ee_id` and the same defaults as above. It defines one planning group per arm (for example `left_diana7_arm` and `right_diana7_arm`) and excludes the link pairs between the mount and the arms, and between the two arms, that need no checking. Use the same `robot_types` and `arm_prefixes` when generating the URDF and the SRDF.
 
+`````{only} ros2_jazzy
 ```{note}
 The Diana Duo entry contains no `ros2_control` configuration and has no `gazebo` argument. In Jazzy, the IP addresses of the arms (`robot_ips`) and the `ros2_control` configuration required for real robots are added by `urdf/diana_duo.urdf.xacro` of [`diana_bringup`](jazzy/packages/diana_bringup.md), and the configuration required for Gazebo simulation is added by [`diana_gazebo_bringup`](jazzy/packages/diana_gazebo_bringup.md). Humble has no xacro that adds a `ros2_control` configuration for the Diana Duo and no matching launch file, so it cannot be used directly for real robots or Gazebo simulation.
 ```
+`````
+
+`````{only} not ros2_jazzy
+```{note}
+The Diana Duo entry contains no `ros2_control` configuration and has no `gazebo` argument. `diana_ros2` Humble has no xacro that adds a `ros2_control` configuration for the Diana Duo and no matching launch file, so it cannot be used directly for real robots or Gazebo simulation.
+```
+`````
 
 ## Use by Other Packages
 
+````{only} ros2_jazzy
 The tables below are split by distribution, because the package structure differs slightly between the two branches.
+````
 
-### Humble
+````{only} ros2_jazzy
+**Humble**
+````
 
 | Package | How it is used |
 | --- | --- |
@@ -229,7 +271,8 @@ The tables below are split by distribution, because the package structure differ
 | `diana_gazebo_hardware` | Expands `robots/<robot_type>/<robot_type>.urdf.xacro` at runtime with `no_prefix:=true hand:=false gazebo:=false` into an unprefixed single-arm model, used to export the robot model interfaces |
 | [`diana_hardware`](humble/packages/diana_hardware.md) | Test dependency only |
 
-### Jazzy
+````{only} ros2_jazzy
+**Jazzy**
 
 | Package | How it is used |
 | --- | --- |
@@ -238,5 +281,7 @@ The tables below are split by distribution, because the package structure differ
 | [`diana_gazebo_bringup`](jazzy/packages/diana_gazebo_bringup.md) | `urdf/diana.gazebo.urdf.xacro` includes the single-arm entry; `urdf/diana_duo.gazebo.urdf.xacro` and `urdf/diana_duo_with_sensors.gazebo.urdf.xacro` include the Diana Duo entry; the launch files add the parent directory of `diana_description` to the Gazebo resource search path `GZ_SIM_RESOURCE_PATH` |
 | `diana_gazebo_hardware` | Expands `robots/<robot_type>/<robot_type>.urdf.xacro` at runtime into an unprefixed single-arm model, used to export the robot model interfaces |
 | [`diana_selfcollision`](jazzy/packages/diana_selfcollision.md) | Runtime dependency on this package; the URDF and SRDF of the Diana Duo are generated from this package |
+````
+
 
 Your own packages can reference it the same way, for example `$(find diana_description)/robots/diana3/diana3.urdf.xacro` in xacro.

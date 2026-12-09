@@ -5,7 +5,7 @@
 每次发布应锁定以下内容，确保文档、SDK、FCI 示例与 ROS 2 软件包解释的是同一份接口行为：
 
 ```{figure} ../../_static/images/release-baseline-zh.png
-:alt: 发布基线：diana-docs tag、控制器软件版本；C++ / Python SDK 的 Example 版本、SDK 版本与 version 文件；FCI 的 libfranka for diana 版本（基于 libfranka 0.18.2）；ROS 2 Humble 与 Jazzy 的 diana_ros2 源码版本与 dependency.repos
+:alt: 发布基线：diana-docs tag、控制器软件版本；C++ / Python SDK 的 Example 版本、SDK 版本与 version 文件；FCI 的 libfranka for diana 版本（基于 libfranka 0.18.2）；ROS 2 Humble 的 diana_ros2 源码版本与 dependency.repos
 :width: 100%
 :align: center
 ```
@@ -16,7 +16,7 @@
 
 | 手册 | C++ Example | Python Example | SDK | FCI / ROS 2 基线 |
 |---|---|---|---|---|
-| 1.1.0 | 1.1.0 | 1.1.0 | 3.4.0 | FCI：libfranka for diana 1.0.0（libfranka 0.18.2 的 fork）；ROS 2：`diana_ros2` Humble 0.1.1、Jazzy 0.2.0 |
+| 1.1.0 | 1.1.0 | 1.1.0 | 3.4.0 | FCI：libfranka for diana 1.0.0（libfranka 0.18.2 的 fork）；ROS 2：`diana_ros2` Humble 0.1.1 |
 | 1.0.0 | 1.0.0 | 1.0.0 | 3.3.0 | `diana_libfranka_overlay` 1.0.0（libfranka 0.18.2）；`diana_ros2` Humble |
 
 软件版本（SDK 3.3.0、3.4.0 等）的每次发布，除 SDK 外还包含与之配套的 libfranka 补丁。`diana_libfranka_overlay` 1.0.0 是软件版本 3.3.0 对应的 libfranka 0.18.2 补丁，按机型分支提供，对应 tag 为 `v1.0.0-libfranka0.18.2-diana3`、`v1.0.0-libfranka0.18.2-diana7`、`v1.0.0-libfranka0.18.2-diana7g2`。从手册 1.1.0 起，FCI 改用 [libfranka_for_diana](https://github.com/AgileRobots-APAC/libfranka_for_diana)（libfranka for diana 1.0.0，libfranka 0.18.2 的 fork）：机型在运行时通过 `ArmType` 选择，不再按机型分支打补丁。
@@ -32,7 +32,8 @@ SDK 发布新版本而 Example 无需修改时，只在本表追加该 SDK 版�
 - 更新为依据 SDK 3.4.0 的 API 手册，与 3.3.0 相比的变化见各 SDK 概述中的接口修订摘要。
 - 新增四个工具坐标系接口的说明，Example 1.1.0 经核对可用于 SDK 3.4.0。
 - C++ 和 Python Example 新增第 13 个示例 `13_sendTorque_rt`（`enableTorqueReceiver` 与 `sendTorque_rt` 力矩流式下发），并补充对应的示例页。
-- ROS 2 章节按已发布的 `diana_ros2` 源码重新核对：Humble 0.1.1、Jazzy 0.2.0；Jazzy 的软件包改用 `diana_*` 命名，`diana_description` 作为独立仓库（tag 0.2.1）导入，并标明 ROS 2 基于 FCI。
+- ROS 2 章节按已发布的 `diana_ros2` 源码重新核对：Humble 0.1.1；Jazzy 的软件包改用 `diana_*` 命名，`diana_description` 作为独立仓库（tag 0.2.1）导入，并标明 ROS 2 基于 FCI。 <!-- jazzy -->
+- ROS 2 章节按已发布的 `diana_ros2` 源码重新核对：Humble 0.1.1；`diana_description` 作为独立仓库（tag 0.2.1）导入，并标明 ROS 2 基于 FCI。 <!-- no-jazzy -->
 - FCI 章节改为基于 libfranka for diana 1.0.0：机型在运行时通过 `ArmType` 选择，更新了安装、示例运行方式和迁移说明。
 
 ### 1.0.0

@@ -4,15 +4,33 @@
 
 ## 安装
 
+````{only} ros2_jazzy
 请参阅 [Humble 开发准备](humble/development.md) 或 [Jazzy 开发准备](jazzy/development.md)。`diana_description` 不在 `diana_ros2` 主源码中，按开发准备中的步骤用 `vcs import` 导入 `dependency.repos` 时会一并获取。
+````
+
+````{only} not ros2_jazzy
+请参阅 [Humble 开发准备](humble/development.md)。`diana_description` 不在 `diana_ros2` 主源码中，按开发准备中的步骤用 `vcs import` 导入 `dependency.repos` 时会一并获取。
+````
 
 ## 软件包概述
 
 `diana_description` 提供 Diana 机械臂的三维模型和机器人参数，用于可视化、仿真以及生成机器人的 URDF 和 SRDF。它只包含描述类内容：xacro、网格、yaml 参数、launch 文件和 RViz 配置。
 
+````{only} ros2_jazzy
 `diana_description` 是独立的外部软件包（[diana_description](https://github.com/AgileRobots-APAC/diana_description.git)），不随 `diana_ros2` 源码（[diana_ros2](https://github.com/AgileRobots-APAC/diana_ros2.git)）提供。`humble` 和 `jazzy` 两个分支都通过源码根目录的 `dependency.repos` 导入同一个版本（tag `0.2.1`），本页内容对应这个版本，许可证为 Apache License 2.0。两个发行版共用这一份描述，仅少数地方有差别，已在文中分别标明。
+````
 
+````{only} not ros2_jazzy
+`diana_description` 是独立的外部软件包（[diana_description](https://github.com/AgileRobots-APAC/diana_description.git)），不随 `diana_ros2` 源码（[diana_ros2](https://github.com/AgileRobots-APAC/diana_ros2.git)）提供。`humble` 分支通过源码根目录的 `dependency.repos` 导入这个包（tag `0.2.1`），本页内容对应这个版本，许可证为 Apache License 2.0。
+````
+
+````{only} ros2_jazzy
 `diana_bringup`、`diana_moveit_config`、`diana_gazebo_bringup`（以及 Jazzy 中的 `diana_selfcollision`）都通过这个软件包获取机器人模型，详见本页“被其他软件包使用”一节。
+````
+
+````{only} not ros2_jazzy
+`diana_bringup`、`diana_moveit_config` 和 `diana_gazebo_bringup` 都通过这个软件包获取机器人模型，详见本页“被其他软件包使用”一节。
+````
 
 ## 支持的机型
 
@@ -23,7 +41,13 @@
 | `diana7g2` | Diana7G2 | `robots/diana7g2/` |
 | `diana3_duo`、`diana7_duo`、`diana7g2_duo` | Diana Duo：两条机械臂装在同一个双臂安装座上，每种机型一个目录 | `robots/<机型>_duo/` |
 
+````{only} ros2_jazzy
 三个单臂机型都是 7 个旋转关节（`joint1` 至 `joint7`）。`robot_type` 要与现场机械臂一致，所有命令都需要显式传入。Diana Duo 的入口可以直接用 xacro 展开；`diana_ros2` 的 Jazzy 分支有对应的启动文件和控制配置，Humble 分支没有。
+````
+
+````{only} not ros2_jazzy
+三个单臂机型都是 7 个旋转关节（`joint1` 至 `joint7`）。`robot_type` 要与现场机械臂一致，所有命令都需要显式传入。Diana Duo 的入口可以直接用 xacro 展开，但 `diana_ros2` Humble 没有对应的启动文件和控制配置。
+````
 
 ## 软件包内容
 
@@ -83,7 +107,13 @@ Diana Duo 中，双臂安装座的连杆为 `diana_duo_mount_mounting_point`、`
 
 ## 在 RViz 中可视化
 
+````{only} ros2_jazzy
 可视化只加载模型，不连接机械臂，也不会让机械臂运动。先按开发准备（[Humble](humble/development.md)、[Jazzy](jazzy/development.md)）构建并加载包含 `diana_description` 的工作空间；`diana_description` 依赖 `xacro`、`rviz2` 和 `joint_state_publisher_gui`。
+````
+
+````{only} not ros2_jazzy
+可视化只加载模型，不连接机械臂，也不会让机械臂运动。先按[开发准备](humble/development.md)构建并加载包含 `diana_description` 的工作空间；`diana_description` 依赖 `xacro`、`rviz2` 和 `joint_state_publisher_gui`。
+````
 
 ```bash
 ros2 launch diana_description visualize_diana.launch.py robot_type:=diana3
@@ -211,15 +241,27 @@ ros2 run xacro xacro \
 
 对应的 SRDF 入口为 `robots/<机型>_duo/<机型>_duo.srdf.xacro`，参数为 `robot_types`、`arm_prefixes`、`hand` 和 `ee_id`，默认值与上表相同。它为每条机械臂定义一个规划组（例如 `left_diana7_arm`、`right_diana7_arm`），并排除安装座与机械臂、两条机械臂之间不需要检测的连杆对。生成 URDF 和 SRDF 时要使用同一组 `robot_types` 和 `arm_prefixes`。
 
+`````{only} ros2_jazzy
 ```{note}
 Diana Duo 入口不包含 `ros2_control` 配置，也没有 `gazebo` 参数。在 Jazzy 中，实机所需的各臂 IP（`robot_ips`）和 `ros2_control` 配置由 [`diana_bringup`](jazzy/packages/diana_bringup.md) 的 `urdf/diana_duo.urdf.xacro` 加入，Gazebo 仿真所需的配置由 [`diana_gazebo_bringup`](jazzy/packages/diana_gazebo_bringup.md) 加入。Humble 没有为 Diana Duo 加入 `ros2_control` 配置的 xacro，也没有对应的启动文件，因此无法直接用于实机或 Gazebo 仿真。
 ```
+`````
+
+`````{only} not ros2_jazzy
+```{note}
+Diana Duo 入口不包含 `ros2_control` 配置，也没有 `gazebo` 参数。`diana_ros2` Humble 没有为 Diana Duo 加入 `ros2_control` 配置的 xacro，也没有对应的启动文件，因此无法直接用于实机或 Gazebo 仿真。
+```
+`````
 
 ## 被其他软件包使用
 
+````{only} ros2_jazzy
 下表按发行版分开列出，两个分支的包结构略有不同。
+````
 
-### Humble
+````{only} ros2_jazzy
+**Humble**
+````
 
 | 软件包 | 使用方式 |
 | --- | --- |
@@ -229,7 +271,8 @@ Diana Duo 入口不包含 `ros2_control` 配置，也没有 `gazebo` 参数。�
 | `diana_gazebo_hardware` | 运行时以 `no_prefix:=true hand:=false gazebo:=false` 展开 `robots/<robot_type>/<robot_type>.urdf.xacro`，生成不带前缀的单臂模型，用于导出机器人模型接口 |
 | [`diana_hardware`](humble/packages/diana_hardware.md) | 只作为测试依赖 |
 
-### Jazzy
+````{only} ros2_jazzy
+**Jazzy**
 
 | 软件包 | 使用方式 |
 | --- | --- |
@@ -238,5 +281,7 @@ Diana Duo 入口不包含 `ros2_control` 配置，也没有 `gazebo` 参数。�
 | [`diana_gazebo_bringup`](jazzy/packages/diana_gazebo_bringup.md) | `urdf/diana.gazebo.urdf.xacro` 包含单臂入口，`urdf/diana_duo.gazebo.urdf.xacro` 和 `urdf/diana_duo_with_sensors.gazebo.urdf.xacro` 包含 Diana Duo 入口；启动文件把 `diana_description` 所在目录加入 Gazebo 的资源搜索路径 `GZ_SIM_RESOURCE_PATH` |
 | `diana_gazebo_hardware` | 运行时展开 `robots/<robot_type>/<robot_type>.urdf.xacro`，生成不带前缀的单臂模型，用于导出机器人模型接口 |
 | [`diana_selfcollision`](jazzy/packages/diana_selfcollision.md) | 运行时依赖本软件包；Diana Duo 的 URDF 和 SRDF 由本软件包生成 |
+````
+
 
 用户自己的软件包可以用同样的方式引用，例如在 xacro 中使用 `$(find diana_description)/robots/diana3/diana3.urdf.xacro`。
