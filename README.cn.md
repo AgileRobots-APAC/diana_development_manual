@@ -1,4 +1,4 @@
-# Diana 开发者文档 · 1.1.0
+# Diana 开发者文档 · 1.1.1
 
 [English](README.md) | [中文](README.cn.md)
 
@@ -9,7 +9,7 @@
 - 《工业版 API 手册（C&C++ 版）》V3.4.0
 - Diana Python SDK 与 Python API 手册 V3.4.0
 - 基于 libfranka for diana 1.0.0（libfranka 0.18.2 的 fork）的 Diana FCI 示例
-- 文档版本：1.1.0（依据 SDK 3.4.0；1.0.0 以 tag `v1.0.0` 保留，依据 SDK 3.3.0）
+- 文档版本：1.1.1（依据 SDK 3.4.0；1.1.0 和 1.0.0 分别以 tag `v1.1.0` 和 `v1.0.0` 保留，依据 SDK 3.4.0 和 3.3.0）
 - 结构化 API 记录：230
 
 ## 当前覆盖范围
@@ -111,7 +111,7 @@ docs/zh_CN + docs/en -> Sphinx -> build/html/ 和 build/html/en/ -> GitHub Pages
 
 ## 文档版本发布
 
-当前默认分支代表 1.1.0 的开发中版本，依据 SDK 3.4.0。验证完成后，创建不可变发布 tag，并在 `data/versions.json` 中新增条目：
+当前默认分支代表 1.1.1 的开发中版本，依据 SDK 3.4.0。验证完成后，创建不可变发布 tag，并在 `data/versions.json` 中新增条目：
 
 ```json
 {

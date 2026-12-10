@@ -16,16 +16,22 @@
 
 | 手册 | C++ Example | Python Example | SDK | FCI / ROS 2 基线 |
 |---|---|---|---|---|
+| 1.1.1 | 1.1.0 | 1.1.0 | 3.4.0 | FCI：libfranka for diana 1.0.0（libfranka 0.18.2 的 fork）；ROS 2：`diana_ros2` Humble 0.1.2（基于 libfranka for diana 1.0.0） |
 | 1.1.0 | 1.1.0 | 1.1.0 | 3.4.0 | FCI：libfranka for diana 1.0.0（libfranka 0.18.2 的 fork）；ROS 2：`diana_ros2` Humble 0.1.1 |
 | 1.0.0 | 1.0.0 | 1.0.0 | 3.3.0 | `diana_libfranka_overlay` 1.0.0（libfranka 0.18.2）；`diana_ros2` Humble |
 
 软件版本（SDK 3.3.0、3.4.0 等）的每次发布，除 SDK 外还包含与之配套的 libfranka 补丁。`diana_libfranka_overlay` 1.0.0 是软件版本 3.3.0 对应的 libfranka 0.18.2 补丁，按机型分支提供，对应 tag 为 `v1.0.0-libfranka0.18.2-diana3`、`v1.0.0-libfranka0.18.2-diana7`、`v1.0.0-libfranka0.18.2-diana7g2`。从手册 1.1.0 起，FCI 改用 [libfranka_for_diana](https://github.com/AgileRobots-APAC/libfranka_for_diana)（libfranka for diana 1.0.0，libfranka 0.18.2 的 fork）：机型在运行时通过 `ArmType` 选择，不再按机型分支打补丁。
 
-手册 1.0.0 依据 SDK 3.3.0 的 API 手册，手册 1.1.0 依据 SDK 3.4.0 的 API 手册；1.0.0 以 Git tag 保留，1.1.0 为当前开发版，可在版本下拉中切换。Example 1.1.0 内置的 SDK 子模块为 3.3.0。核对 SDK 3.4.0 时，Example 使用的接口没有变化（3.4.0 只新增了四个工具坐标系接口，Python wrapper 中的其他改动不影响示例），因此 1.0.0 也可用于 SDK 3.4.0，使用时通过 `DIANA_SDK_DIR` 指定 SDK 目录。
+手册 1.0.0 依据 SDK 3.3.0 的 API 手册，手册 1.1.0 和 1.1.1 依据 SDK 3.4.0 的 API 手册；1.0.0 和 1.1.0 以 Git tag 保留，1.1.1 为当前版本，可在版本下拉中切换。Example 1.1.0 内置的 SDK 子模块为 3.3.0。核对 SDK 3.4.0 时，Example 使用的接口没有变化（3.4.0 只新增了四个工具坐标系接口，Python wrapper 中的其他改动不影响示例），因此 1.0.0 也可用于 SDK 3.4.0，使用时通过 `DIANA_SDK_DIR` 指定 SDK 目录。
 
 SDK 发布新版本而 Example 无需修改时，只在本表追加该 SDK 版本并发布手册修订版，不需要同步修改 Example 的版本号。
 
 ## 更新记录
+
+### 1.1.1
+
+- ROS 2 Humble 更新到 `diana_ros2` 0.1.2：基于 libfranka for diana 1.0.0（`libdiana` 软件包），机型在运行时按 `robot_type` 选择，同一个工作空间可用于所有机型，`robot_type` 与所连机器人不一致时硬件接口报错；`dependency.repos` 导入 libfranka for diana（`v1.0.0`）和 `diana_description` 0.2.3。
+- 更新 Humble 的开发准备、硬件接口、MoveIt 配置和硬件测试说明；`visualize_diana_robot.launch.py` 已把 RViz 固定坐标系设为 `world`，删除手动修改固定坐标系的提示。
 
 ### 1.1.0
 

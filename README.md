@@ -1,4 +1,4 @@
-# Diana Developer Documentation · 1.1.0
+# Diana Developer Documentation · 1.1.1
 
 [English](README.md) | [中文](README.cn.md)
 
@@ -9,7 +9,7 @@ Documentation baseline:
 - Industrial API Manual for C/C++ V3.4.0
 - Diana Python SDK and API Manual V3.4.0
 - Diana FCI examples using libfranka for diana 1.0.0 (a fork of libfranka 0.18.2)
-- Documentation version: 1.1.0 (based on SDK 3.4.0; 1.0.0 is kept as tag `v1.0.0`, based on SDK 3.3.0)
+- Documentation version: 1.1.1 (based on SDK 3.4.0; 1.1.0 and 1.0.0 are kept as tags `v1.1.0` and `v1.0.0`, based on SDK 3.4.0 and 3.3.0)
 - Structured API records: 230
 
 ## Current Coverage
@@ -111,7 +111,7 @@ docs/zh_CN + docs/en -> Sphinx -> build/html/ and build/html/en/ -> GitHub Pages
 
 ## Versioned Releases
 
-The default branch represents the development build of version 1.1.0, based on SDK 3.4.0. After validation, create an immutable release tag and add it to `data/versions.json`:
+The default branch represents the development build of version 1.1.1, based on SDK 3.4.0. After validation, create an immutable release tag and add it to `data/versions.json`:
 
 ```json
 {

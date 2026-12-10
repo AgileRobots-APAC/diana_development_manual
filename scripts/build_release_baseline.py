@@ -34,7 +34,7 @@ TEXT = {
         "fci2": "基于 libfranka 0.18.2",
         "ros": "ROS 2 Humble",
         "ros1": "diana_ros2 源码版本",
-        "ros2": "dependency.repos\\n(固定 libfranka 与 diana_description)",
+        "ros2": "dependency.repos\\n(固定 libfranka for diana 与 diana_description)",
     },
     "en": {
         "tag": "diana-docs tag",
@@ -47,7 +47,7 @@ TEXT = {
         "fci2": "based on libfranka 0.18.2",
         "ros": "ROS 2 Humble",
         "ros1": "diana_ros2 source version",
-        "ros2": "dependency.repos\\n(pins libfranka and diana_description)",
+        "ros2": "dependency.repos\\n(pins libfranka for diana and diana_description)",
     },
 }
 

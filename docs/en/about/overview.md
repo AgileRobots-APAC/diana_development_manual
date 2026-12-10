@@ -9,10 +9,10 @@ This documentation is for developers integrating, debugging, or maintaining Dian
 | C++ SDK | Industrial API Manual for C/C++ V3.4.0, original function entries 1-234 |
 | Python SDK | Diana Industrial API Manual for Python V3.4.0 (2026-05-28) and the Python SDK 3.4.0 wrapper |
 | FCI | libfranka for diana 1.0.0 (a fork of libfranka 0.18.2) source and the libfranka 0.18.2 API Reference |
-| ROS 2 | `diana_ros2` Humble source (metapackage 0.1.1), Jazzy source (metapackage 3.5.3), and libfranka 0.18.2 | <!-- jazzy -->
-| ROS 2 | `diana_ros2` Humble source (metapackage 0.1.1) and libfranka 0.18.2 | <!-- no-jazzy -->
+| ROS 2 | `diana_ros2` Humble source (metapackage 0.1.2), Jazzy source (metapackage 3.5.3), and libfranka for diana 1.0.0 and libfranka 0.18.2 | <!-- jazzy -->
+| ROS 2 | `diana_ros2` Humble source (metapackage 0.1.2) and libfranka for diana 1.0.0 | <!-- no-jazzy -->
 | Examples | C++ Examples 1.1.0 and Python Examples 1.1.0, compatible with SDK 3.3.0 and 3.4.0 |
-| Manual version | 1.1.0 (in development) |
+| Manual version | 1.1.1 |
 | Formal release | Immutable Git tag |
 
 ## Content Sources
@@ -47,7 +47,7 @@ FCI prototypes, overloads, return types, and exceptions are checked only against
 ### ROS 2 Primary Sources
 
 - `diana_ros2` Humble source: each package's `package.xml`, launch files, configuration files, controllers and message definitions, and the README of the `diana_description` package
-- libfranka 0.18.2, which `diana_hardware` depends on
+- libfranka for diana 1.0.0 (the `libdiana` package), which `diana_hardware` depends on
 
 The ROS 2 chapter checks launch arguments, interface names, services, and actions against the Humble source and the current Jazzy source respectively. <!-- jazzy -->
 The ROS 2 chapter checks launch arguments, interface names, services, and actions against the Humble source. <!-- no-jazzy -->

@@ -9,10 +9,10 @@
 | C++ SDK | 《工业版 API 手册（C/C++ 版）》V3.4.0，原手册函数序号 1-234 |
 | Python SDK | 《思灵机器人工业版 API 手册（Python 版）》V3.4.0（2026-05-28）及 Python SDK 3.4.0 wrapper |
 | FCI | libfranka for diana 1.0.0（libfranka 0.18.2 的 fork）源码及 libfranka 0.18.2 API Reference |
-| ROS 2 | `diana_ros2` Humble 源码（元包 0.1.1）、Jazzy 源码（元包 3.5.3）及 libfranka 0.18.2 | <!-- jazzy -->
-| ROS 2 | `diana_ros2` Humble 源码（元包 0.1.1）及 libfranka 0.18.2 | <!-- no-jazzy -->
+| ROS 2 | `diana_ros2` Humble 源码（元包 0.1.2）、Jazzy 源码（元包 3.5.3）及 libfranka for diana 1.0.0 与 libfranka 0.18.2 | <!-- jazzy -->
+| ROS 2 | `diana_ros2` Humble 源码（元包 0.1.2）及 libfranka for diana 1.0.0 | <!-- no-jazzy -->
 | Example | C++ Example 1.1.0、Python Example 1.1.0，兼容 SDK 3.3.0 与 3.4.0 |
-| 本手册版本 | 1.1.0（开发中） |
+| 本手册版本 | 1.1.1 |
 | 正式发布方式 | 不可变 Git tag |
 
 ## 内容来源说明
@@ -47,7 +47,7 @@ FCI 章节只按 0.18.2 版本核对接口原型、重载、返回类型和异�
 ### ROS 2 主内容源
 
 - `diana_ros2` Humble 源码：各软件包的 `package.xml`、启动文件、配置文件、控制器与消息定义，以及 `diana_description` 软件包的 README
-- libfranka 0.18.2，`diana_hardware` 依赖该版本
+- libfranka for diana 1.0.0（`libdiana` 软件包），`diana_hardware` 依赖该版本
 
 ROS 2 章节分别按 Humble 源码和当前的 Jazzy 源码核对启动参数、接口名称、服务与动作。 <!-- jazzy -->
 ROS 2 章节按 Humble 源码核对启动参数、接口名称、服务与动作。 <!-- no-jazzy -->
