@@ -45,7 +45,7 @@ The yaml files of the three robot types are structurally identical and differ on
 
 | Argument | Default | Description |
 | --- | --- | --- |
-| `robot_type` | Required | Robot type: `diana3`, `diana7`, or `diana7g2`, matching your robot |
+| `robot_type` | Required | Robot type: `diana3`, `diana7`, or `diana7g2`, matching your robot. A value without a matching directory under `config/` makes the launch file fail immediately with `Unsupported robot_type` and the list of supported types |
 | `robot_ip` | Required | Hostname or IP address of the robot. With fake hardware the address is not connected to, but the argument must still be passed |
 | `use_fake_hardware` | `false` | Use `mock_components/GenericSystem` instead of real hardware |
 | `fake_sensor_commands` | `false` | Fake sensor command switch passed to xacro |
@@ -151,7 +151,7 @@ For the `joint_impedance_with_ik_example_controller` of [diana_example_controlle
 
 ## Tests
 
-`test/` contains two MoveIt planning smoke tests, `test_diana3_moveit_planning_smoke.py` and `test_diana7g2_moveit_planning_smoke.py`. They start `moveit.launch.py` with fake hardware, send a joint goal to `diana3_arm` or `diana7g2_arm` through the `MoveGroup` action (plan only, `plan_only`), and check the planning result. They run under an isolated `ROS_DOMAIN_ID` with a 120 s timeout:
+`test/` contains two kinds of tests. `test_moveit_launch_logic.py` calls the generate functions of `moveit.launch.py` and `move_group.launch.py` directly without starting any process, and checks, for every arm type, which config files, controllers and parameters the launch file hands to each node. `test_moveit_planning_smoke.py` is the MoveIt planning smoke test: it starts `moveit.launch.py` with fake hardware, sends a joint goal to `<robot_type>_arm` through the `MoveGroup` action (plan only, `plan_only`), and checks the planning result. It runs once each for `diana3`, `diana7` and `diana7g2`, under an isolated `ROS_DOMAIN_ID` with a 120 s timeout:
 
 ```bash
 colcon test --packages-select diana_moveit_config

@@ -49,13 +49,13 @@ All commands in this section run in simulation and do not connect to a real arm.
 ros2 launch diana_gazebo_bringup visualize_diana_robot.launch.py robot_type:=diana3
 ```
 
-This starts Gazebo with an empty world, `robot_state_publisher`, `joint_state_publisher`, and RViz, and spawns the robot into the world. The model is expanded directly from the single-arm entry of `diana_description` with `gazebo:=true` and contains no `ros2_control` configuration; although the launch file tries to activate `joint_state_broadcaster` after spawning the robot, no controller is loaded, so nothing holds the pose and, with gravity in Gazebo, the arm collapses under its own weight. RViz starts with `base_link` as its fixed frame, while the root link of this model is `world`; the two do not match, so the model is not displayed correctly in RViz. Change Fixed Frame to `world` and it displays normally.
+This starts Gazebo with an empty world, `robot_state_publisher`, `joint_state_publisher`, and RViz, and spawns the robot into the world. The model is expanded directly from the single-arm entry of `diana_description` with `gazebo:=true` and contains no `ros2_control` configuration; although the launch file tries to activate `joint_state_broadcaster` after spawning the robot, no controller is loaded, so nothing holds the pose and, with gravity in Gazebo, the arm collapses under its own weight. RViz starts with `world` as its fixed frame, which is the root link of this model, so the model displays correctly right away.
 
 ```{figure} ../../../_static/images/ros2-humble-visualize.png
-:alt: diana3 collapsing under gravity in Gazebo, and displayed correctly in RViz with Fixed Frame set to world
+:alt: diana3 collapsing under gravity in Gazebo, and displayed correctly in RViz with world as the fixed frame
 :width: 100%
 
-`diana3` in Gazebo (left) and RViz (right). In Gazebo nothing holds the pose, so the arm collapses under gravity; in RViz the model displays normally once Fixed Frame is set to `world`, and its pose differs from the collapsed pose in Gazebo.
+`diana3` in Gazebo (left) and RViz (right). In Gazebo nothing holds the pose, so the arm collapses under gravity; RViz uses `world` as its fixed frame and the model displays normally, and its pose differs from the collapsed pose in Gazebo.
 ```
 
 ### Simulation with an Example Controller

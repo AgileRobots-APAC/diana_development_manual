@@ -6,7 +6,7 @@ See [Development Setup](../development.md).
 
 ## Package Overview
 
-`diana_hardware` (version `2.7.0`) is the `ros2_control` hardware plugin for Diana robots. It implements the `hardware_interface::SystemInterface` plugin `diana_hardware/DianaHardwareInterface` (class `diana_hardware::DianaHardwareInterface`, registered through `diana_hardware.xml`) on top of libfranka robot communication, and also ships the `ros2_control` xacro macro library that declares the interfaces the plugin exports. It depends on `libfranka`, `rclcpp`, `rclcpp_action`, `rclcpp_components`, `diana_msgs`, `std_srvs`, `hardware_interface` and `pluginlib`.
+`diana_hardware` (version `2.7.0`) is the `ros2_control` hardware plugin for Diana robots. It implements the `hardware_interface::SystemInterface` plugin `diana_hardware/DianaHardwareInterface` (class `diana_hardware::DianaHardwareInterface`, registered through `diana_hardware.xml`) on top of libfranka for diana robot communication, and also ships the `ros2_control` xacro macro library that declares the interfaces the plugin exports. It depends on `libdiana` (libfranka for diana), `rclcpp`, `rclcpp_action`, `rclcpp_components`, `diana_msgs`, `std_srvs`, `hardware_interface` and `pluginlib`.
 
 The package provides:
 
@@ -14,7 +14,7 @@ The package provides:
 - **The xacro macro library** in `ros2_control/`: `diana_arm.ros2_control.xacro` and `diana_ros2_control_macros.xacro`.
 - **A parameter service node** (`service_server`) that wraps the `Set*` services from [diana_msgs](diana_msgs.md) and provides the `set_default_behavior` service, which restores the default stiffness of the robot type.
 - **An action server node** (`action_server`) that serves the `ErrorRecovery` action.
-- **A libfranka logger bridge** (`RosLibfrankaLogger`) that forwards libfranka log messages to the ROS 2 logger.
+- **A libfranka logger bridge** (`RosLibfrankaLogger`) that forwards libfranka for diana log messages to the ROS 2 logger.
 
 The plugin is normally loaded by the `ros2_control_node` that [diana_bringup](diana_bringup.md) starts. Controllers should not talk to the plugin directly; use the [semantic components](diana_semantic_components.md) instead of raw interface names.
 
@@ -162,8 +162,18 @@ The plugin reads these parameters from the `hardware` block in `on_init`:
 | --- | --- | --- |
 | `version` | yes | version of the `ros2_control` interface description, `major.minor.patch`. The major version must be `1`; otherwise initialization fails with a message asking you to update the URDF (`diana_description`) |
 | `robot_ip` | yes | hostname or IP address of the robot; initialization fails if it is missing or the connection cannot be established (`Could not connect to robot`) |
-| `robot_type` | should be set (deprecation warning if missing) | one of `diana3`, `diana7` or `diana7g2`. If it is missing, the plugin logs a deprecation warning and uses `diana3`. The value must equal the robot type reported by the connected robot (the `name` attribute of the `<robot>` element of the URDF the robot returns); otherwise, or if that URDF cannot be read, initialization fails |
+| `robot_type` | should be set (deprecation warning if missing) | one of `diana3`, `diana7` or `diana7g2`. If it is missing, the plugin logs a deprecation warning and uses `diana3`. The plugin uses it to select the libdiana arm type (`franka::ArmType`) and with it the rate limits; an unsupported value fails initialization with `Invalid 'robot_type' parameter`. On connect the value is also compared with the robot type reported by the connected robot (the `name` attribute of the `<robot>` element of the URDF the robot returns); on a mismatch (`franka::ArmTypeMismatchException`), or if that URDF cannot be read, initialization fails, so the limits of the wrong arm are never applied |
 | `prefix` | no | prefix of the robot-level and Cartesian/elbow state interface names (`<P><T>/robot_state`, `<P>0/cartesian_pose_state`, ...); empty if unset. The bringup xacro macro sets it from `arm_prefix` |
+
+When `robot_type` does not match the connected robot, `ros2_control_node` prints three log lines in the terminal that started the launch (in the example below `robot_type` is `diana7` while a diana3 is connected):
+
+```text
+[ros2_control_node-2] [ERROR] [DianaHardwareInterface]: libfranka robot: Arm type mismatch: the robot was created as 'diana7' but the connected robot reports 'diana3'. Use the correct ArmType.
+[ros2_control_node-2] [FATAL] [DianaHardwareInterface]: The 'robot_type' parameter in the URDF does not match that of the real robot.
+[ros2_control_node-2] [FATAL] [DianaHardwareInterface]: libfranka robot: Arm type mismatch: the robot was created as 'diana7' but the connected robot reports 'diana3'. Use the correct ArmType.
+```
+
+The first line comes from libfranka itself and the other two from the plugin. After these messages the hardware interface fails to initialize; set `robot_type` to the model of the connected robot and launch again.
 
 During `on_init` the plugin also starts two ROS 2 nodes in its own executor thread (`DianaExecutor`, see the Parameter Services and Action Server sections below).
 
@@ -180,7 +190,7 @@ During `on_init` the plugin also starts two ROS 2 nodes in its own executor thre
 | Cartesian pose rate limiter and low-pass filter | off |
 | low-pass cut-off frequency | 100 Hz |
 
-The rate limiters and low-pass filters use the limit constants and functions of the linked libfranka (`franka::limitRate`, `franka::lowpassFilter`, `franka::cartesianLowpassFilter`).
+The rate limiters and low-pass filters use the functions of libdiana (`franka::limitRate`, `franka::lowpassFilter`, `franka::cartesianLowpassFilter`). The limits come from `franka::RateLimits` (`franka::rateLimitsFor`) of the arm type selected by `robot_type`: diana3, diana7 and diana7g2 each use their own limits instead of compile-time constants. The on/off switches in the table above are still fixed.
 
 ```{note}
 If the process is not running on a real-time kernel, the plugin logs a notice and continues with real-time enforcement disabled (`franka::RealtimeConfig::kIgnore`). A real-time kernel is strongly recommended; see [Real-time Network](../../../fci/realtime_network.md).

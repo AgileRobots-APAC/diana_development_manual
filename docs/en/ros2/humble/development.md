@@ -12,10 +12,10 @@ ROS 2 Humble is based on Ubuntu 22.04, and we strongly recommend using `diana_ro
 | --- | --- |
 | Ubuntu | 22.04 |
 | ROS 2 | Humble |
-| libfranka | 0.18.2 (the only version currently supported) |
-| [diana_description](https://github.com/AgileRobots-APAC/diana_description.git) | The version pinned by `dependency.repos` in the source root (tag `0.2.1`) |
+| libfranka for diana | 1.0.0 (the only version currently supported; a fork of libfranka 0.18.2, ROS package `libdiana`) |
+| [diana_description](https://github.com/AgileRobots-APAC/diana_description.git) | The version pinned by `dependency.repos` in the source root (tag `0.2.3`) |
 
-Other libfranka versions are not supported; `dependency.repos` fixes libfranka to 0.18.2 (vcs imports it).
+Do not build or run `diana_ros2` against an older libfranka. `dependency.repos` imports [libfranka for diana](https://github.com/AgileRobots-APAC/libfranka_for_diana.git) (pinned to tag `v1.0.0`); its `libdiana` package provides the CMake package `Diana`, and the headers and the `franka::` namespace are unchanged. The arm type is selected at runtime from `robot_type`, so one workspace serves all Diana models and switching models needs no rebuild.
 
 ## Install ROS 2 and Development Tools
 
@@ -38,7 +38,7 @@ cd ~/diana_ros2_ws
 git clone -b humble https://github.com/AgileRobots-APAC/diana_ros2.git src
 ```
 
-The `dependency.repos` file in the source root lists dependencies that are not part of the repository, including libfranka pinned to `0.18.2` and `diana_description`. Import them with `vcs`:
+The `dependency.repos` file in the source root lists dependencies that are not part of the repository, including libfranka for diana pinned to `v1.0.0` (the `libdiana` package) and `diana_description` pinned to `0.2.3`. Import them with `vcs`:
 
 ```bash
 vcs import src < src/dependency.repos --recursive --skip-existing
@@ -79,7 +79,7 @@ sudo apt install -y \
   libignition-plugin-dev
 ```
 
-`diana_gazebo_hardware` additionally depends on `pinocchio`, `libfranka`, `hardware_interface`, `realtime_tools` and others, which the `rosdep install` step above has already installed. When you use the container described below, these dependencies are already included in the image.
+`diana_gazebo_hardware` additionally depends on `pinocchio`, `libdiana`, `hardware_interface`, `realtime_tools` and others, which the `rosdep install` step above has already installed. When you use the container described below, these dependencies are already included in the image.
 
 ## Configure Realtime Permissions
 

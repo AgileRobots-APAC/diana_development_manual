@@ -303,7 +303,6 @@ ros2 action send_goal /NS_1/action_server/error_recovery diana_msgs/action/Error
 | 模拟硬件集成 | 否 | `test_fake_hardware_controllers.py` |
 | 接口校验 | 否 | `test_diana_arm_interfaces.py`、`test_xacro_path_resolution.py`、`test_gazebo_wrapper_expansion.py` |
 | launch 文件解析 | 否 | `test_launch_file_parsing.py` |
-| Teleop 管路（Joy 到 `cmd_vel`） | 否 | `test_teleop_plumbing.py`（未在 `CMakeLists.txt` 中注册） |
 | 真实硬件冒烟测试 | 是 | `test_hardware_example_controllers.py`、`test_hardware_generic_controller.py` |
 
 `test/config/` 中的 YAML 是各测试场景使用的机器人配置文件，例如 `test_fake_hardware_diana.config.yaml` 以模拟硬件同时定义 `diana3`、`diana7`、`diana7g2` 三个条目。
@@ -315,7 +314,7 @@ colcon test --packages-select diana_bringup \
   --ctest-args --exclude-regex 'test_hardware'
 ```
 
-硬件测试通过 CMake 变量 `ROBOT_TYPE`（`diana3`、`diana7` 或 `diana7g2`，默认 `diana3`，须与 libfranka 构建所针对的机型一致）和 `ROBOT_IP`（默认 `172.16.0.1`）指定机型与机器人地址：
+硬件测试通过 CMake 变量 `ROBOT_TYPE`（`diana3`、`diana7` 或 `diana7g2`，默认 `diana3`，须与所连接的机器人一致）和 `ROBOT_IP`（默认 `172.16.0.1`，可以是 IP 地址或主机名）指定机型与机器人地址。机型在运行时选择，所以同一次构建可以测试任意机型，换机型只需要重新设置这两个变量：
 
 ```bash
 colcon build --packages-select diana_bringup \
@@ -334,3 +333,5 @@ Summary: 1 package finished [6min 15s]
 ```
 
 硬件测试需要连接真实机器人，耗时较长（上面的示例约 6 分钟）。`Finished` 只表示 `colcon test` 执行完毕，不代表测试通过，用 `colcon test-result --verbose` 查看每个测试的结果。
+
+要一次测试所有能连通的机械臂，可以在工作空间根目录构建后运行 `src/diana_ros2/scripts/run_hardware_tests.sh [domain]`。脚本按主机名 `<robot_type>.<domain>`（例如 `diana3.agile.test`）依次访问 `diana3`、`diana7` 和 `diana7g2`，主机名需要先写进测试 PC 的 `/etc/hosts`；`domain` 省略时取环境变量 `DIANA_TEST_DOMAIN`，再省略则为 `agile.test`。无法解析主机名或 ping 不通的机械臂会被跳过，每台机械臂的 JUnit 结果复制到 `reports/<robot_type>/`。

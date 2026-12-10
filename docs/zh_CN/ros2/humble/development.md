@@ -12,10 +12,10 @@ ROS 2 Humble 基于 Ubuntu 22.04，强烈建议在 Ubuntu 22.04 上使用 `diana
 | --- | --- |
 | Ubuntu | 22.04 |
 | ROS 2 | Humble |
-| libfranka | 0.18.2（目前唯一支持的版本） |
-| [diana_description](https://github.com/AgileRobots-APAC/diana_description.git) | 源码根目录 `dependency.repos` 中固定的版本（tag `0.2.1`） |
+| libfranka for diana | 1.0.0（目前唯一支持的版本；基于 libfranka 0.18.2 的 fork，ROS 软件包名 `libdiana`） |
+| [diana_description](https://github.com/AgileRobots-APAC/diana_description.git) | 源码根目录 `dependency.repos` 中固定的版本（tag `0.2.3`） |
 
-不支持其他版本的 libfranka；`dependency.repos` 已将 libfranka 固定为 0.18.2（由 vcs 导入）。
+不能用旧版 libfranka 编译或运行 `diana_ros2`。`dependency.repos` 导入 [libfranka for diana](https://github.com/AgileRobots-APAC/libfranka_for_diana.git)（固定 tag `v1.0.0`），其中的 `libdiana` 软件包提供 CMake 包 `Diana`；头文件和 `franka::` 命名空间保持不变。机型在运行时按 `robot_type` 选择，同一个工作空间可以用于所有 Diana 机型，换机型不需要重新编译。
 
 ## 安装 ROS 2 与开发工具
 
@@ -38,7 +38,7 @@ cd ~/diana_ros2_ws
 git clone -b humble https://github.com/AgileRobots-APAC/diana_ros2.git src
 ```
 
-源码根目录的 `dependency.repos` 记录了不在仓库内的依赖，包括固定到 `0.18.2` 的 libfranka 和 `diana_description`。用 `vcs` 导入：
+源码根目录的 `dependency.repos` 记录了不在仓库内的依赖，包括固定到 `v1.0.0` 的 libfranka for diana（`libdiana` 软件包）和固定到 `0.2.3` 的 `diana_description`。用 `vcs` 导入：
 
 ```bash
 vcs import src < src/dependency.repos --recursive --skip-existing
@@ -79,7 +79,7 @@ sudo apt install -y \
   libignition-plugin-dev
 ```
 
-`diana_gazebo_hardware` 还依赖 `pinocchio`、`libfranka`、`hardware_interface`、`realtime_tools` 等，它们已经由上一步的 `rosdep install` 安装。使用下文的容器时，这些依赖已经包含在镜像中。
+`diana_gazebo_hardware` 还依赖 `pinocchio`、`libdiana`、`hardware_interface`、`realtime_tools` 等，它们已经由上一步的 `rosdep install` 安装。使用下文的容器时，这些依赖已经包含在镜像中。
 
 ## 配置实时权限
 

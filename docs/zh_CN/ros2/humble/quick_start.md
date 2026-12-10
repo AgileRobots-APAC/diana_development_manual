@@ -49,13 +49,13 @@ diana_semantic_components
 ros2 launch diana_gazebo_bringup visualize_diana_robot.launch.py robot_type:=diana3
 ```
 
-该命令启动 Gazebo 的空世界、`robot_state_publisher`、`joint_state_publisher` 和 RViz，并在空世界中生成机器人。模型由 `diana_description` 的单臂入口以 `gazebo:=true` 直接展开，不含 `ros2_control` 配置；启动文件在生成机器人后虽然会尝试激活 `joint_state_broadcaster`，但不会加载任何控制器，没有控制器保持姿态，Gazebo 有重力，机械臂会在重力作用下倒下。RViz 以 `base_link` 为固定坐标系启动，而该模型的根连杆是 `world`，两者对不上，RViz 中模型的显示不正确；把 Fixed Frame 改为 `world` 后即可正常显示。
+该命令启动 Gazebo 的空世界、`robot_state_publisher`、`joint_state_publisher` 和 RViz，并在空世界中生成机器人。模型由 `diana_description` 的单臂入口以 `gazebo:=true` 直接展开，不含 `ros2_control` 配置；启动文件在生成机器人后虽然会尝试激活 `joint_state_broadcaster`，但不会加载任何控制器，没有控制器保持姿态，Gazebo 有重力，机械臂会在重力作用下倒下。RViz 以 `world` 为固定坐标系启动，与该模型的根连杆 `world` 一致，模型直接正常显示。
 
 ```{figure} ../../../_static/images/ros2-humble-visualize.png
-:alt: diana3 在 Gazebo 中因重力倒下，RViz 中把 Fixed Frame 设为 world 后正常显示
+:alt: diana3 在 Gazebo 中因重力倒下，RViz 中以 world 为固定坐标系正常显示
 :width: 100%
 
-`diana3` 在 Gazebo（左）和 RViz（右）中的画面。Gazebo 中没有控制器保持姿态，机械臂在重力作用下倒下；RViz 中把 Fixed Frame 设为 `world` 后模型正常显示，姿态与 Gazebo 中倒下的姿态不同。
+`diana3` 在 Gazebo（左）和 RViz（右）中的画面。Gazebo 中没有控制器保持姿态，机械臂在重力作用下倒下；RViz 以 `world` 为固定坐标系，模型正常显示，姿态与 Gazebo 中倒下的姿态不同。
 ```
 
 ### 带示例控制器的仿真

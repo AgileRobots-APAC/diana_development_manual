@@ -6,8 +6,8 @@
 
 | Package | Version | Purpose |
 | --- | --- | --- |
-| `diana_ros2` | 0.1.1 | Meta package that organizes the other Diana ROS 2 packages |
-| [`diana_description`](../../diana_description.md) | tag `0.2.1` (pinned by `dependency.repos`) | Robot description, meshes, and RViz configuration; an external package that does not ship with the source and is imported through `dependency.repos` |
+| `diana_ros2` | 0.1.2 | Meta package that organizes the other Diana ROS 2 packages |
+| [`diana_description`](../../diana_description.md) | tag `0.2.3` (pinned by `dependency.repos`) | Robot description, meshes, and RViz configuration; an external package that does not ship with the source and is imported through `dependency.repos` |
 | [`diana_bringup`](diana_bringup.md) | 2.7.0 | `ros2_control` launch files and runtime configuration |
 | [`diana_example_controllers`](diana_example_controllers.md) | 2.7.0 | Example controllers |
 | [`diana_hardware`](diana_hardware.md) | 2.7.0 | libfranka-based `ros2_control` hardware interface |

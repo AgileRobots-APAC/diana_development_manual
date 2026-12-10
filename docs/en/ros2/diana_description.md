@@ -17,11 +17,11 @@ See the [Humble Development Setup](humble/development.md). `diana_description` i
 `diana_description` provides the 3D models and robot parameters of Diana robots, for visualization, simulation, and generating the URDF and SRDF of a robot. It contains only description content: xacro, meshes, yaml parameters, launch files, and RViz configurations.
 
 ````{only} ros2_jazzy
-`diana_description` is a separate, external package ([diana_description](https://github.com/AgileRobots-APAC/diana_description.git)). It does not ship with the `diana_ros2` source ([diana_ros2](https://github.com/AgileRobots-APAC/diana_ros2.git)). The `humble` and `jazzy` branches both import the same version (tag `0.2.1`) through `dependency.repos` in the source root, and this page describes that version. The package is licensed under the Apache License 2.0. Both distributions share this one description; the few differences are marked where they occur.
+`diana_description` is a separate, external package ([diana_description](https://github.com/AgileRobots-APAC/diana_description.git)). It does not ship with the `diana_ros2` source ([diana_ros2](https://github.com/AgileRobots-APAC/diana_ros2.git)). The `humble` branch imports tag `0.2.3` through `dependency.repos` in the source root and the `jazzy` branch imports tag `0.2.1`. 0.2.3 only updates the inertial parameters of diana3 and diana7g2 and adds one collision-check exception to the Duo SRDF, so this page applies to both versions. The package is licensed under the Apache License 2.0. Both distributions share this one description; the few differences are marked where they occur.
 ````
 
 ````{only} not ros2_jazzy
-`diana_description` is a separate, external package ([diana_description](https://github.com/AgileRobots-APAC/diana_description.git)). It does not ship with the `diana_ros2` source ([diana_ros2](https://github.com/AgileRobots-APAC/diana_ros2.git)). The `humble` branch imports it through `dependency.repos` in the source root (tag `0.2.1`), and this page describes that version. The package is licensed under the Apache License 2.0.
+`diana_description` is a separate, external package ([diana_description](https://github.com/AgileRobots-APAC/diana_description.git)). It does not ship with the `diana_ros2` source ([diana_ros2](https://github.com/AgileRobots-APAC/diana_ros2.git)). The `humble` branch imports it through `dependency.repos` in the source root (tag `0.2.3`), and this page describes that version. The package is licensed under the Apache License 2.0.
 ````
 
 ````{only} ros2_jazzy

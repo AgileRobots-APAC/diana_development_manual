@@ -25,7 +25,7 @@
 语义组件的位置：左侧是 `diana_hardware` 导出的接口，中间是本软件包的类，右侧是使用这些类的软件包和示例控制器。
 ```
 
-本软件包（版本 `2.7.0`）编译为共享库 `diana_semantic_components`。`package.xml` 声明的依赖为 `rclcpp`、`diana_msgs`、`sensor_msgs`、`geometry_msgs`、`hardware_interface`、`controller_interface`、`diana_hardware`、`rclcpp_lifecycle`、`urdf` 和 `eigen`；`CMakeLists.txt` 还要求 libfranka（`find_package(Franka 0.13.0 REQUIRED)`），`franka::RobotState`、`franka::Frame` 等类型来自 libfranka 的头文件。头文件安装在 `include/diana_semantic_components/` 下。
+本软件包（版本 `2.7.0`）编译为共享库 `diana_semantic_components`。`package.xml` 声明的依赖为 `rclcpp`、`diana_msgs`、`sensor_msgs`、`geometry_msgs`、`hardware_interface`、`controller_interface`、`diana_hardware`、`rclcpp_lifecycle`、`urdf`、`eigen` 和 `libdiana`；`CMakeLists.txt` 要求 `find_package(Diana 1.0.0 REQUIRED)` 并链接 `Diana::Diana`，`franka::RobotState`、`franka::Frame` 等类型来自 libfranka for diana 的头文件。头文件安装在 `include/diana_semantic_components/` 下。
 
 ```{tip}
 在控制器中请使用语义组件，而不是罗列 `diana3_joint1/position`、`0/cartesian_pose_command` 这样的原始接口名。这些类会生成正确的名称（包含机械臂前缀），按它们期望的顺序返回，并替你检查大小和肘部的使用方式。

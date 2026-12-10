@@ -17,11 +17,11 @@
 `diana_description` 提供 Diana 机械臂的三维模型和机器人参数，用于可视化、仿真以及生成机器人的 URDF 和 SRDF。它只包含描述类内容：xacro、网格、yaml 参数、launch 文件和 RViz 配置。
 
 ````{only} ros2_jazzy
-`diana_description` 是独立的外部软件包（[diana_description](https://github.com/AgileRobots-APAC/diana_description.git)），不随 `diana_ros2` 源码（[diana_ros2](https://github.com/AgileRobots-APAC/diana_ros2.git)）提供。`humble` 和 `jazzy` 两个分支都通过源码根目录的 `dependency.repos` 导入同一个版本（tag `0.2.1`），本页内容对应这个版本，许可证为 Apache License 2.0。两个发行版共用这一份描述，仅少数地方有差别，已在文中分别标明。
+`diana_description` 是独立的外部软件包（[diana_description](https://github.com/AgileRobots-APAC/diana_description.git)），不随 `diana_ros2` 源码（[diana_ros2](https://github.com/AgileRobots-APAC/diana_ros2.git)）提供。`humble` 分支通过源码根目录的 `dependency.repos` 导入 tag `0.2.3`，`jazzy` 分支导入 tag `0.2.1`，许可证为 Apache License 2.0。0.2.3 相对 0.2.1 只更新了 diana3 和 diana7g2 的惯性参数，并在 Duo 的 SRDF 中增加了一条碰撞检查例外，本页内容对两个版本都适用。两个发行版共用这一份描述，仅少数地方有差别，已在文中分别标明。
 ````
 
 ````{only} not ros2_jazzy
-`diana_description` 是独立的外部软件包（[diana_description](https://github.com/AgileRobots-APAC/diana_description.git)），不随 `diana_ros2` 源码（[diana_ros2](https://github.com/AgileRobots-APAC/diana_ros2.git)）提供。`humble` 分支通过源码根目录的 `dependency.repos` 导入这个包（tag `0.2.1`），本页内容对应这个版本，许可证为 Apache License 2.0。
+`diana_description` 是独立的外部软件包（[diana_description](https://github.com/AgileRobots-APAC/diana_description.git)），不随 `diana_ros2` 源码（[diana_ros2](https://github.com/AgileRobots-APAC/diana_ros2.git)）提供。`humble` 分支通过源码根目录的 `dependency.repos` 导入这个包（tag `0.2.3`），本页内容对应这个版本，许可证为 Apache License 2.0。
 ````
 
 ````{only} ros2_jazzy

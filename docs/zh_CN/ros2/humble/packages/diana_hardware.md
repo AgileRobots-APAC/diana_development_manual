@@ -8,7 +8,7 @@
 
 ## 软件包概述
 
-`diana_hardware`（版本 `2.7.0`）是 Diana 机器人的 `ros2_control` 硬件插件。它基于 libfranka 的机器人通信实现 `hardware_interface::SystemInterface` 插件 `diana_hardware/DianaHardwareInterface`（类 `diana_hardware::DianaHardwareInterface`，通过 `diana_hardware.xml` 注册），同时提供用于声明插件所导出接口的 `ros2_control` xacro 宏库。依赖 `libfranka`、`rclcpp`、`rclcpp_action`、`rclcpp_components`、`diana_msgs`、`std_srvs`、`hardware_interface` 和 `pluginlib`。
+`diana_hardware`（版本 `2.7.0`）是 Diana 机器人的 `ros2_control` 硬件插件。它基于 libfranka for diana 的机器人通信实现 `hardware_interface::SystemInterface` 插件 `diana_hardware/DianaHardwareInterface`（类 `diana_hardware::DianaHardwareInterface`，通过 `diana_hardware.xml` 注册），同时提供用于声明插件所导出接口的 `ros2_control` xacro 宏库。依赖 `libdiana`（libfranka for diana）、`rclcpp`、`rclcpp_action`、`rclcpp_components`、`diana_msgs`、`std_srvs`、`hardware_interface` 和 `pluginlib`。
 
 软件包包含：
 
@@ -16,7 +16,7 @@
 - `ros2_control/` 下的 **xacro 宏库**：`diana_arm.ros2_control.xacro` 与 `diana_ros2_control_macros.xacro`。
 - **参数服务节点**（`service_server`）：封装 [diana_msgs](diana_msgs.md) 中的 `Set*` 服务，并提供 `set_default_behavior` 服务，用于恢复该机型的默认刚度。
 - **动作服务节点**（`action_server`）：提供 `ErrorRecovery` 动作。
-- **libfranka 日志桥接**（`RosLibfrankaLogger`）：把 libfranka 的日志转发到 ROS 2 日志。
+- **libfranka 日志桥接**（`RosLibfrankaLogger`）：把 libfranka for diana 的日志转发到 ROS 2 日志。
 
 插件通常由 [diana_bringup](diana_bringup.md) 启动的 `ros2_control_node` 加载。控制器不应直接与插件通信，请使用[语义组件](diana_semantic_components.md)，而不是手写原始接口名。
 
@@ -164,8 +164,18 @@ xacro 声明了一个名为 `<P><T>_tcp` 的传感器，状态接口为 `force.x
 | --- | --- | --- |
 | `version` | 是 | `ros2_control` 接口描述版本，格式 `major.minor.patch`。主版本必须为 `1`，否则初始化失败，并提示更新 URDF（`diana_description`） |
 | `robot_ip` | 是 | 机器人主机名或 IP 地址；缺失或无法建立连接（`Could not connect to robot`）时初始化失败 |
-| `robot_type` | 应设置（缺失时给出弃用警告） | 取值 `diana3`、`diana7` 或 `diana7g2`。缺失时插件打印弃用警告并使用 `diana3`。该值必须与所连机器人上报的机型一致（即机器人返回的 URDF 中 `<robot>` 元素的 `name` 属性），不一致或无法读取该 URDF 时初始化失败 |
+| `robot_type` | 应设置（缺失时给出弃用警告） | 取值 `diana3`、`diana7` 或 `diana7g2`。缺失时插件打印弃用警告并使用 `diana3`。插件用它选择 libdiana 的机型（`franka::ArmType`），并据此决定限速参数；取值不受支持时初始化失败，日志为 `Invalid 'robot_type' parameter`。连接时该值还会与所连机器人上报的机型（即机器人返回的 URDF 中 `<robot>` 元素的 `name` 属性）比较，不一致（`franka::ArmTypeMismatchException`）或无法读取该 URDF 时初始化失败，不会按错误机型的限值运行 |
 | `prefix` | 否 | 机器人级接口以及笛卡尔位姿/肘部状态接口的名称前缀（`<P><T>/robot_state`、`<P>0/cartesian_pose_state` 等）；未设置时为空。bringup 的 xacro 宏根据 `arm_prefix` 设置它 |
+
+`robot_type` 与所连机器人不一致时，启动终端里 `ros2_control_node` 会连续打印三条日志（下面的例子是 `robot_type` 设为 `diana7`，实际连接的是 diana3）：
+
+```text
+[ros2_control_node-2] [ERROR] [DianaHardwareInterface]: libfranka robot: Arm type mismatch: the robot was created as 'diana7' but the connected robot reports 'diana3'. Use the correct ArmType.
+[ros2_control_node-2] [FATAL] [DianaHardwareInterface]: The 'robot_type' parameter in the URDF does not match that of the real robot.
+[ros2_control_node-2] [FATAL] [DianaHardwareInterface]: libfranka robot: Arm type mismatch: the robot was created as 'diana7' but the connected robot reports 'diana3'. Use the correct ArmType.
+```
+
+第一条来自 libfranka 自身的日志，后两条来自插件。出现这些日志后硬件接口初始化失败，把 `robot_type` 改成所连机器人的型号后重新启动即可。
 
 `on_init` 期间，插件还会在自己的执行器线程（`DianaExecutor`）中启动两个 ROS 2 节点（见下文参数服务与动作服务两节）。
 
@@ -182,7 +192,7 @@ xacro 声明了一个名为 `<P><T>_tcp` 的传感器，状态接口为 `force.x
 | 笛卡尔位姿限速与低通滤波 | 关 |
 | 低通截止频率 | 100 Hz |
 
-限速与低通滤波使用所链接 libfranka 中的限值常量和函数（`franka::limitRate`、`franka::lowpassFilter`、`franka::cartesianLowpassFilter`）。
+限速与低通滤波使用 libdiana 中的函数（`franka::limitRate`、`franka::lowpassFilter`、`franka::cartesianLowpassFilter`）。限值按 `robot_type` 选择的机型取自 `franka::RateLimits`（`franka::rateLimitsFor`），diana3、diana7 和 diana7g2 各用自己的限值，不再是编译期固定的常量；上表中的开关仍然是固定的。
 
 ```{note}
 如果进程没有运行在实时内核上，插件会打印提示并在关闭实时强制（`franka::RealtimeConfig::kIgnore`）的情况下继续运行。强烈建议使用实时内核，参见[实时网络](../../../fci/realtime_network.md)。

@@ -23,7 +23,7 @@ See [Development Setup](../development.md). The source repository is [diana_ros2
 Where the semantic components sit: the interfaces exported by `diana_hardware` on the left, the classes of this package in the middle, and the packages and example controllers that use them on the right.
 ```
 
-The package (version `2.7.0`) builds the shared library `diana_semantic_components`. The dependencies declared in `package.xml` are `rclcpp`, `diana_msgs`, `sensor_msgs`, `geometry_msgs`, `hardware_interface`, `controller_interface`, `diana_hardware`, `rclcpp_lifecycle`, `urdf` and `eigen`; `CMakeLists.txt` also requires libfranka (`find_package(Franka 0.13.0 REQUIRED)`), and types such as `franka::RobotState` and `franka::Frame` come from the libfranka headers. Headers are installed under `include/diana_semantic_components/`.
+The package (version `2.7.0`) builds the shared library `diana_semantic_components`. The dependencies declared in `package.xml` are `rclcpp`, `diana_msgs`, `sensor_msgs`, `geometry_msgs`, `hardware_interface`, `controller_interface`, `diana_hardware`, `rclcpp_lifecycle`, `urdf`, `eigen` and `libdiana`; `CMakeLists.txt` requires `find_package(Diana 1.0.0 REQUIRED)` and links `Diana::Diana`, and types such as `franka::RobotState` and `franka::Frame` come from the libfranka for diana headers. Headers are installed under `include/diana_semantic_components/`.
 
 ```{tip}
 Use the semantic components in your controllers instead of listing raw interface names such as `diana3_joint1/position` or `0/cartesian_pose_command`. The classes build the correct names (including the arm prefix), return them in the order they expect, and check sizes and elbow usage for you.

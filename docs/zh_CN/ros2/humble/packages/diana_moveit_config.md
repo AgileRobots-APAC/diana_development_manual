@@ -47,7 +47,7 @@
 
 | 参数 | 默认值 | 说明 |
 | --- | --- | --- |
-| `robot_type` | 必填 | 机型：`diana3`、`diana7` 或 `diana7g2`，与所用机器人一致 |
+| `robot_type` | 必填 | 机型：`diana3`、`diana7` 或 `diana7g2`，与所用机器人一致。取值不在 `config/` 下的机型目录中时，启动文件立即报 `Unsupported robot_type` 并列出支持的机型 |
 | `robot_ip` | 必填 | 机器人的主机名或 IP 地址。使用模拟硬件时不会连接该地址，但这个参数仍然必须传入 |
 | `use_fake_hardware` | `false` | 使用 `mock_components/GenericSystem` 代替真实硬件 |
 | `fake_sensor_commands` | `false` | 传给 xacro 的模拟传感器命令开关 |
@@ -153,7 +153,7 @@ ros2 launch diana_moveit_config moveit.launch.py robot_type:=diana3 robot_ip:=<r
 
 ## 测试
 
-`test/` 中有两个 MoveIt 规划冒烟测试，`test_diana3_moveit_planning_smoke.py` 和 `test_diana7g2_moveit_planning_smoke.py`。它们以模拟硬件启动 `moveit.launch.py`，通过 `MoveGroup` 动作向 `diana3_arm` 或 `diana7g2_arm` 发送关节目标（仅规划，`plan_only`）并检查规划结果，在独立的 `ROS_DOMAIN_ID` 下运行，超时 120 秒：
+`test/` 中有两类测试。`test_moveit_launch_logic.py` 直接调用 `moveit.launch.py` 和 `move_group.launch.py` 的生成函数，不启动任何进程，对每个机型检查启动文件会交给各节点的配置文件、控制器和参数。`test_moveit_planning_smoke.py` 是 MoveIt 规划冒烟测试：以模拟硬件启动 `moveit.launch.py`，通过 `MoveGroup` 动作向 `<robot_type>_arm` 发送关节目标（仅规划，`plan_only`）并检查规划结果，对 `diana3`、`diana7` 和 `diana7g2` 各运行一次，在独立的 `ROS_DOMAIN_ID` 下运行，超时 120 秒：
 
 ```bash
 colcon test --packages-select diana_moveit_config

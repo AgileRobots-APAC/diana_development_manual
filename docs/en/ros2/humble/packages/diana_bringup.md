@@ -301,7 +301,6 @@ Automatic error recovery only clears the robot's current recoverable error; it d
 | Fake-hardware integration | No | `test_fake_hardware_controllers.py` |
 | Interface validation | No | `test_diana_arm_interfaces.py`, `test_xacro_path_resolution.py`, `test_gazebo_wrapper_expansion.py` |
 | Launch file parsing | No | `test_launch_file_parsing.py` |
-| Teleop plumbing (Joy to `cmd_vel`) | No | `test_teleop_plumbing.py` (not registered in `CMakeLists.txt`) |
 | Real-hardware smoke tests | Yes | `test_hardware_example_controllers.py`, `test_hardware_generic_controller.py` |
 
 The YAML files in `test/config/` are the robot configuration files used by the test scenarios; for example, `test_fake_hardware_diana.config.yaml` defines `diana3`, `diana7`, and `diana7g2` entries on simulated hardware.
@@ -313,7 +312,7 @@ colcon test --packages-select diana_bringup \
   --ctest-args --exclude-regex 'test_hardware'
 ```
 
-The hardware tests take the arm model and robot address from the CMake variables `ROBOT_TYPE` (`diana3`, `diana7`, or `diana7g2`, default `diana3`; it must match the arm libfranka is built for) and `ROBOT_IP` (default `172.16.0.1`):
+The hardware tests take the arm model and robot address from the CMake variables `ROBOT_TYPE` (`diana3`, `diana7`, or `diana7g2`, default `diana3`; it must match the connected robot) and `ROBOT_IP` (default `172.16.0.1`; an IP address or a host name). The arm type is selected at runtime, so one build can test any model; switching models only needs these two variables set again:
 
 ```bash
 colcon build --packages-select diana_bringup \
@@ -332,3 +331,5 @@ Summary: 1 package finished [6min 15s]
 ```
 
 The hardware tests need a real robot and take a while (about 6 minutes in the run above). `Finished` only means `colcon test` has completed, not that the tests passed; run `colcon test-result --verbose` to see the result of each test.
+
+To test every reachable arm in one go, run `src/diana_ros2/scripts/run_hardware_tests.sh [domain]` from the workspace root after building. The script visits `diana3`, `diana7` and `diana7g2` in turn by the host name `<robot_type>.<domain>` (for example `diana3.agile.test`), which must be added to `/etc/hosts` of the test PC first; when `domain` is omitted it uses the environment variable `DIANA_TEST_DOMAIN`, and `agile.test` if that is unset. Arms whose host name cannot be resolved or that do not answer a ping are skipped, and the JUnit results of every tested arm are copied to `reports/<robot_type>/`.

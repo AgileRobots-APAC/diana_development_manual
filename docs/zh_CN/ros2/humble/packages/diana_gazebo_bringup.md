@@ -39,7 +39,7 @@ Gazebo 中使用的是仿真硬件接口，而不是真实机器人的 `diana_ha
 ros2 launch diana_gazebo_bringup visualize_diana_robot.launch.py robot_type:=diana7
 ```
 
-该文件把 `GZ_SIM_RESOURCE_PATH` 设为 `diana_description` 的上级目录，启动 Gazebo（`empty.sdf -r`，写死在文件中）、`robot_state_publisher`（使用 `diana_description` 的 `robots/<robot_type>/<robot_type>.urdf.xacro`，传入 `gazebo:=true` 以及 `hand`、`ee_id`）、生成机器人、RViz（`diana_description` 的 `rviz/visualize_diana.rviz`，固定坐标系 `base_link`），并在生成完成后用 `ros2 control load_controller --set-state active joint_state_broadcaster` 激活 `joint_state_broadcaster`，同时启动 `joint_state_publisher`（`source_list` 为 `joint_states`，频率 30 Hz）。它不加载任何运动控制器，机械臂没有控制器保持姿态，会在 Gazebo 的重力作用下倒下。RViz 的固定坐标系 `base_link` 与模型的根连杆 `world` 不一致，需要在 RViz 中手动改为 `world` 才能正常显示。
+该文件把 `GZ_SIM_RESOURCE_PATH` 设为 `diana_description` 的上级目录，启动 Gazebo（`empty.sdf -r`，写死在文件中）、`robot_state_publisher`（使用 `diana_description` 的 `robots/<robot_type>/<robot_type>.urdf.xacro`，传入 `gazebo:=true` 以及 `hand`、`ee_id`）、生成机器人、RViz（`diana_description` 的 `rviz/visualize_diana.rviz`，启动参数 `-f world` 把固定坐标系设为 `world`），并在生成完成后用 `ros2 control load_controller --set-state active joint_state_broadcaster` 激活 `joint_state_broadcaster`，同时启动 `joint_state_publisher`（`source_list` 为 `joint_states`，频率 30 Hz）。它不加载任何运动控制器，机械臂没有控制器保持姿态，会在 Gazebo 的重力作用下倒下。RViz 的固定坐标系由启动参数 `-f world` 设为 `world`，与模型的根连杆一致，不需要手动修改。
 
 | 参数 | 默认值 | 说明 |
 | --- | --- | --- |
