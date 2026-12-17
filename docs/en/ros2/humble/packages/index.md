@@ -10,7 +10,7 @@
 | [`diana_description`](../../diana_description.md) | tag `0.2.3` (pinned by `dependency.repos`) | Robot description, meshes, and RViz configuration; an external package that does not ship with the source and is imported through `dependency.repos` |
 | [`diana_bringup`](diana_bringup.md) | 2.7.0 | `ros2_control` launch files and runtime configuration |
 | [`diana_example_controllers`](diana_example_controllers.md) | 2.7.0 | Example controllers |
-| [`diana_hardware`](diana_hardware.md) | 2.7.0 | libfranka-based `ros2_control` hardware interface |
+| [`diana_hardware`](diana_hardware.md) | 2.7.0 | libfranka for diana-based `ros2_control` hardware interface |
 | [`diana_moveit_config`](diana_moveit_config.md) | 2.7.0 | MoveIt 2 planning configuration and launch files |
 | [`diana_gazebo_bringup`](diana_gazebo_bringup.md), [`diana_gazebo_hardware`](diana_gazebo_bringup.md) | 2.7.0 | Gazebo launch files, simulation worlds, and the simulated hardware plugin |
 | `diana_gripper` | 2.7.0 | Not supported. A leftover package inherited from franka_ros2 that contains only a build skeleton (`CMakeLists.txt`, `package.xml`, and an empty `__init__.py`) and no functionality; see [Gripper Is Not Supported](../../overview.md) |
