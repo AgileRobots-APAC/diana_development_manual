@@ -152,8 +152,8 @@ def make_config(*, is_english: bool) -> dict[str, object]:
         "html_theme_options": {
             "document_title_en": "Diana Developer Documentation",
             "document_title_zh": "Diana 开发者文档",
-            "repository_url": "https://github.com/AgileRobots-APAC/diana_development_manual",
-            "repository_api": "https://api.github.com/repos/AgileRobots-APAC/diana_development_manual",
+            "repository_url": "https://github.com/AgileRobots-APAC",
+            "discussions_url": "https://github.com/orgs/AgileRobots-APAC/discussions",
             "logo_only": True,
             "prev_next_buttons_location": "both",
             "style_external_links": True,
