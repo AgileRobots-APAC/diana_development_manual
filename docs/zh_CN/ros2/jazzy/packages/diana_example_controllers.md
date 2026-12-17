@@ -28,7 +28,7 @@
 
 | 启动参数 | 默认值 | 说明 |
 |---|---|---|
-| `controller_names` | 无（必填） | 要加载的控制器名称，多个名称用逗号分隔，每个名称对应配置文件中的一台机器人 |
+| `controller_names` | 无（必填） | 要加载的控制器名称，多个名称用逗号分隔，每个名称对应配置文件中的一台机器人；数量不一致时会打印警告，并对所有机器人使用第一个名称 |
 | `robot_config_file` | `diana.config.yaml` | 配置文件名（在 `diana_bringup/config/` 中查找）或完整路径 |
 | `controllers_yaml` | `diana_bringup/config/controllers.yaml` | 控制器参数文件，可替换为自己的文件 |
 | `robot_ips` | 空 | 可选，逗号分隔的 IP 列表，非空时覆盖配置文件中的 `robot_ip` |
@@ -80,7 +80,7 @@ ros2 launch diana_bringup diana_duo.launch.py \
     controller_name:=diana_duo_joint_impedance_example_controller
 ```
 
-双臂配置文件中的 `robot_types`、`arm_prefixes`、`robot_ips` 是长度相同的字符串化列表（例如 `"['diana7g2','diana7g2']"`），`arm_prefixes` 中的值必须互不相同，机型只能是 `diana3`、`diana7` 或 `diana7g2`，并且两条机械臂目前必须为同一机型。启动前必须改成自己的机型和 IP。`diana_duo.launch.py` 还会启动 [diana_selfcollision](diana_selfcollision.md) 的 `self_collision_node`，它是双臂示例所需 `collision_detected` 话题的发布者。
+双臂配置文件中的 `robot_types`、`arm_prefixes`、`robot_ips` 是各含恰好两个元素的字符串化列表（例如 `"['diana7g2','diana7g2']"`），`arm_prefixes` 中的值必须互不相同，机型只能是 `diana3`、`diana7` 或 `diana7g2`，两条机械臂可以是不同机型。启动前必须改成自己的机型和 IP。`diana_duo.launch.py` 还会启动 [diana_selfcollision](diana_selfcollision.md) 的 `self_collision_node`，它是双臂示例所需 `collision_detected` 话题的发布者。
 
 ## 接口与参数约定
 
@@ -167,6 +167,14 @@ ros2 launch diana_bringup diana.example_controllers.launch.py \
 该控制器输出力矩并使机械臂运动，请确认关节 4、5 的运动范围内没有障碍物。
 ```
 
+```{raw} html
+<video controls autoplay loop muted playsinline style="width:100%;max-width:100%;">
+  <source src="../../../_static/videos/ros2-humble-joint-impedance-real-robot.webm" type="video/webm">
+</video>
+```
+
+上面的录屏展示 `joint_impedance_example_controller` 在真实机器人上运行时，RViz 中显示的机器人状态。
+
 ### `joint_impedance_with_ik_example_controller`
 
 类型 `diana_example_controllers/JointImpedanceWithIKExampleController`。让末端位置在 x、z 平面内沿半径 0.1 m 的圆弧运动（周期 10 秒），姿态保持不变。每个控制周期向 MoveIt 的 `compute_ik` 服务（`moveit_msgs/srv/GetPositionIK`）异步请求目标位姿的关节解，再用关节阻抗律加科氏力补偿输出力矩；收到第一个解之前不写命令。请求中的规划组为 `<名称>_arm`，位姿参考坐标系为 `<名称>_link0`。
@@ -184,6 +192,14 @@ ros2 launch diana_bringup diana.joint_impedance_with_ik_example_controller.launc
 ```{warning}
 该控制器输出力矩并使机械臂在笛卡尔空间内运动，需要真实硬件和可用的 `compute_ik` 服务。逆解失败时控制器沿用上一次得到的关节解，并每秒最多记录一次警告。
 ```
+
+```{raw} html
+<video controls autoplay loop muted playsinline style="width:100%;max-width:100%;">
+  <source src="../../../_static/videos/ros2-humble-joint-impedance-with-ik-real-robot.webm" type="video/webm">
+</video>
+```
+
+上面的录屏展示 `joint_impedance_with_ik_example_controller` 在真实 `diana3` 上运行。
 
 ### `joint_position_example_controller`
 
@@ -205,6 +221,14 @@ ros2 launch diana_bringup diana.example_controllers.launch.py \
 该控制器让所有关节同时运动，请确认整个工作空间无障碍物。
 ```
 
+```{raw} html
+<video controls autoplay loop muted playsinline style="width:100%;max-width:100%;">
+  <source src="../../../_static/videos/ros2-humble-joint-position-example.webm" type="video/webm">
+</video>
+```
+
+上面的录屏展示 `joint_position_example_controller` 的运行效果。
+
 ### `joint_velocity_example_controller`
 
 类型 `diana_example_controllers/JointVelocityExampleController`。向 7 个关节的 `velocity` 接口写速度指令：关节 4 和关节 5 以最大 0.1 rad/s、周期 8 秒的角速度运动（两者方向相反），每个周期反向一次，其余关节速度为零。
@@ -225,6 +249,14 @@ ros2 launch diana_bringup diana.example_controllers.launch.py \
 该控制器通过速度接口让机械臂运动，请确认关节 4、5 的运动范围内没有障碍物。
 ```
 
+```{raw} html
+<video controls autoplay loop muted playsinline style="width:100%;max-width:100%;">
+  <source src="../../../_static/videos/ros2-humble-joint-velocity-example.webm" type="video/webm">
+</video>
+```
+
+上面的录屏展示 `joint_velocity_example_controller` 的运行效果。
+
 ### `cartesian_velocity_example_controller`
 
 类型 `diana_example_controllers/CartesianVelocityExampleController`。通过笛卡尔速度接口在 x、z 方向给出线速度：方向角 π/4，峰值 0.05 m/s，周期 4 秒，每个周期反向一次；角速度为零，不使用肘部接口。
@@ -243,6 +275,14 @@ ros2 launch diana_bringup diana.example_controllers.launch.py \
 ```{warning}
 末端会在 x、z 方向上往复运动，请确认末端周围有足够净空。
 ```
+
+```{raw} html
+<video controls autoplay loop muted playsinline style="width:100%;max-width:100%;">
+  <source src="../../../_static/videos/ros2-humble-cartesian-velocity-example.webm" type="video/webm">
+</video>
+```
+
+上面的录屏展示 `cartesian_velocity_example_controller` 的运行效果。
 
 ### `cartesian_pose_example_controller`
 
@@ -263,6 +303,14 @@ ros2 launch diana_bringup diana.example_controllers.launch.py \
 末端会在 x、z 方向上运动约 0.1 m，请确认末端周围有足够净空。
 ```
 
+```{raw} html
+<video controls autoplay loop muted playsinline style="width:100%;max-width:100%;">
+  <source src="../../../_static/videos/ros2-humble-cartesian-pose-example.webm" type="video/webm">
+</video>
+```
+
+上面的录屏展示 `cartesian_pose_example_controller` 的运行效果。
+
 ### `cartesian_orientation_example_controller`
 
 类型 `diana_example_controllers/CartesianOrientationExampleController`。通过笛卡尔位姿指令保持末端位置不变，使末端姿态绕基坐标系 x 轴做最大约 π/4 rad、周期 10 秒的周期转动。
@@ -281,6 +329,14 @@ ros2 launch diana_bringup diana.example_controllers.launch.py \
 ```{warning}
 末端姿态会发生明显转动，请确认末端工具和线缆周围有足够空间。
 ```
+
+```{raw} html
+<video controls autoplay loop muted playsinline style="width:100%;max-width:100%;">
+  <source src="../../../_static/videos/ros2-humble-cartesian-orientation-example.webm" type="video/webm">
+</video>
+```
+
+上面的录屏展示 `cartesian_orientation_example_controller` 的运行效果。
 
 ### `cartesian_pose_elbow_example_controller`
 
@@ -301,6 +357,14 @@ ros2 launch diana_bringup diana.example_controllers.launch.py \
 肘部会明显摆动，请确认肘部周围有足够空间。该控制器需要真实硬件的肘部命令接口。
 ```
 
+```{raw} html
+<video controls autoplay loop muted playsinline style="width:100%;max-width:100%;">
+  <source src="../../../_static/videos/ros2-humble-elbow-example.webm" type="video/webm">
+</video>
+```
+
+上面的录屏展示 `cartesian_pose_elbow_example_controller` 的运行效果。
+
 ### `elbow_example_controller`
 
 类型 `diana_example_controllers/ElbowExampleController`。通过笛卡尔速度接口给出零线速度和零角速度，同时让肘部位置做与 `cartesian_pose_elbow_example_controller` 相同的周期变化，即在速度模式下活动零空间。
@@ -319,6 +383,8 @@ ros2 launch diana_bringup diana.example_controllers.launch.py \
 ```{warning}
 肘部会明显摆动，请确认肘部周围有足够空间。该控制器需要真实硬件的肘部命令接口。
 ```
+
+`elbow_example_controller` 的行为与上一节的 `cartesian_pose_elbow_example_controller` 相似，可参考那里的录屏。
 
 ### `cartesian_impedance_example_controller`
 
@@ -355,6 +421,14 @@ ros2 launch diana_bringup diana.example_controllers.launch.py \
 ```{warning}
 该控制器输出力矩，末端会在 x、z 方向上运动约 0.1 m，受外力时会柔顺地偏离目标。请确认末端周围有足够净空；修改刚度或目标姿态前请确认新值适合当前工况。
 ```
+
+```{raw} html
+<video controls autoplay loop muted playsinline style="width:100%;max-width:100%;">
+  <source src="../../../_static/videos/ros2-jazzy-cartesian-impedance.webm" type="video/webm">
+</video>
+```
+
+上面的录屏展示了 `cartesian_impedance_example_controller` 的运行效果。
 
 ### `model_example_controller`
 
@@ -396,6 +470,13 @@ ros2 launch diana_bringup diana.example_controllers.launch.py \
 
 ```{warning}
 机械臂会从当前姿态运动到目标姿态，所有关节都可能大幅运动，请确认全部工作空间无障碍物。默认目标关节角是代码中的固定值，运行前请确认它适合你的工作空间，必要时在 `controllers.yaml` 中设置 `start_joint_configuration`。
+```
+
+```{figure} ../../../../_static/images/ros2-jazzy-move-to-start.png
+:alt: RViz 中显示的 diana3 起始关节位形
+:width: 100%
+
+`move_to_start_example_controller` 将 `diana3` 移动到起始关节位形后，RViz 中显示的机器人。
 ```
 
 ### `diana_duo_joint_impedance_example_controller`

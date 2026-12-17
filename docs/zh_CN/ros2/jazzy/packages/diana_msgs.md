@@ -78,7 +78,7 @@
 
 ## 服务
 
-所有服务的响应相同：`bool success` 和 `string error`。数组均为固定长度。这些服务由 [diana_hardware](diana_hardware.md) 插件中的 `service_server` 节点提供。
+所有服务的响应相同：`bool success` 和 `string error`。数组均为固定长度。这些服务由 [diana_hardware](diana_hardware.md) 插件中的 `service_server` 节点提供。此外，`cartesian_impedance_example_controller` 自己也提供一个 `SetCartesianStiffness` 服务（见 [diana_example_controllers](diana_example_controllers.md)）。
 
 ### 服务定义
 

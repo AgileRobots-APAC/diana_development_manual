@@ -54,8 +54,8 @@ Diana 机器人没有配套的夹爪，Diana 的 ROS 2 软件包也不提供夹�
 
 ## 共用前提
 
-两个发行版的实机控制都通过 libfranka（FCI）连接机械臂，需要满足相同的前提： <!-- jazzy -->
-实机控制都通过 libfranka（FCI）连接机械臂，需要满足以下前提： <!-- no-jazzy -->
+两个发行版的实机控制都通过 libfranka for diana（FCI）连接机械臂，需要满足相同的前提： <!-- jazzy -->
+实机控制都通过 libfranka for diana（FCI）连接机械臂，需要满足以下前提： <!-- no-jazzy -->
 
 - 示教器处于协作模式，FCI 已开启，参见 [FCI 章节](../fci/overview.md)；
 - 控制 PC 与控制柜网络连通，参见[网络配置](../programming/network.md)；

@@ -51,7 +51,7 @@
 | `load_diana_robot_state_broadcaster` | `true` | 是否在真实硬件下加载 `diana_robot_state_broadcaster` |
 | `controllers_yaml` | `diana_bringup` 的 `config/controllers.yaml` | 控制器参数文件，可替换为自己的文件 |
 
-使用真实硬件时，`diana_hardware` 在连接机器人后检查 URDF 中的 `robot_type` 是否与实际机器人一致，不一致时硬件接口初始化失败；工作空间中的 libfranka 也须按同一机型构建，见[开发准备](../development.md)。
+使用真实硬件时，`diana_hardware` 在连接机器人后检查 URDF 中的 `robot_type` 是否与实际机器人一致，不一致时硬件接口初始化失败；机型在运行时按 `robot_type` 选择，同一份 libfranka for diana 可用于所有机型，换机型无需重新编译，见[开发准备](../development.md)。
 
 使用真实硬件：
 
@@ -210,6 +210,22 @@ ros2 launch diana_bringup diana.joint_impedance_with_ik_example_controller.launc
 ros2 launch diana_bringup diana_duo.launch.py
 ```
 
+RViz 会打开并显示两条机械臂的模型。模型取自配置文件中的 `robot_types`，改 `robot_types` 就会改变显示的内容：
+
+```{figure} ../../../../_static/images/ros2-jazzy-diana-duo-diana3.png
+:alt: RViz 中显示的 diana3_duo
+:width: 100%
+
+`robot_types` 设为 `['diana3','diana3']`：RViz 中的 `diana3_duo` 模型。
+```
+
+```{figure} ../../../../_static/images/ros2-jazzy-diana-duo-diana7g2.png
+:alt: RViz 中显示的 diana7g2_duo
+:width: 100%
+
+`robot_types` 设为 `['diana7g2','diana7g2']`：RViz 中的 `diana7g2_duo` 模型。
+```
+
 运行双臂关节阻抗示例：
 
 ```bash
@@ -225,11 +241,11 @@ ros2 launch diana_bringup diana_duo.launch.py \
 
 ### 双臂配置文件
 
-`diana_duo.config.yaml` 只有一个条目 `DIANA_DUO`，必须包含 `robot_types`、`robot_ips`、`arm_prefixes` 三个字符串列表，否则 launch 会提示改用 `diana.example_controllers.launch.py` 并退出。launch 还会做以下校验：三个列表都必须恰好有两项；`arm_prefixes` 中的前缀不能重复；型号必须是 `diana3`、`diana7`、`diana7g2` 之一；两台机械臂目前必须是同一型号（混合型号暂不支持）。`urdf/diana_duo.urdf.xacro` 按顺序为第 0、1 台机械臂读取这三个列表的对应元素，并在各自的前缀后追加 `_`。
+`diana_duo.config.yaml` 只有一个条目 `DIANA_DUO`，必须包含 `robot_types`、`robot_ips`、`arm_prefixes` 三个字符串列表，否则 launch 会提示改用 `diana.example_controllers.launch.py` 并退出。launch 还会做以下校验：三个列表都必须恰好有两项；`arm_prefixes` 中的前缀不能重复；型号必须是 `diana3`、`diana7`、`diana7g2` 之一；型号列表必须恰好是两项，两台机械臂可以是不同型号（例如左臂 `diana3`、右臂 `diana7`）。`urdf/diana_duo.urdf.xacro` 按顺序为第 0、1 台机械臂读取这三个列表的对应元素，并在各自的前缀后追加 `_`。
 
 | 字段 | 默认值 | 说明 |
 | --- | --- | --- |
-| `robot_types` | `"['diana7g2','diana7g2']"` | 两台机械臂的型号，目前两项必须相同 |
+| `robot_types` | `"['diana3','diana3']"` | 两台机械臂的型号，两项可以相同，也可以不同 |
 | `arm_prefixes` | `"['left','right']"` | 两台机械臂的前缀 |
 | `robot_ips` | `"['192.168.10.75','192.168.10.76']"` | 两台机器人各自的 IP，请按实际填写 |
 | `load_gripper` | `"false"` | 只能为 `"false"`（不支持 `"true"`）；作为 xacro 参数 `hand` 传给 URDF 和 SRDF，见[夹爪不受支持](../../overview.md) |

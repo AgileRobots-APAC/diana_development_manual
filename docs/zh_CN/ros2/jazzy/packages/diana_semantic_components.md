@@ -18,7 +18,7 @@
 | `DianaCartesianPoseInterface` | `diana_cartesian_pose_interface.hpp` | `cartesian_pose_command` / `cartesian_pose_state`（及肘部）接口 |
 | `DianaCartesianVelocityInterface` | `diana_cartesian_velocity_interface.hpp` | `cartesian_velocity`（及肘部）接口 |
 
-本包依赖 `diana_hardware`、`diana_msgs`、`controller_interface`、`hardware_interface`、`realtime_tools`、`rclcpp`、`rclcpp_lifecycle`、`urdf`、`eigen`、`geometry_msgs`、`sensor_msgs`、`std_msgs`、`builtin_interfaces` 和 `libfranka`（CMake 中为 `find_package(Franka 0.18.2)`）；`franka::Frame`、`franka::RobotState` 等类型来自 libfranka。库编译为共享库 `diana_semantic_components`，头文件安装在 `include/diana_semantic_components/` 下。
+本包依赖 `diana_hardware`、`diana_msgs`、`controller_interface`、`hardware_interface`、`realtime_tools`、`rclcpp`、`rclcpp_lifecycle`、`urdf`、`eigen`、`geometry_msgs`、`sensor_msgs`、`std_msgs`、`builtin_interfaces` 和 `libdiana`（libfranka for diana；CMake 中为 `find_package(Diana 1.0.0)`）；`franka::Frame`、`franka::RobotState` 等类型来自 libfranka for diana 的头文件。库编译为共享库 `diana_semantic_components`，头文件安装在 `include/diana_semantic_components/` 下。
 
 ```{tip}
 请在控制器中使用这些语义组件，而不是自己列出 `0/cartesian_pose_command` 之类的原始接口名。这些类会拼出正确的接口名（含 `arm_prefix`），按其预期顺序返回，并检查大小和肘部的使用。

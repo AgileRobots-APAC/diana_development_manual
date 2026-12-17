@@ -78,7 +78,7 @@ Constants for `robot_mode`:
 
 ## Services
 
-All services share the same response: `bool success` and `string error`. Arrays have fixed lengths. The services are provided by the `service_server` node inside the [diana_hardware](diana_hardware.md) plugin.
+All services share the same response: `bool success` and `string error`. Arrays have fixed lengths. The services are provided by the `service_server` node inside the [diana_hardware](diana_hardware.md) plugin. In addition, `cartesian_impedance_example_controller` serves its own `SetCartesianStiffness` service (see [diana_example_controllers](diana_example_controllers.md)).
 
 ### Service Definitions
 

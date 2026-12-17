@@ -6,7 +6,7 @@
 
 请参阅 [开发准备](../development.md)。Gazebo 仿真还需要 `diana_gazebo_bringup` 在 `package.xml` 中声明的运行依赖，主要有 `ros_gz`、`sdformat_urdf`、`joint_state_publisher_gui`、`gz_ros2_control`、`ros2controlcli`、`joint_trajectory_controller`、`joint_state_broadcaster`，以及 `diana_gazebo_hardware`、`diana_description`、`diana_hardware` 和 `diana_example_controllers`。`rosdep install` 会安装其中来自 apt 的部分。
 
-双臂仿真的 `with_sensors:=true` 选项还要用到 `franka_vision_and_manipulation_kit`、`robotiq_description`、`zed_description` 和 `realsense2_description`，这些包不在 `package.xml` 中，需要另行准备。
+双臂仿真的 `with_sensors:=true` 选项还要用到 `franka_vision_and_manipulation_kit`、`robotiq_description`、`zed_description` 和 `realsense2_description`，这些包不在 `package.xml` 中。其中只有 `zed_description` 由 `dependency.repos` 导入，其余请自行确认已在工作空间中提供。
 
 ## 软件包概述
 
@@ -45,7 +45,7 @@ ros2 launch diana_gazebo_bringup visualize_diana_robot.launch.py robot_type:=dia
 
 ```bash
 ros2 launch diana_gazebo_bringup gazebo_diana_arm_example_controller.launch.py \
-  robot_type:=diana7g2 controller:=gravity_compensation_example_controller
+  robot_type:=diana7g2 controller:=joint_impedance_example_controller
 ```
 
 | 参数 | 默认值 | 说明 |
@@ -58,6 +58,14 @@ ros2 launch diana_gazebo_bringup gazebo_diana_arm_example_controller.launch.py \
 | `gz_args` | `-r empty.sdf` | 转发给 `gz_sim.launch.py` 的 Gazebo 参数 |
 | `rviz` | `true` | 是否启动 RViz（`rviz/diana.visualize.rviz`，固定坐标系 `world`） |
 | `gazebo_effort` | `true` | 是否在命令接口中加入 `effort`；为 `true` 时使用 `diana_gazebo_hardware` 插件 |
+
+```{raw} html
+<video controls autoplay loop muted playsinline style="width:100%;max-width:100%;">
+  <source src="../../../_static/videos/ros2-jazzy-gazebo-bringup.webm" type="video/webm">
+</video>
+```
+
+上面的录屏是该命令的运行结果：`diana7g2` 在 Gazebo 中运行 `joint_impedance_example_controller`。
 
 该启动文件的流程：
 
@@ -78,17 +86,25 @@ ros2 launch diana_gazebo_bringup gazebo_diana_duo_example_controller.launch.py r
 | 参数 | 默认值 | 说明 |
 | --- | --- | --- |
 | `robot_type` | `diana7` | 两台机械臂共用的型号：`diana3`、`diana7` 或 `diana7g2` |
-| `left_robot_type`、`right_robot_type` | 空 | 左、右臂型号，为空时取 `robot_type`；目前两者必须相同 |
+| `left_robot_type`、`right_robot_type` | 空 | 左、右臂型号，为空时取 `robot_type`；两臂可以是不同型号 |
 | `namespace` | 空 | 只能为空或 `/`，双臂仿真要求使用根命名空间 |
 | `load_gripper` | `false` | 继承自 franka_ros2 的遗留参数，只能为 `false`（不支持 `true`）；作为 xacro 参数 `hand` 传入，见[夹爪不受支持](../../overview.md) |
 | `diana_hand` | `diana_hand` | 末端执行器 ID（作为 `ee_id` 传给 xacro） |
-| `with_sensors` | `false` | 为 `true` 时使用带视觉与操作套件传感器的模型 `diana_duo_with_sensors.gazebo.urdf.xacro` |
+| `with_sensors` | `false` | 为 `true` 时使用带视觉与操作套件传感器的模型 `diana_duo_with_sensors.gazebo.urdf.xacro`。此模式下两条机械臂在该文件中固定为 `diana7`（`left_robot_type`/`right_robot_type` 不改变传感器模型），并强制不带手爪 |
 | `world` | 空 | `worlds/` 下的 SDF 世界文件名（如 `sensor_demo_world.sdf`）；为空时 `with_sensors` 为 `true` 用 `robot_with_sensors.sdf`，否则用 `empty.sdf` |
 | `gz_args` | `-r` | 附加在世界文件之后转发给 `gz_sim.launch.py` 的 Gazebo 参数 |
 | `rviz` | `true` | 是否启动 RViz（`rviz/diana_duo.visualize.rviz`，固定坐标系 `world`） |
 | `gazebo_effort` | `true` | 是否在命令接口中加入 `effort`；为 `true` 时使用 `diana_gazebo_hardware` 插件 |
 | `controller_mode` | `impedance` | `impedance` 或 `trajectory`，见下文 |
 | `diana_gazebo_description_xml` | 空 | 可选的共享机器人描述，供上层启动文件（如 `moveit_duo_gazebo.launch.py`）传入 |
+
+```{raw} html
+<video controls autoplay loop muted playsinline style="width:100%;max-width:100%;">
+  <source src="../../../_static/videos/ros2-jazzy-gazebo-duo.webm" type="video/webm">
+</video>
+```
+
+上面的录屏是该命令的运行结果：Gazebo 中的 `diana7g2` 双臂模型，使用默认的 `controller_mode`（`impedance`）。
 
 该启动文件的流程：
 
@@ -100,6 +116,50 @@ ros2 launch diana_gazebo_bringup gazebo_diana_duo_example_controller.launch.py r
    - `trajectory`：要求 `gazebo_effort:=false`，按 `config/duo_trajectory_controllers.yaml` 加载 `left_<robot_type>_arm_controller` 和 `right_<robot_type>_arm_controller` 两个轨迹控制器。
 
 双臂描述中左右臂的前缀固定为 `left` 和 `right`。
+
+### MoveIt 与 Gazebo（单臂）
+
+`moveit_gazebo.launch.py` 由 `diana_moveit_config` 提供，把单臂 MoveIt 和 Gazebo 仿真一起启动。RViz 打开后，选择对应机型的规划组（例如 `diana7g2_arm`），设置目标并点击 **Plan & Execute**，即可在 Gazebo 中移动机器人：
+
+```bash
+ros2 launch diana_moveit_config moveit_gazebo.launch.py robot_type:=diana7g2
+```
+
+| 参数 | 默认值 | 说明 |
+| --- | --- | --- |
+| `robot_type` | `diana3` | `diana3`、`diana7` 或 `diana7g2` |
+| `use_rviz` | `true` | 是否启动 RViz |
+| `gz_args` | `-r empty.sdf` | 转发给 Gazebo 的参数 |
+
+它用 `diana_gazebo_bringup` 的 `urdf/diana.gazebo.urdf.xacro`（`gazebo_effort` 为 `false`）只展开一次机器人描述，并把同一份描述传给 `gazebo_diana_arm_example_controller.launch.py`（控制器为 `<robot_type>_arm_controller`，不启动其 RViz）和 `move_group.launch.py`（`use_sim_time` 为 `true`）。
+
+```{raw} html
+<video controls autoplay loop muted playsinline style="width:100%;max-width:100%;">
+  <source src="../../../_static/videos/ros2-jazzy-moveit-gazebo.webm" type="video/webm">
+</video>
+```
+
+上面的录屏是该命令的运行结果：`diana7g2` 的 MoveIt 与 Gazebo 联合仿真。
+
+### MoveIt 与 Gazebo（双臂）
+
+`moveit_duo_gazebo.launch.py` 由 `diana_moveit_config` 提供，把双臂 MoveIt 和 Gazebo 仿真一起启动：
+
+```bash
+ros2 launch diana_moveit_config moveit_duo_gazebo.launch.py
+```
+
+它的参数为 `robot_config_file`（默认 `diana_duo.config.yaml`）、`use_rviz`（默认 `true`）和 `gz_args`（默认 `-r`）。配置文件中的两台机械臂可以是任意一对受支持的型号（`diana3`、`diana7`、`diana7g2`），`arm_prefixes` 必须为 `['left', 'right']`，`namespace` 必须为空。它用 `diana_duo.gazebo.urdf.xacro`（`gazebo_effort` 为 `false`）展开描述，以 `controller_mode:=trajectory` 包含 `gazebo_diana_duo_example_controller.launch.py`，并包含 `move_group_duo.launch.py`（`use_sim_time` 为 `true`，RViz 配置 `moveit_diana_duo_gazebo.rviz`）。
+
+```{raw} html
+<video controls autoplay loop muted playsinline style="width:100%;max-width:100%;">
+  <source src="../../../_static/videos/ros2-jazzy-moveit-gazebo-duo.webm" type="video/webm">
+</video>
+```
+
+上面的录屏是 `ros2 launch diana_moveit_config moveit_duo_gazebo.launch.py` 的运行结果。
+
+RViz 打开后，选择对应的规划组，设置目标并点击 **Plan & Execute**，即可在 Gazebo 中移动机器人。
 
 ## 控制器配置
 
@@ -136,7 +196,7 @@ ros2 launch diana_gazebo_bringup gazebo_diana_duo_example_controller.launch.py r
 `diana_gazebo_hardware` 是一个 `gz_ros2_control` 系统插件，类名 `diana_gazebo_hardware/DianaGazeboHardwareInterface`（基类 `gz_ros2_control::GazeboSimSystemInterface`，库 `diana_gz_hardware_plugins`，当前版本 `3.5.3`）。它通过 pluginlib 加载并包装标准的 `gz_ros2_control/GazeboSimSystem`，把所有关节和传感器逻辑转发给它，并在此基础上增加：
 
 - **重力补偿**：用 `pinocchio` 根据 URDF 构建重力模型，在 `write()` 中把重力力矩叠加到力矩（`effort`）命令上，使力矩控制的关节在仿真中保持重力补偿。
-- **模型和状态接口**：导出 `<prefix><robot_type>` 下的 `robot_model` 与 `robot_state` 状态接口，使依赖模型的控制器（如 `model_example_controller`）能在仿真中激活。模型是由 `diana_description` 的 `robots/<robot_type>/<robot_type>.urdf.xacro` 生成不带前缀的 URDF，再离线构建的 libfranka `franka::Model`；`robot_state` 是根据仿真关节位置和速度合成的 `franka::RobotState`。
+- **模型和状态接口**：导出 `<prefix><robot_type>` 下的 `robot_model` 与 `robot_state` 状态接口，使依赖模型的控制器（如 `model_example_controller`）能在仿真中激活。模型是由 `diana_description` 的 `robots/<robot_type>/<robot_type>.urdf.xacro` 生成不带前缀的 URDF，再离线构建的 libfranka for diana `franka::Model`；`robot_state` 是根据仿真关节位置和速度合成的 `franka::RobotState`。
 - **TCP 力/力矩接口**：导出 `<prefix><robot_type>_tcp` 的六个状态接口 `force.x`、`force.y`、`force.z`、`torque.x`、`torque.y`、`torque.z`，数据来自由测量力矩残差估计的外部力。
 - **笛卡尔位姿接口**：导出 16 个 `<prefix><i>/cartesian_pose_state` 状态接口（列主序 4x4 的 `O_T_EE`）。
 

@@ -8,7 +8,7 @@ See [Development Setup](../development.md).
 
 ## Package Overview
 
-`diana_hardware` is the `ros2_control` hardware plugin for Diana robots. Built on libfranka, it implements the `hardware_interface::SystemInterface` plugin `diana_hardware/DianaHardwareInterface` (registered through `diana_hardware.xml`) and also ships the `ros2_control` xacro macro library that declares the interfaces the plugin exports.
+`diana_hardware` is the `ros2_control` hardware plugin for Diana robots. Built on libfranka for diana (`libdiana`), it implements the `hardware_interface::SystemInterface` plugin `diana_hardware/DianaHardwareInterface` (registered through `diana_hardware.xml`) and also ships the `ros2_control` xacro macro library that declares the interfaces the plugin exports.
 
 The package contains:
 
@@ -16,7 +16,7 @@ The package contains:
 - **The xacro macro library** under `ros2_control/`: `diana_arm.ros2_control.xacro`, `diana_arm_hardware_plugins.xacro` and `diana_ros2_control_macros.xacro`.
 - **The parameter service node** (`service_server`): wraps the `Set*` services from [diana_msgs](diana_msgs.md) and provides the `set_default_behavior` service, which restores the default stiffness for the robot type.
 - **The action server node** (`action_server`): provides the `ErrorRecovery` action.
-- **A libfranka log bridge**: forwards libfranka log output to the ROS 2 logger.
+- **A libfranka log bridge**: forwards libfranka for diana log output to the ROS 2 logger.
 
 The plugin is normally loaded by the `ros2_control_node` started by [diana_bringup](diana_bringup.md). Controllers should not talk to the plugin directly; use the [semantic components](diana_semantic_components.md) instead of hand-written raw interface names.
 
@@ -150,7 +150,7 @@ The single-arm entry file `diana_bringup/urdf/diana.urdf.xacro` includes these m
 </xacro:diana_arm_ros2_control>
 ```
 
-`robot_type` (default `diana7`; `diana3`, `diana7` or `diana7g2`, must match your model), `robot_ip` (empty by default and must be set for a real robot; the default in the `diana_bringup` configuration file is the address of the Diana controller's A network port, `192.168.10.75`), `use_fake_hardware`, `fake_sensor_commands`, `is_async` (default `false`) and `thread_priority` (default `98`) are xacro arguments of this file. `modified_prefix` is derived from `prefix` by the `diana_description` package (an underscore is appended when it is non-empty); that package is not part of this one. With `use_fake_hardware:=true` the generic mock system is used instead of `DianaHardwareInterface` and no robot connection is made. The dual-arm entry file `diana_bringup/urdf/diana_duo.urdf.xacro` calls `diana_arm_ros2_control` once per arm (`arm_prefix` is the corresponding element of `arm_prefixes` plus an underscore) and selects the plugin through `diana_selected_arm_hardware_plugin`; its xacro arguments are `robot_types`, `robot_ips`, `use_fake_hardware`, `fake_sensor_commands`, `is_async` and `thread_priority`.
+`robot_type` (default `diana7`; `diana3`, `diana7` or `diana7g2`, must match the connected robot), `robot_ip` (empty by default and must be set for a real robot; the default in the `diana_bringup` configuration file is the address of the Diana controller's A network port, `192.168.10.75`), `use_fake_hardware`, `fake_sensor_commands`, `is_async` (default `false`) and `thread_priority` (default `98`) are xacro arguments of this file. `modified_prefix` is derived from `prefix` by the `diana_description` package (an underscore is appended when it is non-empty); that package is not part of this one. With `use_fake_hardware:=true` the generic mock system is used instead of `DianaHardwareInterface` and no robot connection is made. The dual-arm entry file `diana_bringup/urdf/diana_duo.urdf.xacro` calls `diana_arm_ros2_control` once per arm (`arm_prefix` is the corresponding element of `arm_prefixes` plus an underscore) and selects the plugin through `diana_selected_arm_hardware_plugin`; its xacro arguments are `robot_types`, `arm_prefixes`, `robot_ips`, `use_fake_hardware`, `fake_sensor_commands`, `is_async` and `thread_priority`.
 
 ## Configuration
 
@@ -162,7 +162,7 @@ The plugin reads the following parameters from the `hardware` block in `on_init`
 | --- | --- | --- |
 | `version` | yes | `ros2_control` interface description version in the form `major.minor.patch`. The major version must be `1`, otherwise initialization fails and asks you to update the URDF |
 | `robot_ip` | yes | Hostname or IP address of the robot; initialization fails if it is missing or the connection cannot be established |
-| `robot_type` | yes (always written by the xacro macro) | `diana3`, `diana7` or `diana7g2`; used to compose the robot-level interface names (`<P><T>/robot_state` etc.). After connecting, the plugin reads the robot's URDF from the robot and compares it with the `name` attribute of the root `<robot>` element; initialization fails on a mismatch or if it cannot be read. If the parameter is missing only a deprecation warning is logged, but the subsequent robot type check fails |
+| `robot_type` | yes (always written by the xacro macro) | `diana3`, `diana7` or `diana7g2`; used to compose the robot-level interface names (`<P><T>/robot_state` etc.). After connecting, the plugin reads the robot's URDF from the robot and compares it with the `name` attribute of the root `<robot>` element; initialization fails on a mismatch (FATAL log "The 'robot_type' parameter in the URDF does not match that of the real robot.") or if it cannot be read. The plugin also uses it to select the libdiana arm type (`franka::ArmType`) and with it the rate limits; an unsupported value fails initialization. If the parameter is missing only a deprecation warning is logged and the plugin falls back to `diana3`, so the robot type check passes only when the connected arm is a `diana3` |
 | `prefix` | no | Prefix for the robot-level interface names; it also determines the namespace of the parameter and action server nodes (see below). Empty when not set |
 
 `diana_real_hardware_plugin` also writes the parameter `arm_prefix`, but the plugin itself only reads `prefix`.
@@ -171,7 +171,7 @@ During `on_init` the plugin also starts two ROS 2 nodes in its own executor thre
 
 ### Command Rate Limiting and Filtering
 
-`robot.hpp` holds optional command post-processing defaults as compile-time constants; there are no corresponding ROS parameters:
+`robot.hpp` holds optional command post-processing defaults; the on/off switches are fixed and there are no corresponding ROS parameters. The limits used by the rate limiters and low-pass filters come from `franka::RateLimits` (`franka::rateLimitsFor`) of the arm type selected by `robot_type`, so diana3, diana7 and diana7g2 each use their own limits and no per-model build is needed:
 
 | Setting | Default |
 | --- | --- |

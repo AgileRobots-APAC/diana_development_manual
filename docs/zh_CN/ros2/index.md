@@ -39,6 +39,16 @@
 - [diana_ros2: Jazzy](jazzy/index.md)
   - [开发准备](jazzy/development.md)
   - [快速开始](jazzy/quick_start.md)
+  - [软件包](jazzy/packages/index.md)
+    - [启动与运行配置](jazzy/packages/diana_bringup.md)
+    - [示例控制器](jazzy/packages/diana_example_controllers.md)
+    - [MoveIt 配置](jazzy/packages/diana_moveit_config.md)
+    - [Gazebo 仿真](jazzy/packages/diana_gazebo_bringup.md)
+    - [硬件接口](jazzy/packages/diana_hardware.md)
+    - [消息、服务与动作](jazzy/packages/diana_msgs.md)
+    - [机器人状态广播器](jazzy/packages/diana_robot_state_broadcaster.md)
+    - [语义组件](jazzy/packages/diana_semantic_components.md)
+    - [自碰撞检测](jazzy/packages/diana_selfcollision.md)
 :::
 
 ```{toctree}

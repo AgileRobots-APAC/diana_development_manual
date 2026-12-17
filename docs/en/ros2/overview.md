@@ -54,8 +54,8 @@ Diana robots come with no matching gripper, and the Diana ROS 2 packages provide
 
 ## Shared Prerequisites
 
-For both distributions, real-robot control connects to the robot through libfranka (FCI) and needs the same prerequisites: <!-- jazzy -->
-Real-robot control connects to the robot through libfranka (FCI) and needs these prerequisites: <!-- no-jazzy -->
+For both distributions, real-robot control connects to the robot through libfranka for diana (FCI) and needs the same prerequisites: <!-- jazzy -->
+Real-robot control connects to the robot through libfranka for diana (FCI) and needs these prerequisites: <!-- no-jazzy -->
 
 - the teach pendant is in Collaborative mode and FCI is enabled, see the [FCI chapter](../fci/overview.md);
 - the control PC can reach the controller, see [Network Setup](../programming/network.md);

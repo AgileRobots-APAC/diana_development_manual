@@ -6,7 +6,7 @@ Package name: `diana_gazebo_bringup`
 
 See [Development Setup](../development.md). Gazebo simulation also needs the runtime dependencies that `diana_gazebo_bringup` declares in its `package.xml`, mainly `ros_gz`, `sdformat_urdf`, `joint_state_publisher_gui`, `gz_ros2_control`, `ros2controlcli`, `joint_trajectory_controller`, `joint_state_broadcaster`, plus `diana_gazebo_hardware`, `diana_description`, `diana_hardware` and `diana_example_controllers`. `rosdep install` installs the apt part of them.
 
-The `with_sensors:=true` option of the dual-arm simulation additionally uses `franka_vision_and_manipulation_kit`, `robotiq_description`, `zed_description` and `realsense2_description`; these packages are not listed in `package.xml` and must be provided separately.
+The `with_sensors:=true` option of the dual-arm simulation additionally uses `franka_vision_and_manipulation_kit`, `robotiq_description`, `zed_description` and `realsense2_description`; these packages are not listed in `package.xml`. Of them, only `zed_description` is imported by `dependency.repos`; make sure the others are available in your workspace.
 
 ## Package Overview
 
@@ -45,7 +45,7 @@ This file starts Gazebo (`empty.sdf -r`, fixed in the file), `robot_state_publis
 
 ```bash
 ros2 launch diana_gazebo_bringup gazebo_diana_arm_example_controller.launch.py \
-  robot_type:=diana7g2 controller:=gravity_compensation_example_controller
+  robot_type:=diana7g2 controller:=joint_impedance_example_controller
 ```
 
 | Argument | Default | Description |
@@ -58,6 +58,14 @@ ros2 launch diana_gazebo_bringup gazebo_diana_arm_example_controller.launch.py \
 | `gz_args` | `-r empty.sdf` | Gazebo arguments forwarded to `gz_sim.launch.py` |
 | `rviz` | `true` | Whether to start RViz (`rviz/diana.visualize.rviz`, fixed frame `world`) |
 | `gazebo_effort` | `true` | Whether to add `effort` to the command interfaces; when `true` the `diana_gazebo_hardware` plugin is used |
+
+```{raw} html
+<video controls autoplay loop muted playsinline style="width:100%;max-width:100%;">
+  <source src="../../../_static/videos/ros2-jazzy-gazebo-bringup.webm" type="video/webm">
+</video>
+```
+
+The recording above shows the result of the command above: `diana7g2` running `joint_impedance_example_controller` in Gazebo.
 
 What this launch file does:
 
@@ -78,17 +86,25 @@ ros2 launch diana_gazebo_bringup gazebo_diana_duo_example_controller.launch.py r
 | Argument | Default | Description |
 | --- | --- | --- |
 | `robot_type` | `diana7` | Model shared by both arms: `diana3`, `diana7` or `diana7g2` |
-| `left_robot_type`, `right_robot_type` | empty | Models of the left and right arm; when empty, `robot_type` is used. Both must currently be the same |
+| `left_robot_type`, `right_robot_type` | empty | Models of the left and right arm; when empty, `robot_type` is used. The two arms may be of different models |
 | `namespace` | empty | Must be empty or `/`; the dual-arm simulation requires the root namespace |
 | `load_gripper` | `false` | A leftover inherited from franka_ros2 that can only be `false` (`true` is not supported); passed to xacro as `hand`; see [Gripper Is Not Supported](../../overview.md) |
 | `diana_hand` | `diana_hand` | End-effector ID (passed to xacro as `ee_id`) |
-| `with_sensors` | `false` | When `true`, uses the model with the Vision and Manipulation Kit sensors, `diana_duo_with_sensors.gazebo.urdf.xacro` |
+| `with_sensors` | `false` | When `true`, uses the model with the Vision and Manipulation Kit sensors, `diana_duo_with_sensors.gazebo.urdf.xacro`. In this mode both arms are fixed to `diana7` in that file (`left_robot_type`/`right_robot_type` do not change the sensor model) and the hand is forced off |
 | `world` | empty | SDF world file name under `worlds/` (such as `sensor_demo_world.sdf`); when empty, `robot_with_sensors.sdf` is used if `with_sensors` is `true`, otherwise `empty.sdf` |
 | `gz_args` | `-r` | Gazebo arguments appended after the world file and forwarded to `gz_sim.launch.py` |
 | `rviz` | `true` | Whether to start RViz (`rviz/diana_duo.visualize.rviz`, fixed frame `world`) |
 | `gazebo_effort` | `true` | Whether to add `effort` to the command interfaces; when `true` the `diana_gazebo_hardware` plugin is used |
 | `controller_mode` | `impedance` | `impedance` or `trajectory`, see below |
 | `diana_gazebo_description_xml` | empty | Optional shared robot description, passed by parent launch files such as `moveit_duo_gazebo.launch.py` |
+
+```{raw} html
+<video controls autoplay loop muted playsinline style="width:100%;max-width:100%;">
+  <source src="../../../_static/videos/ros2-jazzy-gazebo-duo.webm" type="video/webm">
+</video>
+```
+
+The recording above shows the result of the command above: the `diana7g2` dual-arm model in Gazebo with the default `controller_mode` (`impedance`).
 
 What this launch file does:
 
@@ -100,6 +116,50 @@ What this launch file does:
    - `trajectory`: requires `gazebo_effort:=false` and loads the two trajectory controllers `left_<robot_type>_arm_controller` and `right_<robot_type>_arm_controller` from `config/duo_trajectory_controllers.yaml`.
 
 The arm prefixes in the dual-arm description are fixed to `left` and `right`.
+
+### MoveIt with Gazebo (Single Arm)
+
+`moveit_gazebo.launch.py` is provided by `diana_moveit_config` and starts single-arm MoveIt together with the Gazebo simulation. Once RViz opens, select the planning group of your model (for example `diana7g2_arm`), set a goal, and click **Plan & Execute** to move the robot in Gazebo:
+
+```bash
+ros2 launch diana_moveit_config moveit_gazebo.launch.py robot_type:=diana7g2
+```
+
+| Argument | Default | Description |
+| --- | --- | --- |
+| `robot_type` | `diana3` | `diana3`, `diana7` or `diana7g2` |
+| `use_rviz` | `true` | Whether to start RViz |
+| `gz_args` | `-r empty.sdf` | Arguments forwarded to Gazebo |
+
+It expands the robot description once from `urdf/diana.gazebo.urdf.xacro` of `diana_gazebo_bringup` (with `gazebo_effort` set to `false`) and passes the same description to `gazebo_diana_arm_example_controller.launch.py` (controller `<robot_type>_arm_controller`, without its RViz) and to `move_group.launch.py` (with `use_sim_time` set to `true`).
+
+```{raw} html
+<video controls autoplay loop muted playsinline style="width:100%;max-width:100%;">
+  <source src="../../../_static/videos/ros2-jazzy-moveit-gazebo.webm" type="video/webm">
+</video>
+```
+
+The recording above shows the result of the command above: `diana7g2` with MoveIt and Gazebo.
+
+### MoveIt with Gazebo (Dual Arm)
+
+`moveit_duo_gazebo.launch.py` is provided by `diana_moveit_config` and starts dual-arm MoveIt together with the Gazebo simulation:
+
+```bash
+ros2 launch diana_moveit_config moveit_duo_gazebo.launch.py
+```
+
+Its arguments are `robot_config_file` (default `diana_duo.config.yaml`), `use_rviz` (default `true`) and `gz_args` (default `-r`). The two arms in the configuration file may be any pair of supported models (`diana3`, `diana7`, `diana7g2`), `arm_prefixes` must be `['left', 'right']`, and `namespace` must be empty. It expands the description from `diana_duo.gazebo.urdf.xacro` (with `gazebo_effort` set to `false`), includes `gazebo_diana_duo_example_controller.launch.py` with `controller_mode:=trajectory`, and includes `move_group_duo.launch.py` (with `use_sim_time` set to `true` and the RViz configuration `moveit_diana_duo_gazebo.rviz`).
+
+```{raw} html
+<video controls autoplay loop muted playsinline style="width:100%;max-width:100%;">
+  <source src="../../../_static/videos/ros2-jazzy-moveit-gazebo-duo.webm" type="video/webm">
+</video>
+```
+
+The recording above shows the result of `ros2 launch diana_moveit_config moveit_duo_gazebo.launch.py`.
+
+Once RViz opens, select the corresponding planning group, set a goal, and click **Plan & Execute** to move the robot in Gazebo.
 
 ## Controller Configuration
 
@@ -136,7 +196,7 @@ The dual-arm descriptions make the `gz_ros2_control` plugin load `config/control
 `diana_gazebo_hardware` is a `gz_ros2_control` system plugin with the class name `diana_gazebo_hardware/DianaGazeboHardwareInterface` (base class `gz_ros2_control::GazeboSimSystemInterface`, library `diana_gz_hardware_plugins`, current version `3.5.3`). It loads the stock `gz_ros2_control/GazeboSimSystem` through pluginlib, wraps it, forwards all joint and sensor logic to it, and adds:
 
 - **Gravity compensation**: a gravity model is built from the URDF with `pinocchio`, and `write()` adds the gravity torque to the torque (`effort`) commands, so torque-controlled joints stay gravity-compensated in simulation.
-- **Model and state interfaces**: exports the `robot_model` and `robot_state` state interfaces under `<prefix><robot_type>`, so model-dependent controllers (such as `model_example_controller`) can be activated in simulation. The model is a libfranka `franka::Model` built offline from an unprefixed URDF generated from `robots/<robot_type>/<robot_type>.urdf.xacro` of `diana_description`; `robot_state` is a `franka::RobotState` synthesized from the simulated joint positions and velocities.
+- **Model and state interfaces**: exports the `robot_model` and `robot_state` state interfaces under `<prefix><robot_type>`, so model-dependent controllers (such as `model_example_controller`) can be activated in simulation. The model is a libfranka for diana `franka::Model` built offline from an unprefixed URDF generated from `robots/<robot_type>/<robot_type>.urdf.xacro` of `diana_description`; `robot_state` is a `franka::RobotState` synthesized from the simulated joint positions and velocities.
 - **TCP force/torque interfaces**: exports the six state interfaces `force.x`, `force.y`, `force.z`, `torque.x`, `torque.y`, `torque.z` under `<prefix><robot_type>_tcp`, with data from the external force estimated from the measured torque residual.
 - **Cartesian pose interfaces**: exports 16 state interfaces `<prefix><i>/cartesian_pose_state` (the column-major 4x4 `O_T_EE`).
 

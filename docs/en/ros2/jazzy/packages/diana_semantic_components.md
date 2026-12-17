@@ -18,7 +18,7 @@ See [Development Setup](../development.md). The source repository is [diana_ros2
 | `DianaCartesianPoseInterface` | `diana_cartesian_pose_interface.hpp` | the `cartesian_pose_command` / `cartesian_pose_state` (and elbow) interfaces |
 | `DianaCartesianVelocityInterface` | `diana_cartesian_velocity_interface.hpp` | the `cartesian_velocity` (and elbow) interfaces |
 
-The package depends on `diana_hardware`, `diana_msgs`, `controller_interface`, `hardware_interface`, `realtime_tools`, `rclcpp`, `rclcpp_lifecycle`, `urdf`, `eigen`, `geometry_msgs`, `sensor_msgs`, `std_msgs`, `builtin_interfaces` and `libfranka` (`find_package(Franka 0.18.2)` in CMake); types such as `franka::Frame` and `franka::RobotState` come from libfranka. The library is built as the shared library `diana_semantic_components`, and its headers are installed under `include/diana_semantic_components/`.
+The package depends on `diana_hardware`, `diana_msgs`, `controller_interface`, `hardware_interface`, `realtime_tools`, `rclcpp`, `rclcpp_lifecycle`, `urdf`, `eigen`, `geometry_msgs`, `sensor_msgs`, `std_msgs`, `builtin_interfaces` and `libdiana` (libfranka for diana; `find_package(Diana 1.0.0)` in CMake); types such as `franka::Frame` and `franka::RobotState` come from the libfranka for diana headers. The library is built as the shared library `diana_semantic_components`, and its headers are installed under `include/diana_semantic_components/`.
 
 ```{tip}
 Use the semantic components in your controllers instead of listing raw interface names such as `0/cartesian_pose_command`. The classes build the correct names (including `arm_prefix`), return them in the order they expect, and check sizes and elbow usage for you.

@@ -1,7 +1,7 @@
 # 快速开始
 
 ```{important}
-本页从已经构建好的工作空间开始。尚未安装 ROS 2、libfranka、获取源码或构建时，请先完成[开发准备](development.md)。涉及真实机械臂的步骤集中在最后的“连接实机”一节，其余步骤都不需要连接机器人。
+本页从已经构建好的工作空间开始。尚未安装 ROS 2、libfranka for diana、获取源码或构建时，请先完成[开发准备](development.md)。涉及真实机械臂的步骤集中在最后的“连接实机”一节，其余步骤都不需要连接机器人。
 ```
 
 目标是依次完成：确认软件包可见、在 RViz 或 Gazebo 中查看机器人模型、在模拟硬件上运行第一个示例控制器，并在满足全部前提后再连接真实机械臂。
@@ -31,31 +31,47 @@ diana_robot_state_broadcaster
 diana_ros2
 diana_selfcollision
 diana_semantic_components
+libdiana
 ```
 
 各软件包的用途见[软件包](packages/index.md)。
 
 ## 模型可视化与 Gazebo 仿真
 
-本节的命令都在仿真中运行，不连接真实机械臂。`robot_type` 是必填参数，取值 `diana3`、`diana7` 或 `diana7g2`，请与自己的机型一致；下面的命令以 `diana3` 为例。
+本节的命令都在仿真中运行，不连接真实机械臂。`robot_type` 取值 `diana3`、`diana7` 或 `diana7g2`，这些启动文件中默认为 `diana3`，请显式设置为自己的机型；下面的命令以 `diana3` 为例，模型可视化和仿真示例除外，它们使用 `diana7g2`。
 
 ### 模型可视化
 
 ```bash
-ros2 launch diana_description diana.visualize.launch.py robot_type:=diana3
+ros2 launch diana_description visualize_diana.launch.py robot_type:=diana7g2
 ```
 
 该命令启动 `robot_state_publisher`、`joint_state_publisher_gui` 和 RViz，可以在 RViz 中拖动关节滑块查看模型。它不加载任何控制器，机械臂不会自行运动。参数和 Diana Duo 的用法见 [diana_description](../diana_description.md)。
 
+```{figure} ../../../_static/images/ros2-jazzy-visualize.png
+:alt: diana7g2 在 RViz 中显示，并带有 Joint State Publisher 窗口
+:width: 100%
+
+`diana7g2` 在 RViz（右）中的画面，中间的 Joint State Publisher 窗口为每个关节提供一个滑块，从 `diana7g2_joint1` 到 `diana7g2_joint7`。
+```
+
 ### 带示例控制器的仿真
 
 ```bash
-ros2 launch diana_gazebo_bringup diana.example_controller.launch.py \
-  robot_type:=diana3 \
+ros2 launch diana_gazebo_bringup gazebo_diana_arm_example_controller.launch.py \
+  robot_type:=diana7g2 \
   controller:=joint_impedance_example_controller
 ```
 
-`controller` 必须是 `config/controllers.yaml` 中已配置的控制器名称。该启动文件还提供 `gz_args`（Gazebo 参数）、`rviz`（是否启动 RViz）和 `namespace` 参数，详见 [diana_gazebo_bringup](packages/diana_gazebo_bringup.md)。仿真需要的依赖已经由[开发准备](development.md)中的 `rosdep install` 安装。
+`controller` 必须是 `config/` 下对应机型的 `<robot_type>_gazebo_controllers.yaml` 中已声明的控制器名称。该启动文件还提供 `gz_args`（Gazebo 参数）、`rviz`（是否启动 RViz）和 `namespace` 参数，详见 [diana_gazebo_bringup](packages/diana_gazebo_bringup.md)。仿真需要的依赖已经由[开发准备](development.md)中的 `rosdep install` 安装。
+
+```{raw} html
+<video controls autoplay loop muted playsinline style="width:100%;max-width:100%;">
+  <source src="../../_static/videos/ros2-jazzy-gazebo-example-controller.webm" type="video/webm">
+</video>
+```
+
+上面的录屏是该命令的运行结果：`diana7g2` 在 Gazebo 中运行 `joint_impedance_example_controller`。
 
 按 `Ctrl+C` 结束仿真。
 
@@ -74,7 +90,7 @@ cp "$(ros2 pkg prefix diana_bringup)/share/diana_bringup/config/diana.config.yam
 用编辑器打开 `~/my_fake.config.yaml`，检查其中机器人条目（默认是 `ROBOT1`）的下列字段：
 
 - `robot_type`：改成自己的机型（`diana3`、`diana7` 或 `diana7g2`；文件中的默认值只是示例）；
-- `use_fake_hardware`：保持 `"true"`（布尔值要加引号），此时不会连接真实机器人；
+- `use_fake_hardware`：改为 `"true"`（布尔值要加引号）；文件中的默认值是 `"false"`，会连接真实机器人，启动前必须修改；
 - `namespace`：保持 `""`，不使用命名空间。
 
 字段说明见 [diana_bringup](packages/diana_bringup.md)。

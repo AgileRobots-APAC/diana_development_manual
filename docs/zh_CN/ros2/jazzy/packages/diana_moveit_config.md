@@ -71,6 +71,14 @@ ros2 launch diana_moveit_config moveit.launch.py robot_type:=diana7g2 robot_ip:=
 
 启动后在 RViz 中启用 `MotionPlanning` 显示，`Planning Group` 选择 `<robot_type>_arm`，设置目标位姿后点击 Plan / Execute。模拟硬件下轨迹控制器使用 `position` 命令接口，`mock_components/GenericSystem` 把命令直接写回状态，因此模型会跟随轨迹运动。没有图形环境时加上 `use_rviz:=false`，`move_group` 节点会提供标准的 MoveIt `MoveGroup` 动作。
 
+```{raw} html
+<video controls autoplay loop muted playsinline style="width:100%;max-width:100%;">
+  <source src="../../../_static/videos/ros2-jazzy-moveit-fake-hardware.webm" type="video/webm">
+</video>
+```
+
+上面的录屏是该命令的运行结果：`diana7g2`，使用模拟硬件。
+
 ### 实机
 
 ```bash
@@ -83,19 +91,7 @@ ros2 launch diana_moveit_config moveit.launch.py robot_type:=diana7g2 robot_ip:=
 
 ### Gazebo 仿真
 
-`moveit_gazebo.launch.py` 把单臂 MoveIt 和 Gazebo 仿真一起启动：
-
-```bash
-ros2 launch diana_moveit_config moveit_gazebo.launch.py robot_type:=diana7g2
-```
-
-| 参数 | 默认值 | 说明 |
-| --- | --- | --- |
-| `robot_type` | `diana3` | `diana3`、`diana7` 或 `diana7g2` |
-| `use_rviz` | `true` | 是否启动 RViz |
-| `gz_args` | `-r empty.sdf` | 转发给 Gazebo 的参数 |
-
-它用 `diana_gazebo_bringup` 的 `urdf/diana.gazebo.urdf.xacro`（`gazebo_effort` 为 `false`）只展开一次机器人描述，并把同一份描述传给 `gazebo_diana_arm_example_controller.launch.py`（控制器为 `<robot_type>_arm_controller`，不启动其 RViz）和 `move_group.launch.py`（`use_sim_time` 为 `true`）。Gazebo 侧的说明见 [diana_gazebo_bringup](diana_gazebo_bringup.md)。
+与 Gazebo 仿真一起运行 MoveIt 的启动文件 `moveit_gazebo.launch.py`（单臂）和 `moveit_duo_gazebo.launch.py`（双臂）见 [diana_gazebo_bringup](diana_gazebo_bringup.md)。
 
 ### 双臂
 
@@ -110,15 +106,19 @@ ros2 launch diana_moveit_config moveit_duo.launch.py
 | `robot_config_file` | `diana_duo.config.yaml` | 只给文件名时在 `diana_bringup` 的 `config` 目录中查找，也可以给路径 |
 | `use_rviz` | 空 | 非空时覆盖配置文件中的 `use_rviz` |
 
-型号、前缀和 IP 都取自配置文件；传入 `robot_type`、`robot_ip`、`robot_ips` 或 `rviz` 会报错。`robot_types` 必须是两个相同的受支持型号，`arm_prefixes` 必须是两个不同的非空前缀；使用真实硬件时 `robot_ips` 必须是两个不同的地址，`thread_priority` 必须为 98 或 99（controller manager 使用优先级 97）。该文件启动 `robot_state_publisher`、`ros2_control_node`、`joint_state_publisher`，加载 `joint_state_broadcaster` 和每条臂的 `<prefix>_<robot_type>_arm_controller`（模拟硬件时使用 `position` 命令接口，真实硬件时使用 `effort` 命令接口并沿用 `ros_controllers.yaml` 中的增益），并包含 `move_group_duo.launch.py`（RViz 配置 `moveit_diana_duo.rviz`）。
+型号、前缀和 IP 都取自配置文件；传入 `robot_type`、`robot_ip`、`robot_ips` 或 `rviz` 会报错。`robot_types` 必须是两个受支持的型号（两臂可以不同，运动学、关节限位和规划器设置按各臂型号分别加载），`arm_prefixes` 必须是两个不同的非空前缀；使用真实硬件时 `robot_ips` 必须是两个不同的地址，`thread_priority` 必须为 98 或 99（controller manager 使用优先级 97）。该文件启动 `robot_state_publisher`、`ros2_control_node`、`joint_state_publisher`，加载 `joint_state_broadcaster` 和每条臂的 `<prefix>_<robot_type>_arm_controller`（型号取该臂自己的型号）（模拟硬件时使用 `position` 命令接口，真实硬件时使用 `effort` 命令接口并沿用 `ros_controllers.yaml` 中的增益），并包含 `move_group_duo.launch.py`（RViz 配置 `moveit_diana_duo.rviz`）。
 
-`moveit_duo_gazebo.launch.py` 把双臂 MoveIt 和 Gazebo 仿真一起启动：
+Diana Duo 的 SRDF 为每条臂各定义一个规划组，名称为 `<prefix>_<robot_type>_arm`（例如 `left_diana3_arm` 和 `right_diana3_arm`），没有横跨两臂的规划组。在 RViz 的 `MotionPlanning` 显示中，选择要规划的那条臂的 `Planning Group`，设置目标位姿后点击 Plan / Execute；两条臂分别规划。
 
-```bash
-ros2 launch diana_moveit_config moveit_duo_gazebo.launch.py
+```{raw} html
+<video controls autoplay loop muted playsinline style="width:100%;max-width:100%;">
+  <source src="../../../_static/videos/ros2-jazzy-moveit-duo.webm" type="video/webm">
+</video>
 ```
 
-它的参数为 `robot_config_file`（默认 `diana_duo.config.yaml`）、`use_rviz`（默认 `true`）和 `gz_args`（默认 `-r`）。配置文件中的两台机械臂必须是同一受支持型号，`arm_prefixes` 必须为 `['left', 'right']`，`namespace` 必须为空。它用 `diana_duo.gazebo.urdf.xacro`（`gazebo_effort` 为 `false`）展开描述，以 `controller_mode:=trajectory` 包含 `gazebo_diana_duo_example_controller.launch.py`，并包含 `move_group_duo.launch.py`（`use_sim_time` 为 `true`，RViz 配置 `moveit_diana_duo_gazebo.rviz`）。
+上面的录屏是 `ros2 launch diana_moveit_config moveit_duo.launch.py` 的运行结果。
+
+双臂仿真启动文件 `moveit_duo_gazebo.launch.py` 见 [diana_gazebo_bringup](diana_gazebo_bringup.md)。
 
 双臂的 `move_group_duo.launch.py` 把单臂的 `kinematics.yaml`、`joint_limits.yaml` 和 `ompl_planning.yaml` 按臂前缀展开，`moveit_manage_controllers` 为 `False`。
 

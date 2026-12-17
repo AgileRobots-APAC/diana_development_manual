@@ -51,7 +51,7 @@ With `use_fake_hardware` set to `false`, the commands on this page connect to a 
 | `load_diana_robot_state_broadcaster` | `true` | Whether to load `diana_robot_state_broadcaster` with real hardware |
 | `controllers_yaml` | `config/controllers.yaml` of `diana_bringup` | Controller parameter file; may be replaced with your own |
 
-With real hardware, `diana_hardware` checks after connecting whether `robot_type` in the URDF matches the actual robot; if not, initialization of the hardware interface fails. libfranka in the workspace must also be built for the same model; see [Development Setup](../development.md).
+With real hardware, `diana_hardware` checks after connecting whether `robot_type` in the URDF matches the actual robot; if not, initialization of the hardware interface fails. The arm type is selected at runtime from `robot_type`, so one build of libfranka for diana serves all models and no rebuild is needed to switch; see [Development Setup](../development.md).
 
 With real hardware:
 
@@ -210,6 +210,22 @@ Bring up both arms without a motion controller:
 ros2 launch diana_bringup diana_duo.launch.py
 ```
 
+RViz opens with the model of the two arms. The models come from `robot_types` in the configuration file, so changing `robot_types` changes what is displayed:
+
+```{figure} ../../../../_static/images/ros2-jazzy-diana-duo-diana3.png
+:alt: diana3_duo displayed in RViz
+:width: 100%
+
+`robot_types` set to `['diana3','diana3']`: the `diana3_duo` model in RViz.
+```
+
+```{figure} ../../../../_static/images/ros2-jazzy-diana-duo-diana7g2.png
+:alt: diana7g2_duo displayed in RViz
+:width: 100%
+
+`robot_types` set to `['diana7g2','diana7g2']`: the `diana7g2_duo` model in RViz.
+```
+
 Run the dual-arm joint impedance example:
 
 ```bash
@@ -225,11 +241,11 @@ Robot types, IPs, and prefixes come from the configuration file, not from comman
 
 ### Dual-Arm Configuration File
 
-`diana_duo.config.yaml` has a single entry, `DIANA_DUO`. It must contain the three string lists `robot_types`, `robot_ips`, and `arm_prefixes`; otherwise the launch suggests `diana.example_controllers.launch.py` instead and exits. The launch also checks that each of the three lists has exactly two entries, that the prefixes in `arm_prefixes` are unique, that the models are among `diana3`, `diana7`, and `diana7g2`, and that both arms currently have the same model (mixed models are not supported yet). `urdf/diana_duo.urdf.xacro` reads the matching element of these lists for arm 0 and arm 1 in order, and appends `_` to each prefix.
+`diana_duo.config.yaml` has a single entry, `DIANA_DUO`. It must contain the three string lists `robot_types`, `robot_ips`, and `arm_prefixes`; otherwise the launch suggests `diana.example_controllers.launch.py` instead and exits. The launch also checks that each of the three lists has exactly two entries, that the prefixes in `arm_prefixes` are unique, that the models are among `diana3`, `diana7`, and `diana7g2`, and that the models are exactly two (the two arms may have different models, for example `diana3` on the left and `diana7` on the right). `urdf/diana_duo.urdf.xacro` reads the matching element of these lists for arm 0 and arm 1 in order, and appends `_` to each prefix.
 
 | Field | Default | Description |
 | --- | --- | --- |
-| `robot_types` | `"['diana7g2','diana7g2']"` | Models of the two arms; both entries must currently be the same |
+| `robot_types` | `"['diana3','diana3']"` | Models of the two arms; the two entries may be the same or different |
 | `arm_prefixes` | `"['left','right']"` | Prefixes of the two arms |
 | `robot_ips` | `"['192.168.10.75','192.168.10.76']"` | IP of each robot; fill in the actual addresses |
 | `load_gripper` | `"false"` | Can only be `"false"` (`"true"` is not supported). Passed to the URDF and SRDF as the xacro argument `hand`; see [Gripper Is Not Supported](../../overview.md) |

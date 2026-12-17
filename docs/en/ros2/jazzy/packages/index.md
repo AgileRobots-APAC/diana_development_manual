@@ -7,12 +7,12 @@
 | Package | Version | Purpose |
 | --- | --- | --- |
 | `diana_ros2` | 3.5.3 | Metapackage that organizes the other Diana ROS 2 packages |
-| [`diana_description`](../../diana_description.md) | tag `0.2.1` (pinned by `dependency.repos`) | Robot description, meshes, and RViz configuration; external package, not shipped with the source but imported through `dependency.repos` |
+| [`diana_description`](../../diana_description.md) | tag `0.2.3` (pinned by `dependency.repos`) | Robot description, meshes, and RViz configuration; external package, not shipped with the source but imported through `dependency.repos` |
 | [`diana_bringup`](diana_bringup.md) | 3.5.3 | `ros2_control` launch files and runtime configuration |
 | [`diana_example_controllers`](diana_example_controllers.md) | 3.5.3 | Example controllers |
 | [`diana_moveit_config`](diana_moveit_config.md) | 3.5.3 | MoveIt 2 planning configuration and launch files |
 | [`diana_gazebo_bringup`](diana_gazebo_bringup.md), [`diana_gazebo_hardware`](diana_gazebo_bringup.md) | 3.4.1, 3.5.3 | Gazebo launch files, worlds, and the simulated hardware plugin |
-| [`diana_hardware`](diana_hardware.md) | 3.5.3 | libfranka-based `ros2_control` hardware interface |
+| [`diana_hardware`](diana_hardware.md) | 3.5.3 | libfranka for diana-based `ros2_control` hardware interface |
 | [`diana_msgs`](diana_msgs.md) | 3.5.3 | Messages, services, and actions |
 | [`diana_robot_state_broadcaster`](diana_robot_state_broadcaster.md) | 3.5.3 | Robot state broadcaster |
 | [`diana_semantic_components`](diana_semantic_components.md) | 3.5.3 | Semantic components that give controllers access to state and command interfaces |

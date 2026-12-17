@@ -28,7 +28,7 @@ Single-arm examples are started with `diana.example_controllers.launch.py` of [d
 
 | Launch argument | Default | Description |
 |---|---|---|
-| `controller_names` | none (required) | Controller names to load; separate several names with commas, one name per robot entry of the configuration file |
+| `controller_names` | none (required) | Controller names to load; separate several names with commas, one name per robot entry of the configuration file; if the count differs, a warning is printed and the first name is used for all robots |
 | `robot_config_file` | `diana.config.yaml` | Configuration file name (looked up in `diana_bringup/config/`) or full path |
 | `controllers_yaml` | `diana_bringup/config/controllers.yaml` | Controller parameter file; can be replaced with your own file |
 | `robot_ips` | empty | Optional comma-separated IP list; when not empty it overrides `robot_ip` in the configuration file |
@@ -80,7 +80,7 @@ ros2 launch diana_bringup diana_duo.launch.py \
     controller_name:=diana_duo_joint_impedance_example_controller
 ```
 
-In the dual-arm configuration file, `robot_types`, `arm_prefixes`, and `robot_ips` are stringified lists of equal length (for example `"['diana7g2','diana7g2']"`), the values of `arm_prefixes` must be unique, the models must be `diana3`, `diana7`, or `diana7g2`, and both arms currently must be the same model. You must set your own models and IPs before running. `diana_duo.launch.py` also starts `self_collision_node` of [diana_selfcollision](diana_selfcollision.md), which publishes the `collision_detected` topic required by the dual-arm example.
+In the dual-arm configuration file, `robot_types`, `arm_prefixes`, and `robot_ips` are stringified lists with exactly two entries each (for example `"['diana7g2','diana7g2']"`), the values of `arm_prefixes` must be unique, the models must be `diana3`, `diana7`, or `diana7g2`, and the two arms may be of different models. You must set your own models and IPs before running. `diana_duo.launch.py` also starts `self_collision_node` of [diana_selfcollision](diana_selfcollision.md), which publishes the `collision_detected` topic required by the dual-arm example.
 
 ## Interface and Parameter Conventions
 
@@ -167,6 +167,14 @@ ros2 launch diana_bringup diana.example_controllers.launch.py \
 This controller outputs torques and moves the arm. Make sure there are no obstacles within the range of motion of joints 4 and 5.
 ```
 
+```{raw} html
+<video controls autoplay loop muted playsinline style="width:100%;max-width:100%;">
+  <source src="../../../_static/videos/ros2-humble-joint-impedance-real-robot.webm" type="video/webm">
+</video>
+```
+
+The recording above shows the robot state displayed in RViz while `joint_impedance_example_controller` runs on a real robot.
+
 ### `joint_impedance_with_ik_example_controller`
 
 Type `diana_example_controllers/JointImpedanceWithIKExampleController`. It moves the end-effector position along an arc of radius 0.1 m in the x-z plane (period 10 seconds) while keeping the orientation unchanged. In every control cycle it asynchronously asks the MoveIt `compute_ik` service (`moveit_msgs/srv/GetPositionIK`) for a joint solution of the target pose, and outputs torques with a joint impedance law plus Coriolis compensation; no command is written before the first solution arrives. The request uses the planning group `<name>_arm` and the pose reference frame `<name>_link0`.
@@ -184,6 +192,14 @@ ros2 launch diana_bringup diana.joint_impedance_with_ik_example_controller.launc
 ```{warning}
 This controller outputs torques and moves the arm in Cartesian space; it needs real hardware and a working `compute_ik` service. When an inverse kinematics request fails, the controller keeps using the last joint solution it received and logs a warning at most once per second.
 ```
+
+```{raw} html
+<video controls autoplay loop muted playsinline style="width:100%;max-width:100%;">
+  <source src="../../../_static/videos/ros2-humble-joint-impedance-with-ik-real-robot.webm" type="video/webm">
+</video>
+```
+
+The recording above shows `joint_impedance_with_ik_example_controller` running on a real `diana3`.
 
 ### `joint_position_example_controller`
 
@@ -205,6 +221,14 @@ ros2 launch diana_bringup diana.example_controllers.launch.py \
 This controller moves all joints at the same time. Make sure the whole workspace is free of obstacles.
 ```
 
+```{raw} html
+<video controls autoplay loop muted playsinline style="width:100%;max-width:100%;">
+  <source src="../../../_static/videos/ros2-humble-joint-position-example.webm" type="video/webm">
+</video>
+```
+
+The recording above shows `joint_position_example_controller` running.
+
 ### `joint_velocity_example_controller`
 
 Type `diana_example_controllers/JointVelocityExampleController`. It writes velocity commands to the `velocity` interfaces of the 7 joints: joints 4 and 5 move with a peak angular velocity of 0.1 rad/s and a period of 8 seconds (in opposite directions), reversing direction every period, and the other joints have zero velocity.
@@ -225,6 +249,14 @@ ros2 launch diana_bringup diana.example_controllers.launch.py \
 This controller moves the arm through the velocity interface. Make sure there are no obstacles within the range of motion of joints 4 and 5.
 ```
 
+```{raw} html
+<video controls autoplay loop muted playsinline style="width:100%;max-width:100%;">
+  <source src="../../../_static/videos/ros2-humble-joint-velocity-example.webm" type="video/webm">
+</video>
+```
+
+The recording above shows `joint_velocity_example_controller` running.
+
 ### `cartesian_velocity_example_controller`
 
 Type `diana_example_controllers/CartesianVelocityExampleController`. It gives a linear velocity in the x and z directions through the Cartesian velocity interface: direction angle π/4, peak 0.05 m/s, period 4 seconds, reversing every period. The angular velocity is zero and the elbow interfaces are not used.
@@ -243,6 +275,14 @@ ros2 launch diana_bringup diana.example_controllers.launch.py \
 ```{warning}
 The end effector oscillates in the x and z directions. Make sure there is enough clearance around it.
 ```
+
+```{raw} html
+<video controls autoplay loop muted playsinline style="width:100%;max-width:100%;">
+  <source src="../../../_static/videos/ros2-humble-cartesian-velocity-example.webm" type="video/webm">
+</video>
+```
+
+The recording above shows `cartesian_velocity_example_controller` running.
 
 ### `cartesian_pose_example_controller`
 
@@ -263,6 +303,14 @@ ros2 launch diana_bringup diana.example_controllers.launch.py \
 The end effector moves by about 0.1 m in x and z. Make sure there is enough clearance around it.
 ```
 
+```{raw} html
+<video controls autoplay loop muted playsinline style="width:100%;max-width:100%;">
+  <source src="../../../_static/videos/ros2-humble-cartesian-pose-example.webm" type="video/webm">
+</video>
+```
+
+The recording above shows `cartesian_pose_example_controller` running.
+
 ### `cartesian_orientation_example_controller`
 
 Type `diana_example_controllers/CartesianOrientationExampleController`. It keeps the end-effector position fixed through Cartesian pose commands and rotates the orientation periodically about the x axis of the base frame, by at most about π/4 rad with a period of 10 seconds.
@@ -281,6 +329,14 @@ ros2 launch diana_bringup diana.example_controllers.launch.py \
 ```{warning}
 The end-effector orientation changes noticeably. Make sure there is enough space around the tool and cables.
 ```
+
+```{raw} html
+<video controls autoplay loop muted playsinline style="width:100%;max-width:100%;">
+  <source src="../../../_static/videos/ros2-humble-cartesian-orientation-example.webm" type="video/webm">
+</video>
+```
+
+The recording above shows `cartesian_orientation_example_controller` running.
 
 ### `cartesian_pose_elbow_example_controller`
 
@@ -301,6 +357,14 @@ ros2 launch diana_bringup diana.example_controllers.launch.py \
 The elbow swings noticeably. Make sure there is enough space around the elbow. This controller needs the elbow command interfaces of the real hardware.
 ```
 
+```{raw} html
+<video controls autoplay loop muted playsinline style="width:100%;max-width:100%;">
+  <source src="../../../_static/videos/ros2-humble-elbow-example.webm" type="video/webm">
+</video>
+```
+
+The recording above shows `cartesian_pose_elbow_example_controller` running.
+
 ### `elbow_example_controller`
 
 Type `diana_example_controllers/ElbowExampleController`. It gives zero linear and angular velocity through the Cartesian velocity interface while the elbow position follows the same periodic variation as `cartesian_pose_elbow_example_controller`; that is, it moves the nullspace in velocity mode.
@@ -319,6 +383,8 @@ ros2 launch diana_bringup diana.example_controllers.launch.py \
 ```{warning}
 The elbow swings noticeably. Make sure there is enough space around the elbow. This controller needs the elbow command interfaces of the real hardware.
 ```
+
+The behavior of `elbow_example_controller` is similar to that of `cartesian_pose_elbow_example_controller` in the previous section; see the recording there.
 
 ### `cartesian_impedance_example_controller`
 
@@ -355,6 +421,14 @@ ros2 launch diana_bringup diana.example_controllers.launch.py \
 ```{warning}
 This controller outputs torques; the end effector moves by about 0.1 m in x and z and yields compliantly to external forces. Make sure there is enough clearance around it, and before changing the stiffness or target orientation, make sure the new values suit the current situation.
 ```
+
+```{raw} html
+<video controls autoplay loop muted playsinline style="width:100%;max-width:100%;">
+  <source src="../../../_static/videos/ros2-jazzy-cartesian-impedance.webm" type="video/webm">
+</video>
+```
+
+The recording above shows `cartesian_impedance_example_controller` running.
 
 ### `model_example_controller`
 
@@ -396,6 +470,13 @@ ros2 launch diana_bringup diana.example_controllers.launch.py \
 
 ```{warning}
 The arm moves from its current pose to the goal pose, and any joint may move a large distance. Make sure the whole workspace is free of obstacles. The default goal joint angles are fixed values in the code; confirm they suit your workspace before running and set `start_joint_configuration` in `controllers.yaml` if needed.
+```
+
+```{figure} ../../../../_static/images/ros2-jazzy-move-to-start.png
+:alt: RViz showing the `diana3` at the start joint configuration
+:width: 100%
+
+RViz showing a `diana3` after `move_to_start_example_controller` has moved it to the start joint configuration.
 ```
 
 ### `diana_duo_joint_impedance_example_controller`

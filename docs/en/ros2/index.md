@@ -39,6 +39,16 @@ For the differences between the two distributions and the shared prerequisites, 
 - [diana_ros2: Jazzy](jazzy/index.md)
   - [Development Setup](jazzy/development.md)
   - [Quick Start](jazzy/quick_start.md)
+  - [Packages](jazzy/packages/index.md)
+    - [diana_bringup](jazzy/packages/diana_bringup.md)
+    - [diana_example_controllers](jazzy/packages/diana_example_controllers.md)
+    - [diana_moveit_config](jazzy/packages/diana_moveit_config.md)
+    - [diana_gazebo_bringup](jazzy/packages/diana_gazebo_bringup.md)
+    - [diana_hardware](jazzy/packages/diana_hardware.md)
+    - [diana_msgs](jazzy/packages/diana_msgs.md)
+    - [diana_robot_state_broadcaster](jazzy/packages/diana_robot_state_broadcaster.md)
+    - [diana_semantic_components](jazzy/packages/diana_semantic_components.md)
+    - [diana_selfcollision](jazzy/packages/diana_selfcollision.md)
 :::
 
 ```{toctree}

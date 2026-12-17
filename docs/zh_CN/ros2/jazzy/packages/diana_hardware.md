@@ -8,7 +8,7 @@
 
 ## 软件包概述
 
-`diana_hardware` 是 Diana 机器人的 `ros2_control` 硬件插件。它基于 libfranka 实现 `hardware_interface::SystemInterface` 插件 `diana_hardware/DianaHardwareInterface`（通过 `diana_hardware.xml` 注册），同时提供用于声明插件所导出接口的 `ros2_control` xacro 宏库。
+`diana_hardware` 是 Diana 机器人的 `ros2_control` 硬件插件。它基于 libfranka for diana（`libdiana`）实现 `hardware_interface::SystemInterface` 插件 `diana_hardware/DianaHardwareInterface`（通过 `diana_hardware.xml` 注册），同时提供用于声明插件所导出接口的 `ros2_control` xacro 宏库。
 
 软件包包含：
 
@@ -16,7 +16,7 @@
 - `ros2_control/` 下的 **xacro 宏库**：`diana_arm.ros2_control.xacro`、`diana_arm_hardware_plugins.xacro` 与 `diana_ros2_control_macros.xacro`。
 - **参数服务节点**（`service_server`）：封装 [diana_msgs](diana_msgs.md) 中的 `Set*` 服务，并提供按机型恢复默认刚度的 `set_default_behavior` 服务。
 - **动作服务节点**（`action_server`）：提供 `ErrorRecovery` 动作。
-- **libfranka 日志桥接**：把 libfranka 的日志转发到 ROS 2 日志。
+- **libfranka 日志桥接**：把 libfranka for diana 的日志转发到 ROS 2 日志。
 
 插件通常由 [diana_bringup](diana_bringup.md) 启动的 `ros2_control_node` 加载。控制器不应直接与插件通信，请使用[语义组件](diana_semantic_components.md)，而不是手写原始接口名。
 
@@ -150,7 +150,7 @@ xacro 声明了一个名为 `<P><T>_tcp` 的传感器，状态接口为 `force.x
 </xacro:diana_arm_ros2_control>
 ```
 
-`robot_type`（默认 `diana7`，取值 `diana3`、`diana7` 或 `diana7g2`，须与所用机型一致）、`robot_ip`（默认为空，实机必须设置；`diana_bringup` 配置文件中的默认值为 Diana 控制器 A 网口地址 `192.168.10.75`）、`use_fake_hardware`、`fake_sensor_commands`、`is_async`（默认 `false`）和 `thread_priority`（默认 `98`）是该文件的 xacro 参数。`modified_prefix` 由 `diana_description` 软件包根据 `prefix` 派生（非空时追加下划线），该包不在本软件包内。设置 `use_fake_hardware:=true` 时使用通用 mock 系统代替 `DianaHardwareInterface`，不会连接机器人。双臂入口文件 `diana_bringup/urdf/diana_duo.urdf.xacro` 对每条机械臂调用一次 `diana_arm_ros2_control`（`arm_prefix` 为 `arm_prefixes` 中对应元素加下划线），并通过 `diana_selected_arm_hardware_plugin` 选择插件；其 xacro 参数为 `robot_types`、`robot_ips`、`use_fake_hardware`、`fake_sensor_commands`、`is_async` 和 `thread_priority`。
+`robot_type`（默认 `diana7`，取值 `diana3`、`diana7` 或 `diana7g2`，须与所连机器人一致）、`robot_ip`（默认为空，实机必须设置；`diana_bringup` 配置文件中的默认值为 Diana 控制器 A 网口地址 `192.168.10.75`）、`use_fake_hardware`、`fake_sensor_commands`、`is_async`（默认 `false`）和 `thread_priority`（默认 `98`）是该文件的 xacro 参数。`modified_prefix` 由 `diana_description` 软件包根据 `prefix` 派生（非空时追加下划线），该包不在本软件包内。设置 `use_fake_hardware:=true` 时使用通用 mock 系统代替 `DianaHardwareInterface`，不会连接机器人。双臂入口文件 `diana_bringup/urdf/diana_duo.urdf.xacro` 对每条机械臂调用一次 `diana_arm_ros2_control`（`arm_prefix` 为 `arm_prefixes` 中对应元素加下划线），并通过 `diana_selected_arm_hardware_plugin` 选择插件；其 xacro 参数为 `robot_types`、`arm_prefixes`、`robot_ips`、`use_fake_hardware`、`fake_sensor_commands`、`is_async` 和 `thread_priority`。
 
 ## 配置
 
@@ -162,7 +162,7 @@ xacro 声明了一个名为 `<P><T>_tcp` 的传感器，状态接口为 `force.x
 | --- | --- | --- |
 | `version` | 是 | `ros2_control` 接口描述版本，格式 `major.minor.patch`。主版本必须为 `1`，否则初始化失败，并提示更新 URDF |
 | `robot_ip` | 是 | 机器人主机名或 IP 地址；缺失或无法建立连接时初始化失败 |
-| `robot_type` | 是（由 xacro 宏始终写入） | 取值 `diana3`、`diana7` 或 `diana7g2`，用于组成机器人级接口名（`<P><T>/robot_state` 等）。连接成功后，插件从机器人读取其 URDF，并与根元素 `<robot>` 的 `name` 属性比较；不一致或无法读取时初始化失败。缺失时只记录弃用警告，但随后的机型检查会失败 |
+| `robot_type` | 是（由 xacro 宏始终写入） | 取值 `diana3`、`diana7` 或 `diana7g2`，用于组成机器人级接口名（`<P><T>/robot_state` 等）。连接成功后，插件从机器人读取其 URDF，并与根元素 `<robot>` 的 `name` 属性比较；不一致（FATAL 日志“The 'robot_type' parameter in the URDF does not match that of the real robot.”）或无法读取时初始化失败。插件还用它选择 libdiana 的机型（`franka::ArmType`），并据此决定限速参数，取值不受支持时初始化失败。缺失时只记录弃用警告并回退为 `diana3`，因此只有所连机械臂是 `diana3` 时机型检查才会通过 |
 | `prefix` | 否 | 机器人级接口名前缀，同时决定参数服务与动作服务节点的命名空间（见下文）；未设置时为空 |
 
 `diana_real_hardware_plugin` 还会写入参数 `arm_prefix`，但插件本身只读取 `prefix`。
@@ -171,7 +171,7 @@ xacro 声明了一个名为 `<P><T>_tcp` 的传感器，状态接口为 `force.x
 
 ### 命令限速与滤波
 
-`robot.hpp` 中以编译期固定值给出了可选的命令后处理默认设置，没有对应的 ROS 参数：
+`robot.hpp` 中给出了可选的命令后处理默认设置，开关是固定的，没有对应的 ROS 参数。限速和低通滤波用到的限值取自 `robot_type` 选择的机型的 `franka::RateLimits`（`franka::rateLimitsFor`），diana3、diana7 和 diana7g2 各用自己的限值，不需要按机型分别构建：
 
 | 设置 | 默认值 |
 | --- | --- |

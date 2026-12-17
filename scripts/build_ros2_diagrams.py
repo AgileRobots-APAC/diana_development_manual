@@ -251,7 +251,7 @@ def deps_dot(t: dict) -> str:
   subgraph cluster_ext {{
     label="{t['dp_ext']}"; labeljust="l"; fontname="{FONT}"; fontsize=13; fontcolor="#6B7280";
     style="rounded,dashed"; color="#6B7280"; margin=12;
-    ff [label="libfranka 0.18.2" {GRAY}];
+    ff [label="libfranka for diana 1.0.0" {GRAY}];
   }}
   moveit -> bring; moveit -> desc; moveit -> hw;
   gzb -> gzh; gzb -> desc; gzb -> hw;
@@ -259,7 +259,7 @@ def deps_dot(t: dict) -> str:
   bring -> exa; bring -> bc; bring -> hw; bring -> desc;
   exa -> sem; exa -> msgs;
   bc -> sem; bc -> msgs;
-  sem -> hw; sem -> msgs;
+  sem -> hw; sem -> msgs; sem -> ff;
   hw -> msgs; hw -> ff;
 }}
 """
@@ -378,7 +378,7 @@ def jazzy_deps_dot(t: dict) -> str:
   subgraph cluster_ext {{
     label="{t['ext']}"; labeljust="l"; fontname="{FONT}"; fontsize=13; fontcolor="#6B7280";
     style="rounded,dashed"; color="#6B7280"; margin=12;
-    ff [label="libfranka 0.18.2" {GRAY}];
+    ff [label="libfranka for diana 1.0.0" {GRAY}];
   }}
   moveit -> bring; moveit -> desc; moveit -> hw; moveit -> gzb;
   gzb -> gzh; gzb -> desc; gzb -> hw; gzb -> exa;

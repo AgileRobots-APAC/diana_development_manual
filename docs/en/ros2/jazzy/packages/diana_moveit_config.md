@@ -71,6 +71,14 @@ ros2 launch diana_moveit_config moveit.launch.py robot_type:=diana7g2 robot_ip:=
 
 After startup, enable the `MotionPlanning` display in RViz, choose `<robot_type>_arm` as `Planning Group`, set a goal pose and click Plan / Execute. With fake hardware the trajectory controller uses the `position` command interface, and `mock_components/GenericSystem` mirrors the command into the state, so the model follows the trajectory. Without a graphical environment add `use_rviz:=false`; the `move_group` node provides the standard MoveIt `MoveGroup` action.
 
+```{raw} html
+<video controls autoplay loop muted playsinline style="width:100%;max-width:100%;">
+  <source src="../../../_static/videos/ros2-jazzy-moveit-fake-hardware.webm" type="video/webm">
+</video>
+```
+
+The recording above shows the result of this command: `diana7g2` with fake hardware.
+
 ### Real Robot
 
 ```bash
@@ -83,19 +91,7 @@ The real-robot command makes the arm execute trajectories planned by MoveIt. Bef
 
 ### Gazebo Simulation
 
-`moveit_gazebo.launch.py` starts single-arm MoveIt together with the Gazebo simulation:
-
-```bash
-ros2 launch diana_moveit_config moveit_gazebo.launch.py robot_type:=diana7g2
-```
-
-| Argument | Default | Description |
-| --- | --- | --- |
-| `robot_type` | `diana3` | `diana3`, `diana7` or `diana7g2` |
-| `use_rviz` | `true` | Whether to start RViz |
-| `gz_args` | `-r empty.sdf` | Arguments forwarded to Gazebo |
-
-It expands the robot description once from `urdf/diana.gazebo.urdf.xacro` of `diana_gazebo_bringup` (with `gazebo_effort` set to `false`) and passes the same description to `gazebo_diana_arm_example_controller.launch.py` (controller `<robot_type>_arm_controller`, without its RViz) and to `move_group.launch.py` (with `use_sim_time` set to `true`). See [diana_gazebo_bringup](diana_gazebo_bringup.md) for the Gazebo side.
+The launch files that run MoveIt together with the Gazebo simulation, `moveit_gazebo.launch.py` (single arm) and `moveit_duo_gazebo.launch.py` (dual arm), are described in [diana_gazebo_bringup](diana_gazebo_bringup.md).
 
 ### Dual Arm
 
@@ -110,15 +106,19 @@ ros2 launch diana_moveit_config moveit_duo.launch.py
 | `robot_config_file` | `diana_duo.config.yaml` | A bare file name is looked up in the `config` directory of `diana_bringup`; a path also works |
 | `use_rviz` | empty | When non-empty, overrides `use_rviz` from the configuration file |
 
-Robot types, prefixes and IPs come from the configuration file; passing `robot_type`, `robot_ip`, `robot_ips` or `rviz` raises an error. `robot_types` must be two identical supported models and `arm_prefixes` two distinct non-empty prefixes; with real hardware `robot_ips` must be two distinct addresses and `thread_priority` must be 98 or 99 (the controller manager uses priority 97). The file starts `robot_state_publisher`, `ros2_control_node` and `joint_state_publisher`, loads `joint_state_broadcaster` and one `<prefix>_<robot_type>_arm_controller` per arm (with the `position` command interface on fake hardware, or the `effort` command interface with the gains from `ros_controllers.yaml` on real hardware), and includes `move_group_duo.launch.py` (RViz configuration `moveit_diana_duo.rviz`).
+Robot types, prefixes and IPs come from the configuration file; passing `robot_type`, `robot_ip`, `robot_ips` or `rviz` raises an error. `robot_types` must be two supported models (the two arms may differ; kinematics, joint limits and planner settings are loaded per arm) and `arm_prefixes` two distinct non-empty prefixes; with real hardware `robot_ips` must be two distinct addresses and `thread_priority` must be 98 or 99 (the controller manager uses priority 97). The file starts `robot_state_publisher`, `ros2_control_node` and `joint_state_publisher`, loads `joint_state_broadcaster` and one `<prefix>_<robot_type>_arm_controller` per arm (with the model of that arm) (with the `position` command interface on fake hardware, or the `effort` command interface with the gains from `ros_controllers.yaml` on real hardware), and includes `move_group_duo.launch.py` (RViz configuration `moveit_diana_duo.rviz`).
 
-`moveit_duo_gazebo.launch.py` starts dual-arm MoveIt together with the Gazebo simulation:
+The Diana Duo SRDF defines one planning group per arm, named `<prefix>_<robot_type>_arm` (for example `left_diana3_arm` and `right_diana3_arm`), and no group that spans both arms. In the `MotionPlanning` display of RViz, choose the `Planning Group` of the arm you want to plan for, set a goal pose and click Plan / Execute; the two arms are planned separately.
 
-```bash
-ros2 launch diana_moveit_config moveit_duo_gazebo.launch.py
+```{raw} html
+<video controls autoplay loop muted playsinline style="width:100%;max-width:100%;">
+  <source src="../../../_static/videos/ros2-jazzy-moveit-duo.webm" type="video/webm">
+</video>
 ```
 
-Its arguments are `robot_config_file` (default `diana_duo.config.yaml`), `use_rviz` (default `true`) and `gz_args` (default `-r`). Both arms in the configuration file must have the same supported model, `arm_prefixes` must be `['left', 'right']`, and `namespace` must be empty. It expands the description from `diana_duo.gazebo.urdf.xacro` (with `gazebo_effort` set to `false`), includes `gazebo_diana_duo_example_controller.launch.py` with `controller_mode:=trajectory`, and includes `move_group_duo.launch.py` (with `use_sim_time` set to `true` and the RViz configuration `moveit_diana_duo_gazebo.rviz`).
+The recording above shows the result of `ros2 launch diana_moveit_config moveit_duo.launch.py`.
+
+The dual-arm simulation launch file `moveit_duo_gazebo.launch.py` is described in [diana_gazebo_bringup](diana_gazebo_bringup.md).
 
 The dual-arm `move_group_duo.launch.py` expands the single-arm `kinematics.yaml`, `joint_limits.yaml` and `ompl_planning.yaml` per arm prefix and sets `moveit_manage_controllers` to `False`.
 
