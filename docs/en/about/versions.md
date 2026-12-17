@@ -4,11 +4,21 @@
 
 Lock the following items together for every release so that documentation, SDK, FCI examples, and ROS 2 packages describe the same behavior:
 
+````{only} ros2_jazzy
+```{figure} ../../_static/images/release-baseline-jazzy-en.png
+:alt: Release baseline: the diana-docs tag and controller software version; for the C++ / Python SDK the Example version, SDK version, and version file; for FCI the libfranka for diana version (based on libfranka 0.18.2); for ROS 2 Humble and Jazzy the diana_ros2 source version and dependency.repos
+:width: 100%
+:align: center
+```
+````
+
+````{only} not ros2_jazzy
 ```{figure} ../../_static/images/release-baseline-en.png
 :alt: Release baseline: the diana-docs tag and controller software version; for the C++ / Python SDK the Example version, SDK version, and version file; for FCI the libfranka for diana version (based on libfranka 0.18.2); for ROS 2 Humble the diana_ros2 source version and dependency.repos
 :width: 100%
 :align: center
 ```
+````
 
 ## Version compatibility
 
@@ -16,17 +26,26 @@ The manual, the examples, and the SDK each use an independent version number. Th
 
 | Manual | C++ Examples | Python Examples | SDK | FCI / ROS 2 baseline |
 |---|---|---|---|---|
+| 1.2.0 | 1.1.0 | 1.1.0 | 3.4.0 | FCI: libfranka for diana 1.0.0 (a fork of libfranka 0.18.2); ROS 2: `diana_ros2` Humble 0.1.2 (based on libfranka for diana 1.0.0) | <!-- no-jazzy -->
+| 1.2.0 | 1.1.0 | 1.1.0 | 3.4.0 | FCI: libfranka for diana 1.0.0 (a fork of libfranka 0.18.2); ROS 2: `diana_ros2` Humble 0.1.2 and Jazzy 0.2.1 (both based on libfranka for diana 1.0.0) <!-- jazzy -->
 | 1.1.1 | 1.1.0 | 1.1.0 | 3.4.0 | FCI: libfranka for diana 1.0.0 (a fork of libfranka 0.18.2); ROS 2: `diana_ros2` Humble 0.1.2 (based on libfranka for diana 1.0.0) |
 | 1.1.0 | 1.1.0 | 1.1.0 | 3.4.0 | FCI: libfranka for diana 1.0.0 (a fork of libfranka 0.18.2); ROS 2: `diana_ros2` Humble 0.1.1 |
 | 1.0.0 | 1.0.0 | 1.0.0 | 3.3.0 | `diana_libfranka_overlay` 1.0.0 (libfranka 0.18.2); `diana_ros2` Humble |
 
 Each release of the software version (SDK 3.3.0, 3.4.0, and so on) includes, besides the SDK, the matching libfranka patches. `diana_libfranka_overlay` 1.0.0 is the libfranka 0.18.2 patch set for software version 3.3.0, provided per robot-model branch with the tags `v1.0.0-libfranka0.18.2-diana3`, `v1.0.0-libfranka0.18.2-diana7`, and `v1.0.0-libfranka0.18.2-diana7g2`. Starting with manual 1.1.0, FCI uses [libfranka_for_diana](https://github.com/AgileRobots-APAC/libfranka_for_diana) (libfranka for diana 1.0.0, a fork of libfranka 0.18.2): the robot model is selected at runtime through `ArmType`, and no per-model branch patches are applied any more.
 
-Manual 1.0.0 is based on the API manual of SDK 3.3.0, and manuals 1.1.0 and 1.1.1 on that of SDK 3.4.0; 1.0.0 and 1.1.0 are kept as Git tags and 1.1.1 is the current version; all of them can be switched in the version selector. Examples 1.1.0 bundles SDK 3.3.0 as a submodule. When SDK 3.4.0 was checked, the interfaces used by the examples had not changed (3.4.0 only adds four tool-coordinate-system functions, and the other changes in the Python wrapper do not affect the examples), so 1.0.0 can also be used with SDK 3.4.0 by pointing `DIANA_SDK_DIR` at that SDK.
+Manual 1.0.0 is based on the API manual of SDK 3.3.0, and manuals 1.1.0, 1.1.1 and 1.2.0 on that of SDK 3.4.0; 1.0.0, 1.1.0 and 1.1.1 are kept as Git tags and 1.2.0 is the current version; all of them can be switched in the version selector. Examples 1.1.0 bundles SDK 3.3.0 as a submodule. When SDK 3.4.0 was checked, the interfaces used by the examples had not changed (3.4.0 only adds four tool-coordinate-system functions, and the other changes in the Python wrapper do not affect the examples), so 1.0.0 can also be used with SDK 3.4.0 by pointing `DIANA_SDK_DIR` at that SDK.
 
 When a new SDK version is released and the examples need no change, only add that SDK version to this table and publish a manual patch release. The example version number does not need to change.
 
 ## Update history
+
+### 1.2.0 <!-- jazzy -->
+
+- Published the ROS 2 Jazzy chapter (Ubuntu 24.04), covering the `jazzy` branch of `diana_ros2` (tag `0.2.1`): the development setup, the quick start, and the pages of the hardware interface, example controllers, robot state broadcaster, semantic components, MoveIt 2 configuration, Gazebo simulation, and Diana Duo self-collision checking, for single-arm and dual-arm (Diana Duo) configurations. <!-- jazzy -->
+- Jazzy is based on libfranka for diana 1.0.0 (the `libdiana` package): `dependency.repos` imports it as `v1.0.0` together with `diana_description` 0.2.3, the arm type is selected at runtime from `robot_type`, and one workspace serves all models. <!-- jazzy -->
+- The two arms of a Diana Duo may be of different models; MoveIt loads kinematics, joint limits and planner settings per arm. <!-- jazzy -->
+- The ROS 2 overview, the `diana_description` page, the version compatibility table, and the release baseline figure now cover both Humble and Jazzy. <!-- jazzy -->
 
 ### 1.1.1
 

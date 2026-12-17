@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Render the release-baseline diagram of the Versions and Updates page.
 
-Requires Graphviz (`dot`) and the Noto Sans CJK SC font. Writes two PNG files
-(Chinese and English) to docs/_static/images/.
+Requires Graphviz (`dot`) and the Noto Sans CJK SC font. Writes PNG files
+(Chinese and English, with and without Jazzy) to docs/_static/images/.
 
 Usage: scripts/build_release_baseline.py
 """
@@ -33,6 +33,7 @@ TEXT = {
         "fci1": "libfranka for diana 版本",
         "fci2": "基于 libfranka 0.18.2",
         "ros": "ROS 2 Humble",
+        "ros_jazzy": "ROS 2 Humble / Jazzy",
         "ros1": "diana_ros2 源码版本",
         "ros2": "dependency.repos\\n(固定 libfranka for diana 与 diana_description)",
     },
@@ -46,13 +47,15 @@ TEXT = {
         "fci1": "libfranka for diana version",
         "fci2": "based on libfranka 0.18.2",
         "ros": "ROS 2 Humble",
+        "ros_jazzy": "ROS 2 Humble / Jazzy",
         "ros1": "diana_ros2 source version",
         "ros2": "dependency.repos\\n(pins libfranka for diana and diana_description)",
     },
 }
 
 
-def dot(t: dict) -> str:
+def dot(t: dict, jazzy: bool = False) -> str:
+    ros = t['ros_jazzy'] if jazzy else t['ros']
     return f"""
 digraph G {{
   bgcolor="white"; pad=0.3; dpi=160; fontname="{FONT}";
@@ -77,7 +80,7 @@ digraph G {{
     f1 -> f2;
   }}
   subgraph cluster_ros {{
-    label="{t['ros']}"; fontname="{FONT}"; fontsize=14; fontcolor="#B7791F"; labelloc=b;
+    label="{ros}"; fontname="{FONT}"; fontsize=14; fontcolor="#B7791F"; labelloc=b;
     style="rounded,dashed"; color="#B7791F"; margin=14;
     r1 [label="{t['ros1']}" {AMBER}];
     r2 [label="{t['ros2']}" {PURPLE}];
@@ -91,9 +94,10 @@ digraph G {{
 def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     for lang, t in TEXT.items():
-        target = OUT / f"release-baseline-{lang}.png"
-        subprocess.run(["dot", "-Tpng", "-o", str(target)], input=dot(t).encode("utf-8"), check=True)
-        print(f"[baseline] wrote {target.relative_to(ROOT)}")
+        for jazzy, name in ((False, f"release-baseline-{lang}.png"), (True, f"release-baseline-jazzy-{lang}.png")):
+            target = OUT / name
+            subprocess.run(["dot", "-Tpng", "-o", str(target)], input=dot(t, jazzy).encode("utf-8"), check=True)
+            print(f"[baseline] wrote {target.relative_to(ROOT)}")
     return 0
 
 

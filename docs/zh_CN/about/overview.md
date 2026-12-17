@@ -9,10 +9,10 @@
 | C++ SDK | 《工业版 API 手册（C/C++ 版）》V3.4.0，原手册函数序号 1-234 |
 | Python SDK | 《思灵机器人工业版 API 手册（Python 版）》V3.4.0（2026-05-28）及 Python SDK 3.4.0 wrapper |
 | FCI | libfranka for diana 1.0.0（libfranka 0.18.2 的 fork）源码及 libfranka 0.18.2 API Reference |
-| ROS 2 | `diana_ros2` Humble 源码（元包 0.1.2）、Jazzy 源码（元包 3.5.3）及 libfranka for diana 1.0.0 与 libfranka 0.18.2 | <!-- jazzy -->
+| ROS 2 | `diana_ros2` Humble 源码（元包 0.1.2）、Jazzy 源码（tag 0.2.1）及 libfranka for diana 1.0.0 与 libfranka 0.18.2 | <!-- jazzy -->
 | ROS 2 | `diana_ros2` Humble 源码（元包 0.1.2）及 libfranka for diana 1.0.0 | <!-- no-jazzy -->
 | Example | C++ Example 1.1.0、Python Example 1.1.0，兼容 SDK 3.3.0 与 3.4.0 |
-| 本手册版本 | 1.1.1 |
+| 本手册版本 | 1.2.0 |
 | 正式发布方式 | 不可变 Git tag |
 
 ## 内容来源说明
